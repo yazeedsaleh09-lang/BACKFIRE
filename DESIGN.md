@@ -1,56 +1,67 @@
 ---
-name: Ajeebha TV Game System
-description: A premium Saudi Arabic, TV-first party-game system built around a visible clue ladder and a weighted auction number.
+name: Ajeebha — رهان الأدلة
+description: Contemporary Saudi Game Show identity for a TV-first reverse-auction party game.
 colors:
-  primary: "oklch(0.52 0.14 160)"
-  background: "oklch(0.08 0 0)"
-  surface: "oklch(0.14 0.008 160)"
-  ink: "oklch(0.95 0.014 82)"
-  muted: "oklch(0.72 0.018 160)"
-  danger: "oklch(0.61 0.22 27)"
-  teamOne: "oklch(0.62 0.21 255)"
-  teamTwo: "oklch(0.75 0.18 72)"
+  ivory: "#F7F0DF"
+  paper: "#FFFAF0"
+  ink: "#10163A"
+  teamOne: "#1268F3"
+  teamTwo: "#F6A623"
+  success: "#0B8F5A"
+  cutOnly: "#D92A36"
+  cobaltDeep: "#0A3B9D"
+  redDeep: "#861724"
+  bodyInk: "#3F4963"
+  muted: "#606A84"
+  inkOnDark: "#C5CCDA"
+  inkDisabled: "#A8B2C8"
 typography:
-  display: "Alexandria, IBM Plex Sans Arabic, system-ui, sans-serif"
-  body: "IBM Plex Sans Arabic, Noto Sans Arabic, system-ui, sans-serif"
-rounded:
-  small: "8px"
-  medium: "12px"
-  pill: "999px"
-spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "24px"
-  xxl: "32px"
+  family: "Ajeebha Ghroob"
+  source: "local itfGhroob OTF files"
+  weights: [400, 500, 700]
+signature: "Five physical evidence cards forming a fan; as bids fall, cards disappear and risk grows."
 ---
 
-# Overview
+# Direction
 
-**قاعدة مجلس واحد.** الواجهة مسرح تلفزيوني واحد؛ الدليل والفئة ورقم المزاد يحتلون المركز، والنتيجة تبقى ثابتة في الأعلى، وأدوات المشغل تنسحب بصريًا إلى الرصيف السفلي. التوقيع البصري هو خط جولة أخضر رفيع ينتقل بين الحالات ثم ينقطع إلى الأحمر لحظة «اقطع».
+أجيبها برنامج ألعاب مجلس معاصر، لا لوحة تحكم. العاجي والورق يصنعان عالم الأدلة، والبحري يحصر لحظات اللعب المسرحية، والأزرق والكهرماني يملكان فرقًا واضحة. الأخضر توقيع صغير للعلامة والنجاح. الأحمر لا يظهر إلا في الخطر ولحظة «اقطع!».
 
-# Colors
+# Signature
 
-**قاعدة اللون الوظيفي.** الفحم المحايد يحمل الشاشة، والعاجي يضمن القراءة. الأخضر هو خيط الهوية والتقدم لا طلاءً للخلفية. الأزرق والكهرماني ملك للفريقين، والأحمر محجوز للقطع والخطر والخطأ؛ لا يستخدم للزينة.
+التوقيع المرئي هو «مروحة الأدلة»: خمس بطاقات مادية متدرجة. تظهر في علامة أجيبها، مثال الصفحة الرئيسية، أغلفة الفئات، المزاد، وكف الأدلة أثناء الإجابة. يمكن تمييز المنتج من البطاقة ذات الشريط الملون والمروحة حتى من دون النص.
 
-# Typography
+# Type
 
-العناوين والأرقام الكبيرة تستخدم Alexandria بوزن ثقيل ومسافات عربية مريحة. النصوص والأزرار تستخدم IBM Plex Sans Arabic. لا يقل نص اللعب المركزي عن 28px على 1080p، ولا توضع خطوط عرض في حقول الإدخال أو الملصقات الصغيرة.
+العائلة الوحيدة هي `Ajeebha Ghroob` من ملفات المستخدم المحلية:
 
-# Elevation
+- Bold 700: الشعار، عناوين المشاهد، أسماء الفرق، النتائج، أرقام المزاد والمؤقت.
+- Medium 500: الأدلة والأزرار الرئيسية.
+- Regular 400: الشرح، الحالات، والتسميات.
 
-**قاعدة المسرح المسطح.** العمق يأتي من اختلاف السطوح والحجم، لا من زجاج أو ظلال واسعة. يسمح بظل قصير لا يتجاوز 8px على رقم المزاد ولحظة الإجابة الصحيحة فقط.
+لا tracking سالب للنص العربي، ولا نص تشغيلي أصغر من 18px على شاشات اللعب.
 
-# Components
+# Compositions
 
-- لوحة النتيجة: شريطان واضحان بالاسم والرمز والنقاط وحالة «اقطع».
-- سلم الأدلة: خمسة صفوف مرقمة؛ المكشوف عالي التباين والمغلق هادئ دون طمس مربك.
-- رقم المزاد: أكبر عنصر رقمي في الشاشة، يهبط بثقل مع كل مزايدة أقل.
-- رصيف التحكم: ارتفاع محدود، أزرار كبيرة، يختفي بصريًا عند خمول المؤشر من دون تعطيل لوحة المفاتيح.
-- حالات القطع والسرقة: تغير تركيب المركز وعنوانه، لا تكدس نوافذ منبثقة فوق اللعب.
+```text
+LANDING                 CATEGORY MARKET
+┌─────────┬──────────┐  ┌──────┬─────────────────┐
+│ auction │ wordmark │  │ team │ cover cover cover│
+│ demo +  │ hook +   │  │ turn │ cover cover cover│
+│ covers  │ CTA      │  │      │ cover cover cover│
+└─────────┴──────────┘  └──────┴─────────────────┘
 
-# Do's and Don'ts
+AUCTION                  MAIN ATTEMPT
+┌──── score ribbon ────┐ ┌──── score ribbon ────┐
+│ category / turn      │ │ category / state     │
+│   one ivory clue     │ │ card card card card  │
+│ ⑤ ④ ③ ② ① | status  │ │ card | radial timer  │
+└──────────────────────┘ └──────────────────────┘
+```
 
-افعل: RTL حقيقي، أرقام عربية، تباين قوي، مسافات 4pt، تركيز مرئي، حركة 150–250ms، ونسخة دينية هادئة. لا تفعل: تطبيق SaaS، بطاقات متطابقة، glassmorphism، gradient text، زوايا 32px، ظلال شبحية، شعارات مصورة للفِرق، أو واجهة جوال ممددة على التلفزيون. لا تُخفِ المحتوى افتراضيًا بانتظار animation class كما فعلت صفحة BACKFIRE القديمة.
+# Restraint
 
+- لا بطاقات رمادية عامة، ولا صفوف بيانات، ولا رصيف إعدادات دائم.
+- لا استنساخ لأغلفة أو برتقالي أو شعار Seen Jeem.
+- لا أشكال Kahoot أو رسوم Fibbage؛ المراجع تضبط الكثافة والتركيز والإيقاع فقط.
+- الظلال قصيرة وصلبة لتوحي ببطاقات لعبة مطبوعة، وليست ضبابية أو زجاجية.
+- كل حالة لعب لها محور واحد، وهامش أمان تلفزيوني، ولوحة نتيجة لا تتجاوز 10% تقريبًا من الارتفاع.

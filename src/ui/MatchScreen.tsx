@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { categoryById, targetById } from '../content';
-import { arabicNumber, copy } from '../copy';
+import { arabicNumber } from '../copy';
 import { isAcceptedAnswer } from '../game/answer';
 import { createMatch, transition, type Action, type MatchState, type Phase } from '../game/engine';
 import { loadRecentTargets, rememberTargets } from '../game/persistence';
 import type { TeamId } from '../game/schedule';
 import { useAudio } from '../audio';
+import { CategoryArt } from './Brand';
 
 const timerPhases = new Set<Phase>(['mainAttempt', 'cutAttempt', 'steal']);
 
@@ -93,9 +94,14 @@ export function MatchScreen({ match, setMatch, onExit }: { match: MatchState; se
 }
 
 function Scoreboard({ match }: { match: MatchState }) {
-  return <header className="scoreboard">
-    {(['blue', 'amber'] as const).map((id) => <section key={id} className={`score-team ${id}`}><div className="team-emblem" aria-hidden="true">{id === 'blue' ? '◆' : '●'}</div><div><span>الفريق {id === 'blue' ? 'الأول' : 'الثاني'}</span><strong>{match.teams[id].name}</strong></div><b className="score-number">{arabicNumber(match.teams[id].score)}</b><div className={`cut-chip ${match.teams[id].cutAvailable && !match.tieBreak ? 'available' : 'used'}`}>{match.teams[id].cutAvailable && !match.tieBreak ? 'اقطع متاحة' : 'اقطع مستخدمة'}</div></section>)}
-    <div className="round-counter">الجولة {arabicNumber(match.roundIndex + 1)}<small>من {arabicNumber(match.schedule.length)}</small></div>
+  return <header className="scoreboard score-ribbon">
+    {(['blue', 'amber'] as const).map((id) => <section key={id} className={`score-team ${id}`}>
+      <span className="team-sigil" aria-hidden="true">{id === 'blue' ? '١' : '٢'}</span>
+      <div><small>الفريق {id === 'blue' ? 'الأول' : 'الثاني'}</small><strong>{match.teams[id].name}</strong></div>
+      <b className="score-number">{arabicNumber(match.teams[id].score)}</b>
+      <span className={`cut-status ${match.teams[id].cutAvailable && !match.tieBreak ? 'available' : 'used'}`} title={match.teams[id].cutAvailable ? 'اقطع متاحة' : 'اقطع مستخدمة'} aria-label={match.teams[id].cutAvailable ? 'اقطع متاحة' : 'اقطع مستخدمة'}>✦</span>
+    </section>)}
+    <div className="round-counter"><span>الجولة</span><b>{arabicNumber(match.roundIndex + 1)}</b><small>/ {arabicNumber(match.schedule.length)}</small></div>
   </header>;
 }
 
@@ -122,7 +128,15 @@ function StageContent({ match, target, categoryName, act, answer, setAnswer, sub
 
 function Auction({ match, target, categoryName, act }: { match: MatchState; target: NonNullable<ReturnType<typeof targetById.get>>; categoryName: string; act: (action: Action, cue?: 'bid') => void }) {
   const max = match.auction.currentBid ? match.auction.currentBid - 1 : 5;
-  return <div className="auction-stage"><div className="auction-main"><span className="category-tag">{categoryName}</span><ClueStack target={target} visible={1} /><p className="auction-question">كم دليل تحتاجون عشان تجيبونها؟</p><div className="bid-owner">الدور على <b>{match.teams[match.auction.turnTeamId].name}</b></div><div className="bid-controls">{[5, 4, 3, 2, 1].map((clues) => <button key={clues} disabled={clues > max} onClick={() => act({ type: 'PLACE_BID', teamId: match.auction.turnTeamId, clues }, 'bid')}><strong>{arabicNumber(clues)}</strong><span>{clues === 1 ? 'دليل وبس' : `${arabicNumber(clues)} أدلة`}</span></button>)}</div>{match.auction.currentBid && <button className="pass-button" onClick={() => act({ type: 'PASS', teamId: match.auction.turnTeamId })}>خذوها</button>}</div><aside className="current-bid"><span>المزايدة الآن</span><strong>{match.auction.currentBid ? arabicNumber(match.auction.currentBid) : '—'}</strong><p>{match.auction.lastBidderId ? match.teams[match.auction.lastBidderId].name : 'ابدؤوا بأي رقم'}</p><div>{copy.auctionWarning}</div></aside></div>;
+  const risk = { 5: ['أضمن', 1], 4: ['محسوبة', 2], 3: ['جريئة', 3], 2: ['خطرة', 4], 1: ['كلّها أو لا', 5] } as const;
+  return <div className="auction-stage">
+    <header className="auction-heading"><div className="auction-category" data-category={match.round.schedule.categoryId}><CategoryArt id={match.round.schedule.categoryId} /><span>{categoryName}</span></div><div><span>المزاد العكسي</span><h1>كم دليل يكفيكم؟</h1></div><div className={`turn-flag ${match.auction.turnTeamId}`}><small>الدور على</small><b>{match.teams[match.auction.turnTeamId].name}</b></div></header>
+    <section className="auction-clue-card"><span>الدليل المكشوف</span><b>١</b><p>{target.clues[0]}</p><div className="evidence-tabs" aria-label="أربعة أدلة ما زالت مخفية">{[2, 3, 4, 5].map((clue) => <i key={clue}>{arabicNumber(clue)}</i>)}</div></section>
+    <section className="bid-arena">
+      <div className="bid-controls">{[5, 4, 3, 2, 1].map((clues) => <button key={clues} data-bid={clues} disabled={clues > max} onClick={() => act({ type: 'PLACE_BID', teamId: match.auction.turnTeamId, clues }, 'bid')}><small>{risk[clues as keyof typeof risk][0]}</small><strong>{arabicNumber(clues)}</strong><span>{clues === 1 ? 'دليل واحد' : `${arabicNumber(clues)} أدلة`}</span><b>{arabicNumber(risk[clues as keyof typeof risk][1])} {risk[clues as keyof typeof risk][1] === 1 ? 'نقطة' : 'نقاط'}</b></button>)}</div>
+      <div className="auction-status"><span>المزايدة الآن</span><strong>{match.auction.currentBid ? `من ${arabicNumber(match.auction.currentBid)}` : 'مفتوحة'}</strong><p>{match.auction.lastBidderId ? `${match.teams[match.auction.lastBidderId].name} رافع الرهان` : 'اختاروا أول رقم'}</p>{match.auction.currentBid && <button className="pass-button" onClick={() => act({ type: 'PASS', teamId: match.auction.turnTeamId })}>خذوها — عليكم</button>}</div>
+    </section>
+  </div>;
 }
 
 function ClueStack({ target, visible }: { target: NonNullable<ReturnType<typeof targetById.get>>; visible: number }) {
@@ -135,7 +149,19 @@ function AttemptStage({ match, target, categoryName, answer, setAnswer, submit, 
   const timer = match.phase === 'cutAttempt' ? match.round.cutTimerRemaining ?? 3 : match.round.timerRemaining;
   const title = match.phase === 'cutAttempt' ? 'وقفوا الوقت' : match.phase === 'steal' ? 'فرصة خطف' : 'وقتكم بدأ';
   const answeringTeam = match.phase === 'cutAttempt' ? match.round.failedCutTeamId : match.phase === 'steal' ? match.round.stealTeamId : match.round.attemptTeamId;
-  return <div className="attempt-stage"><div className="attempt-clues"><span className="category-tag">{categoryName}</span><ClueStack target={target} visible={match.round.revealedClues} /></div><aside className="attempt-panel"><span>{title}</span><h1>{answeringTeam ? match.teams[answeringTeam].name : ''}</h1><div className={`timer ${timer <= 5 ? 'urgent' : ''}`}>{arabicNumber(timer)}</div>{cutOpen && opponentId && <button className="cut-button" onClick={() => act({ type: 'ACTIVATE_CUT', teamId: opponentId }, 'cut')}>اقطع! · {match.teams[opponentId].name}</button>}<label className="answer-field"><span>اكتبوا نفس اللي قاله الكابتن</span><input ref={inputRef} value={answer} onChange={(event) => setAnswer(event.target.value.slice(0, 60))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); submit(); } }} autoComplete="off" /></label><button className="button primary wide" disabled={!answer.trim()} onClick={submit}>ثبتوا إجابتكم</button></aside></div>;
+  const totalTime = match.phase === 'cutAttempt' ? 3 : match.phase === 'steal' ? 10 : 25;
+  const progress = Math.max(0, Math.min(1, timer / totalTime));
+  return <div className={`attempt-stage attempt-${match.phase}`}>
+    <header className="attempt-heading"><span>{categoryName}</span><h1>{title}</h1><p>{match.round.revealedClues} من ٥ أدلة على الطاولة</p></header>
+    <section className="evidence-hand" aria-label={`${match.round.revealedClues} أدلة مكشوفة من خمسة`}>{target.clues.map((clue, index) => <article key={clue} className={index < match.round.revealedClues ? 'revealed' : 'hidden'} style={{ '--card-index': index } as CSSProperties}><span>{arabicNumber(index + 1)}</span>{index < match.round.revealedClues ? <p>{clue}</p> : <b>دليل مخفي</b>}</article>)}</section>
+    <aside className={`attempt-console ${answeringTeam ?? 'blue'}`}>
+      <div className="answering-team"><small>الإجابة عند</small><b>{answeringTeam ? match.teams[answeringTeam].name : ''}</b></div>
+      <div className={`timer-ring ${timer <= 5 ? 'urgent' : ''}`} style={{ '--timer-progress': `${progress * 360}deg` } as CSSProperties}><div><strong>{arabicNumber(timer)}</strong><span>ثانية</span></div></div>
+      {cutOpen && opponentId && <button className="cut-button" onClick={() => act({ type: 'ACTIVATE_CUT', teamId: opponentId }, 'cut')}><span>اقطع!</span><small>{match.teams[opponentId].name} يوقف الوقت</small></button>}
+      <label className="answer-field"><span>سجّلوا جواب الكابتن</span><input ref={inputRef} value={answer} onChange={(event) => setAnswer(event.target.value.slice(0, 60))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); submit(); } }} autoComplete="off" placeholder="اكتبوا الإجابة هنا" /></label>
+      <button className="button primary wide answer-submit" disabled={!answer.trim()} onClick={submit}>ثبتوا الإجابة</button>
+    </aside>
+  </div>;
 }
 
 function RoundRecap({ match, target, act }: { match: MatchState; target: NonNullable<ReturnType<typeof targetById.get>>; act: (action: Action) => void }) {
@@ -144,7 +170,7 @@ function RoundRecap({ match, target, act }: { match: MatchState; target: NonNull
 
 function ControlDock({ match, muted, volume, onMute, onVolume, onPause, onExit }: { match: MatchState; muted: boolean; volume: number; onMute: () => void; onVolume: (value: number) => void; onPause: () => void; onExit: () => void }) {
   const canPause = ['auction', 'mainAttempt', 'cutAttempt', 'steal', 'paused'].includes(match.phase);
-  return <footer className="control-dock"><button onClick={() => void toggleFullscreen()} aria-label="تكبير الشاشة">⛶<span>ملء الشاشة</span></button><button onClick={onMute} aria-pressed={muted}>{muted ? '🔇' : '🔊'}<span>{muted ? 'شغّل الصوت' : 'اكتم الصوت'}</span></button><label><span>مستوى الصوت</span><input aria-label="مستوى الصوت" type="range" min="0" max="1" step="0.1" value={volume} onChange={(event) => onVolume(Number(event.target.value))} /></label><button disabled={!canPause} onClick={onPause}>{match.phase === 'paused' ? '▶' : 'Ⅱ'}<span>{match.phase === 'paused' ? 'نكمل' : 'إيقاف مؤقت'}</span></button><button onClick={onExit}>⌂<span>الرئيسية</span></button></footer>;
+  return <details className="game-menu"><summary aria-label="خيارات المباراة">•••</summary><div><button onClick={() => void toggleFullscreen()} aria-label="تكبير الشاشة">⛶<span>ملء الشاشة</span></button><button onClick={onMute} aria-pressed={muted}>{muted ? '🔇' : '🔊'}<span>{muted ? 'شغّل الصوت' : 'اكتم الصوت'}</span></button><label><span>مستوى الصوت</span><input aria-label="مستوى الصوت" type="range" min="0" max="1" step="0.1" value={volume} onChange={(event) => onVolume(Number(event.target.value))} /></label><button disabled={!canPause} onClick={onPause}>{match.phase === 'paused' ? '▶' : 'Ⅱ'}<span>{match.phase === 'paused' ? 'نكمل' : 'إيقاف مؤقت'}</span></button><button onClick={onExit}>⌂<span>الرئيسية</span></button></div></details>;
 }
 
 async function toggleFullscreen() { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.(); else await document.exitFullscreen?.(); }

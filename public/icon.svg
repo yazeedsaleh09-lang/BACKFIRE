@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="أجيبها">
+  <rect width="512" height="512" rx="88" fill="#f7f0df"/>
+  <path d="M48 64h416v384H48Z" fill="#10163a" opacity=".08"/>
+  <g transform="translate(68 54)">
+    <path d="M34 28h248l62 62v174H34Z" fill="#10163a" transform="rotate(-7 188 146)"/>
+    <path d="M62 96h248l62 62v174H62Z" fill="#f6a623" transform="rotate(1 214 214)"/>
+    <path d="M92 166h248l62 62v174H92Z" fill="#1268f3" transform="rotate(7 248 284)"/>
+    <path d="M338 221h42v42h-42Z" fill="#087548" transform="rotate(7 359 242)"/>
+    <path d="M154 238h132v24H154Zm0 50h92v24h-92Z" fill="#fffaf0"/>
+    <path d="M154 337h178v16H154Z" fill="#f7f0df" opacity=".75"/>
+  </g>
+</svg>

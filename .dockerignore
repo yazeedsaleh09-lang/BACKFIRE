@@ -1,5 +1,0 @@
-node_modules
-**/node_modules
-apps/web/public/bundle.js
-apps/web/public/bundle.js.map
-.git

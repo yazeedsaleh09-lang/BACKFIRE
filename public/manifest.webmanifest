@@ -1,0 +1,14 @@
+{
+  "name": "أجيبها",
+  "short_name": "أجيبها",
+  "description": "لعبة مزايدة سعودية على التلميحات لفريقين على لابتوب وشاشة، بدون جوالات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f0df",
+  "theme_color": "#10163a",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

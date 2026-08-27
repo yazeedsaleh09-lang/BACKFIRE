@@ -1,0 +1,1266 @@
+{
+  "version": 3,
+  "generatedAt": "2026-08-26",
+  "targets": {
+    "football-lionel-messi": {
+      "title": "ليونيل ميسي",
+      "url": "https://ar.wikipedia.org/wiki/%D9%84%D9%8A%D9%88%D9%86%D9%8A%D9%84_%D9%85%D9%8A%D8%B3%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-barcelona": {
+      "title": "نادي برشلونة",
+      "url": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%AF%D9%8A_%D8%A8%D8%B1%D8%B4%D9%84%D9%88%D9%86%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-saudi-national-team": {
+      "title": "منتخب السعودية لكرة القدم",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D9%86%D8%AA%D8%AE%D8%A8_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9_%D9%84%D9%83%D8%B1%D8%A9_%D8%A7%D9%84%D9%82%D8%AF%D9%85",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-al-nassr": {
+      "title": "Al Nassr FC",
+      "url": "https://en.wikipedia.org/wiki/Al_Nassr_FC",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-al-ittihad": {
+      "title": "Al-Ittihad Club (Jeddah)",
+      "url": "https://en.wikipedia.org/wiki/Al-Ittihad_Club_(Jeddah)",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-champions-league": {
+      "title": "دوري أبطال أوروبا",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AF%D9%88%D8%B1%D9%8A_%D8%A3%D8%A8%D8%B7%D8%A7%D9%84_%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-premier-league": {
+      "title": "الدوري الإنجليزي الممتاز",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A_%D8%A7%D9%84%D8%A5%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A_%D8%A7%D9%84%D9%85%D9%85%D8%AA%D8%A7%D8%B2",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-ballon-dor": {
+      "title": "جائزة الكرة الذهبية",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AC%D8%A7%D8%A6%D8%B2%D8%A9_%D8%A7%D9%84%D9%83%D8%B1%D8%A9_%D8%A7%D9%84%D8%B0%D9%87%D8%A8%D9%8A%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-pele": {
+      "title": "بيليه",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A8%D9%8A%D9%84%D9%8A%D9%87",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-maradona": {
+      "title": "دييغو مارادونا",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AF%D9%8A%D9%8A%D8%BA%D9%88_%D9%85%D8%A7%D8%B1%D8%A7%D8%AF%D9%88%D9%86%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-zidane": {
+      "title": "زين الدين زيدان",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B2%D9%8A%D9%86_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%B2%D9%8A%D8%AF%D8%A7%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-mohamed-salah": {
+      "title": "محمد صلاح",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%AD%D9%85%D8%AF_%D8%B5%D9%84%D8%A7%D8%AD",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-mbappe": {
+      "title": "كيليان مبابي",
+      "url": "https://ar.wikipedia.org/wiki/%D9%83%D9%8A%D9%84%D9%8A%D8%A7%D9%86_%D9%85%D8%A8%D8%A7%D8%A8%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-neymar": {
+      "title": "نيمار",
+      "url": "https://ar.wikipedia.org/wiki/%D9%86%D9%8A%D9%85%D8%A7%D8%B1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-goalkeeper": {
+      "title": "حارس مرمى",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AD%D8%A7%D8%B1%D8%B3_%D9%85%D8%B1%D9%85%D9%89",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-penalty-kick": {
+      "title": "Penalty kick (association football)",
+      "url": "https://en.wikipedia.org/wiki/Penalty_kick_(association_football)",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-offside": {
+      "title": "تسلل (كرة القدم)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AA%D8%B3%D9%84%D9%84_%28%D9%83%D8%B1%D8%A9_%D8%A7%D9%84%D9%82%D8%AF%D9%85%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-var": {
+      "title": "التحكيم بمساعدة الفيديو",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%AA%D8%AD%D9%83%D9%8A%D9%85_%D8%A8%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9_%D8%A7%D9%84%D9%81%D9%8A%D8%AF%D9%8A%D9%88",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-camp-nou": {
+      "title": "كامب نو",
+      "url": "https://ar.wikipedia.org/wiki/%D9%83%D8%A7%D9%85%D8%A8_%D9%86%D9%88",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "football-maracana": {
+      "title": "ملعب ماراكانا",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D9%84%D8%B9%D8%A8_%D9%85%D8%A7%D8%B1%D8%A7%D9%83%D8%A7%D9%86%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-vision-2030": {
+      "title": "رؤية السعودية 2030",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B1%D8%A4%D9%8A%D8%A9_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9_2030",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-neom": {
+      "title": "نيوم",
+      "url": "https://ar.wikipedia.org/wiki/%D9%86%D9%8A%D9%88%D9%85",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-king-abdulaziz": {
+      "title": "عبد العزيز آل سعود",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B9%D8%A8%D8%AF_%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2_%D8%A2%D9%84_%D8%B3%D8%B9%D9%88%D8%AF",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-alula": {
+      "title": "العلا",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%B9%D9%84%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-edge-of-world": {
+      "title": "حافة العالم",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AD%D8%A7%D9%81%D8%A9_%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-kingdom-centre": {
+      "title": "Kingdom Centre",
+      "url": "https://en.wikipedia.org/wiki/Kingdom_Centre",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-masmak": {
+      "title": "قصر المصمك",
+      "url": "https://ar.wikipedia.org/wiki/%D9%82%D8%B5%D8%B1_%D8%A7%D9%84%D9%85%D8%B5%D9%85%D9%83",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-tuwaiq": {
+      "title": "جبل طويق",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AC%D8%A8%D9%84_%D8%B7%D9%88%D9%8A%D9%82",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-jeddah": {
+      "title": "جدة",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AC%D8%AF%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-dammam": {
+      "title": "الدمام",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D9%85",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-asir": {
+      "title": "منطقة عسير",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D9%86%D8%B7%D9%82%D8%A9_%D8%B9%D8%B3%D9%8A%D8%B1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-abha": {
+      "title": "أبها",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A3%D8%A8%D9%87%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-saudi-coffee": {
+      "title": "عام القهوة السعودية 2022",
+      "url": "https://engage.moc.gov.sa/year-of-saudi-coffee/?lang=ar",
+      "publisher": "وزارة الثقافة السعودية",
+      "sourceType": "official",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-national-day": {
+      "title": "اليوم الوطني السعودي",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%8A%D9%88%D9%85_%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-arabian-leopard": {
+      "title": "International Day of the Arabian Leopard",
+      "url": "https://www.un.org/en/node/214226",
+      "publisher": "United Nations",
+      "sourceType": "official",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-farasan": {
+      "title": "جزر فرسان",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AC%D8%B2%D8%B1_%D9%81%D8%B1%D8%B3%D8%A7%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-ithra": {
+      "title": "مركز إثراء",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%B1%D9%83%D8%B2_%D8%A5%D8%AB%D8%B1%D8%A7%D8%A1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-king-fahd-fountain": {
+      "title": "نافورة الملك فهد",
+      "url": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D9%81%D9%88%D8%B1%D8%A9_%D8%A7%D9%84%D9%85%D9%84%D9%83_%D9%81%D9%87%D8%AF",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-al-balad": {
+      "title": "جدة التاريخية",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AC%D8%AF%D8%A9_%D8%A7%D9%84%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE%D9%8A%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "saudi-rijal-almaa": {
+      "title": "رجال ألمع",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B1%D8%AC%D8%A7%D9%84_%D8%A3%D9%84%D9%85%D8%B9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-breaking-bad": {
+      "title": "Breaking Bad",
+      "url": "https://en.wikipedia.org/wiki/Breaking_Bad",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-game-of-thrones": {
+      "title": "صراع العروش",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B5%D8%B1%D8%A7%D8%B9_%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B4",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-friends": {
+      "title": "أصدقاء (مسلسل أمريكي)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A3%D8%B5%D8%AF%D9%82%D8%A7%D8%A1_%28%D9%85%D8%B3%D9%84%D8%B3%D9%84_%D8%A3%D9%85%D8%B1%D9%8A%D9%83%D9%8A%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-the-office": {
+      "title": "The Office (American TV series)",
+      "url": "https://en.wikipedia.org/wiki/The_Office_(American_TV_series)",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-interstellar": {
+      "title": "Interstellar (film)",
+      "url": "https://en.wikipedia.org/wiki/Interstellar_(film)",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-inception": {
+      "title": "استهلال (فلم)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D8%B3%D8%AA%D9%87%D9%84%D8%A7%D9%84_%28%D9%81%D9%84%D9%85%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-godfather": {
+      "title": "العراب (فلم)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%B9%D8%B1%D8%A7%D8%A8_%28%D9%81%D9%84%D9%85%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-dark-knight": {
+      "title": "فارس الظلام",
+      "url": "https://ar.wikipedia.org/wiki/%D9%81%D8%A7%D8%B1%D8%B3_%D8%A7%D9%84%D8%B8%D9%84%D8%A7%D9%85",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-home-alone": {
+      "title": "وحيد في المنزل",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%AD%D9%8A%D8%AF_%D9%81%D9%8A_%D8%A7%D9%84%D9%85%D9%86%D8%B2%D9%84",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-lion-king": {
+      "title": "الأسد الملك",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%A3%D8%B3%D8%AF_%D8%A7%D9%84%D9%85%D9%84%D9%83",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-up": {
+      "title": "Up (2009 film)",
+      "url": "https://en.wikipedia.org/wiki/Up_(2009_film)",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-parasite": {
+      "title": "طفيلي (فلم)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B7%D9%81%D9%8A%D9%84%D9%8A_%28%D9%81%D9%84%D9%85%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-squid-game": {
+      "title": "لعبة الحبار",
+      "url": "https://ar.wikipedia.org/wiki/%D9%84%D8%B9%D8%A8%D8%A9_%D8%A7%D9%84%D8%AD%D8%A8%D8%A7%D8%B1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-money-heist": {
+      "title": "Money Heist",
+      "url": "https://en.wikipedia.org/wiki/Money_Heist",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-stranger-things": {
+      "title": "Stranger Things",
+      "url": "https://en.wikipedia.org/wiki/Stranger_Things",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-rashash": {
+      "title": "Rashash (TV series)",
+      "url": "https://en.wikipedia.org/wiki/Rashash_(TV_series)",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-takki": {
+      "title": "تكي (مسلسل)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AA%D9%83%D9%8A_%28%D9%85%D8%B3%D9%84%D8%B3%D9%84%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-sikka-safar": {
+      "title": "سكة سفر (مسلسل)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D9%83%D8%A9_%D8%B3%D9%81%D8%B1_%28%D9%85%D8%B3%D9%84%D8%B3%D9%84%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-cinema": {
+      "title": "سينما",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D9%8A%D9%86%D9%85%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "screen-oscar": {
+      "title": "جائزة الأوسكار",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AC%D8%A7%D8%A6%D8%B2%D8%A9_%D8%A7%D9%84%D8%A3%D9%88%D8%B3%D9%83%D8%A7%D8%B1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-zelda": {
+      "title": "ذا ليجند أوف زيلدا",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B0%D8%A7_%D9%84%D9%8A%D8%AC%D9%86%D8%AF_%D8%A3%D9%88%D9%81_%D8%B2%D9%8A%D9%84%D8%AF%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-fortnite": {
+      "title": "فورتنايت",
+      "url": "https://ar.wikipedia.org/wiki/%D9%81%D9%88%D8%B1%D8%AA%D9%86%D8%A7%D9%8A%D8%AA",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-gta-v": {
+      "title": "جراند ثفت أوتو 5",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AC%D8%B1%D8%A7%D9%86%D8%AF_%D8%AB%D9%81%D8%AA_%D8%A3%D9%88%D8%AA%D9%88_5",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-ea-fc": {
+      "title": "إي إيه سبورتس إف سي",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A5%D9%8A_%D8%A5%D9%8A%D9%87_%D8%B3%D8%A8%D9%88%D8%B1%D8%AA%D8%B3_%D8%A5%D9%81_%D8%B3%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-call-of-duty": {
+      "title": "كول أوف ديوتي (سلسلة)",
+      "url": "https://ar.wikipedia.org/wiki/%D9%83%D9%88%D9%84_%D8%A3%D9%88%D9%81_%D8%AF%D9%8A%D9%88%D8%AA%D9%8A_%28%D8%B3%D9%84%D8%B3%D9%84%D8%A9%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-last-of-us": {
+      "title": "آخرنا (لعبة فيديو)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A2%D8%AE%D8%B1%D9%86%D8%A7_%28%D9%84%D8%B9%D8%A8%D8%A9_%D9%81%D9%8A%D8%AF%D9%8A%D9%88%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-god-of-war": {
+      "title": "God of War (franchise)",
+      "url": "https://en.wikipedia.org/wiki/God_of_War_(franchise)",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-elden-ring": {
+      "title": "إلدن رينغ",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A5%D9%84%D8%AF%D9%86_%D8%B1%D9%8A%D9%86%D8%BA",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-tetris": {
+      "title": "تتريس",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AA%D8%AA%D8%B1%D9%8A%D8%B3",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-pac-man": {
+      "title": "باك مان",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A8%D8%A7%D9%83_%D9%85%D8%A7%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-sonic": {
+      "title": "Sonic the Hedgehog",
+      "url": "https://en.wikipedia.org/wiki/Sonic_the_Hedgehog",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-street-fighter": {
+      "title": "ستريت فايتر",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D8%AA%D8%B1%D9%8A%D8%AA_%D9%81%D8%A7%D9%8A%D8%AA%D8%B1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-resident-evil": {
+      "title": "ريزدنت إيفل (سلسلة ألعاب)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B1%D9%8A%D8%B2%D8%AF%D9%86%D8%AA_%D8%A5%D9%8A%D9%81%D9%84_%28%D8%B3%D9%84%D8%B3%D9%84%D8%A9_%D8%A3%D9%84%D8%B9%D8%A7%D8%A8%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-assassins-creed": {
+      "title": "أساسنز كريد (سلسلة)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A3%D8%B3%D8%A7%D8%B3%D9%86%D8%B2_%D9%83%D8%B1%D9%8A%D8%AF_%28%D8%B3%D9%84%D8%B3%D9%84%D8%A9%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-league-of-legends": {
+      "title": "League of Legends",
+      "url": "https://en.wikipedia.org/wiki/League_of_Legends",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-valorant": {
+      "title": "فالورانت",
+      "url": "https://ar.wikipedia.org/wiki/%D9%81%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%86%D8%AA",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-playstation": {
+      "title": "بلاي ستيشن",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A8%D9%84%D8%A7%D9%8A_%D8%B3%D8%AA%D9%8A%D8%B4%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-switch": {
+      "title": "نينتندو سويتش",
+      "url": "https://ar.wikipedia.org/wiki/%D9%86%D9%8A%D9%86%D8%AA%D9%86%D8%AF%D9%88_%D8%B3%D9%88%D9%8A%D8%AA%D8%B4",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-xbox": {
+      "title": "إكس بوكس",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A5%D9%83%D8%B3_%D8%A8%D9%88%D9%83%D8%B3",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "games-super-nintendo": {
+      "title": "Super Nintendo Entertainment System",
+      "url": "https://en.wikipedia.org/wiki/Super_Nintendo_Entertainment_System",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-one-piece": {
+      "title": "ون بيس",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D9%86_%D8%A8%D9%8A%D8%B3",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-naruto": {
+      "title": "ناروتو",
+      "url": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D8%B1%D9%88%D8%AA%D9%88",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-attack-on-titan": {
+      "title": "هجوم العمالقة",
+      "url": "https://ar.wikipedia.org/wiki/%D9%87%D8%AC%D9%88%D9%85_%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D9%82%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-demon-slayer": {
+      "title": "قاتل الشياطين",
+      "url": "https://ar.wikipedia.org/wiki/%D9%82%D8%A7%D8%AA%D9%84_%D8%A7%D9%84%D8%B4%D9%8A%D8%A7%D8%B7%D9%8A%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-death-note": {
+      "title": "مذكرة الموت",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%B0%D9%83%D8%B1%D8%A9_%D8%A7%D9%84%D9%85%D9%88%D8%AA",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-fullmetal": {
+      "title": "الخيميائي الفولاذي",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%AE%D9%8A%D9%85%D9%8A%D8%A7%D8%A6%D9%8A_%D8%A7%D9%84%D9%81%D9%88%D9%84%D8%A7%D8%B0%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-jujutsu-kaisen": {
+      "title": "جوجوتسو كايسن",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AC%D9%88%D8%AC%D9%88%D8%AA%D8%B3%D9%88_%D9%83%D8%A7%D9%8A%D8%B3%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-my-hero-academia": {
+      "title": "أكاديمية بطلي",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A3%D9%83%D8%A7%D8%AF%D9%8A%D9%85%D9%8A%D8%A9_%D8%A8%D8%B7%D9%84%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-sailor-moon": {
+      "title": "Sailor Moon",
+      "url": "https://en.wikipedia.org/wiki/Sailor_Moon",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-captain-tsubasa": {
+      "title": "كابتن ماجد",
+      "url": "https://ar.wikipedia.org/wiki/%D9%83%D8%A7%D8%A8%D8%AA%D9%86_%D9%85%D8%A7%D8%AC%D8%AF",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-slam-dunk": {
+      "title": "سلام دانك",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D9%84%D8%A7%D9%85_%D8%AF%D8%A7%D9%86%D9%83",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-haikyuu": {
+      "title": "هايكيو",
+      "url": "https://ar.wikipedia.org/wiki/%D9%87%D8%A7%D9%8A%D9%83%D9%8A%D9%88",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-akira": {
+      "title": "Akira (1988 film)",
+      "url": "https://en.wikipedia.org/wiki/Akira_(1988_film)",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-evangelion": {
+      "title": "نيون جينيسيس إيفانجيليون (أنمي)",
+      "url": "https://ar.wikipedia.org/wiki/%D9%86%D9%8A%D9%88%D9%86_%D8%AC%D9%8A%D9%86%D9%8A%D8%B3%D9%8A%D8%B3_%D8%A5%D9%8A%D9%81%D8%A7%D9%86%D8%AC%D9%8A%D9%84%D9%8A%D9%88%D9%86_%28%D8%A3%D9%86%D9%85%D9%8A%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-cowboy-bebop": {
+      "title": "Cowboy Bebop",
+      "url": "https://en.wikipedia.org/wiki/Cowboy_Bebop",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-bleach": {
+      "title": "بليتش",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A8%D9%84%D9%8A%D8%AA%D8%B4",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-jojo": {
+      "title": "مغامرات جوجو العجيبة (مسلسل)",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%BA%D8%A7%D9%85%D8%B1%D8%A7%D8%AA_%D8%AC%D9%88%D8%AC%D9%88_%D8%A7%D9%84%D8%B9%D8%AC%D9%8A%D8%A8%D8%A9_%28%D9%85%D8%B3%D9%84%D8%B3%D9%84%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-spy-family": {
+      "title": "عائلة × جاسوس",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B9%D8%A7%D8%A6%D9%84%D8%A9_%C3%97_%D8%AC%D8%A7%D8%B3%D9%88%D8%B3",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-chainsaw-man": {
+      "title": "رجل المنشار",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B1%D8%AC%D9%84_%D8%A7%D9%84%D9%85%D9%86%D8%B4%D8%A7%D8%B1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "anime-vinland-saga": {
+      "title": "فينلاند ساغا",
+      "url": "https://ar.wikipedia.org/wiki/%D9%81%D9%8A%D9%86%D9%84%D8%A7%D9%86%D8%AF_%D8%B3%D8%A7%D8%BA%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-apple": {
+      "title": "أبل",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A3%D8%A8%D9%84",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-nike": {
+      "title": "نايكي",
+      "url": "https://ar.wikipedia.org/wiki/%D9%86%D8%A7%D9%8A%D9%83%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-adidas": {
+      "title": "أديداس",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A3%D8%AF%D9%8A%D8%AF%D8%A7%D8%B3",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-coca-cola": {
+      "title": "كوكا كولا",
+      "url": "https://ar.wikipedia.org/wiki/%D9%83%D9%88%D9%83%D8%A7_%D9%83%D9%88%D9%84%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-mcdonalds": {
+      "title": "ماكدونالدز",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%A7%D9%83%D8%AF%D9%88%D9%86%D8%A7%D9%84%D8%AF%D8%B2",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-starbucks": {
+      "title": "ستاربكس",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D8%AA%D8%A7%D8%B1%D8%A8%D9%83%D8%B3",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-ikea": {
+      "title": "إيكيا",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A5%D9%8A%D9%83%D9%8A%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-toyota": {
+      "title": "تويوتا",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AA%D9%88%D9%8A%D9%88%D8%AA%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-mercedes": {
+      "title": "مرسيدس بنز",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%B1%D8%B3%D9%8A%D8%AF%D8%B3_%D8%A8%D9%86%D8%B2",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-bmw": {
+      "title": "بي إم دبليو",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A8%D9%8A_%D8%A5%D9%85_%D8%AF%D8%A8%D9%84%D9%8A%D9%88",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-samsung": {
+      "title": "سامسونج",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-sony": {
+      "title": "سوني",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D9%88%D9%86%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-lego": {
+      "title": "Lego",
+      "url": "https://en.wikipedia.org/wiki/Lego",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-netflix": {
+      "title": "نتفليكس",
+      "url": "https://ar.wikipedia.org/wiki/%D9%86%D8%AA%D9%81%D9%84%D9%8A%D9%83%D8%B3",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-google": {
+      "title": "جوجل",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AC%D9%88%D8%AC%D9%84",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-amazon": {
+      "title": "أمازون (شركة)",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A3%D9%85%D8%A7%D8%B2%D9%88%D9%86_%28%D8%B4%D8%B1%D9%83%D8%A9%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-chanel": {
+      "title": "شانيل",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B4%D8%A7%D9%86%D9%8A%D9%84",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-gucci": {
+      "title": "غوتشي",
+      "url": "https://ar.wikipedia.org/wiki/%D8%BA%D9%88%D8%AA%D8%B4%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-louis-vuitton": {
+      "title": "لوي فيتون",
+      "url": "https://ar.wikipedia.org/wiki/%D9%84%D9%88%D9%8A_%D9%81%D9%8A%D8%AA%D9%88%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "brands-rolex": {
+      "title": "رولكس",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B1%D9%88%D9%84%D9%83%D8%B3",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-kabsa": {
+      "title": "كبسة",
+      "url": "https://ar.wikipedia.org/wiki/%D9%83%D8%A8%D8%B3%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-mandi": {
+      "title": "مندي",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D9%86%D8%AF%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-shawarma": {
+      "title": "شاورما",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B4%D8%A7%D9%88%D8%B1%D9%85%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-falafel": {
+      "title": "فلافل",
+      "url": "https://ar.wikipedia.org/wiki/%D9%81%D9%84%D8%A7%D9%81%D9%84",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-hummus": {
+      "title": "Hummus",
+      "url": "https://en.wikipedia.org/wiki/Hummus",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-masoub": {
+      "title": "معصوب",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%B9%D8%B5%D9%88%D8%A8",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-mutabbaq": {
+      "title": "مطبق (طعام)",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%B7%D8%A8%D9%82_%28%D8%B7%D8%B9%D8%A7%D9%85%29",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-maamoul": {
+      "title": "معمول",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%B9%D9%85%D9%88%D9%84",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-kunafa": {
+      "title": "كنافة",
+      "url": "https://ar.wikipedia.org/wiki/%D9%83%D9%86%D8%A7%D9%81%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-baklava": {
+      "title": "بقلاوة",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A8%D9%82%D9%84%D8%A7%D9%88%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-samosa": {
+      "title": "سمبوسة",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D9%85%D8%A8%D9%88%D8%B3%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-biryani": {
+      "title": "برياني",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A8%D8%B1%D9%8A%D8%A7%D9%86%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-pizza": {
+      "title": "بيتزا",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A8%D9%8A%D8%AA%D8%B2%D8%A7",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-sushi": {
+      "title": "سوشي",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D9%88%D8%B4%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-burger": {
+      "title": "Hamburger",
+      "url": "https://en.wikipedia.org/wiki/Hamburger",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-pasta": {
+      "title": "معكرونة",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%B9%D9%83%D8%B1%D9%88%D9%86%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-cheesecake": {
+      "title": "كعكة الجبن",
+      "url": "https://ar.wikipedia.org/wiki/%D9%83%D8%B9%D9%83%D8%A9_%D8%A7%D9%84%D8%AC%D8%A8%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-tiramisu": {
+      "title": "تيراميسو",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AA%D9%8A%D8%B1%D8%A7%D9%85%D9%8A%D8%B3%D9%88",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-arabic-coffee": {
+      "title": "قهوة عربية",
+      "url": "https://ar.wikipedia.org/wiki/%D9%82%D9%87%D9%88%D8%A9_%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "food-dates": {
+      "title": "تمر",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AA%D9%85%D8%B1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-earth": {
+      "title": "الأرض",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%A3%D8%B1%D8%B6",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-moon": {
+      "title": "القمر",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%82%D9%85%D8%B1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-sun": {
+      "title": "الشمس",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%B4%D9%85%D8%B3",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-mars": {
+      "title": "المريخ",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%85%D8%B1%D9%8A%D8%AE",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-jupiter": {
+      "title": "المشتري",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%85%D8%B4%D8%AA%D8%B1%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-nile": {
+      "title": "نهر النيل",
+      "url": "https://ar.wikipedia.org/wiki/%D9%86%D9%87%D8%B1_%D8%A7%D9%84%D9%86%D9%8A%D9%84",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-everest": {
+      "title": "جبل إفرست",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AC%D8%A8%D9%84_%D8%A5%D9%81%D8%B1%D8%B3%D8%AA",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-pacific": {
+      "title": "المحيط الهادئ",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%85%D8%AD%D9%8A%D8%B7_%D8%A7%D9%84%D9%87%D8%A7%D8%AF%D8%A6",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-amazon-rainforest": {
+      "title": "غابة الأمازون",
+      "url": "https://ar.wikipedia.org/wiki/%D8%BA%D8%A7%D8%A8%D8%A9_%D8%A7%D9%84%D8%A3%D9%85%D8%A7%D8%B2%D9%88%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-great-wall": {
+      "title": "سور الصين العظيم",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D9%88%D8%B1_%D8%A7%D9%84%D8%B5%D9%8A%D9%86_%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-eiffel": {
+      "title": "برج إيفل",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A8%D8%B1%D8%AC_%D8%A5%D9%8A%D9%81%D9%84",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-pyramids": {
+      "title": "أهرام الجيزة",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A3%D9%87%D8%B1%D8%A7%D9%85_%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-arabic-language": {
+      "title": "اللغة العربية",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%84%D8%BA%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-internet": {
+      "title": "إنترنت",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A5%D9%86%D8%AA%D8%B1%D9%86%D8%AA",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-light-bulb": {
+      "title": "مصباح كهربائي",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%B5%D8%A8%D8%A7%D8%AD_%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A6%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-printing-press": {
+      "title": "آلة الطباعة",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A2%D9%84%D8%A9_%D8%A7%D9%84%D8%B7%D8%A8%D8%A7%D8%B9%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-library": {
+      "title": "مكتبة",
+      "url": "https://ar.wikipedia.org/wiki/%D9%85%D9%83%D8%AA%D8%A8%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-lion": {
+      "title": "Lion",
+      "url": "https://en.wikipedia.org/wiki/Lion",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-honeybee": {
+      "title": "Western honey bee",
+      "url": "https://en.wikipedia.org/wiki/Western_honey_bee",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "general-periodic-table": {
+      "title": "الجدول الدوري",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%AC%D8%AF%D9%88%D9%84_%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-kaaba": {
+      "title": "تفسير سورة البقرة، الآية 125",
+      "url": "https://quranenc.com/ar/browse/arabic_moyassar/2/125",
+      "publisher": "موسوعة القرآن الكريم",
+      "sourceType": "primary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-prophets-mosque": {
+      "title": "المسجد النبوي",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-hajj": {
+      "title": "Hajj",
+      "url": "https://en.wikipedia.org/wiki/Hajj",
+      "publisher": "Wikipedia",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-umrah": {
+      "title": "عمرة",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B9%D9%85%D8%B1%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-zakat": {
+      "title": "زكاة",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B2%D9%83%D8%A7%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-prayer": {
+      "title": "الصلاة في الإسلام",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9_%D9%81%D9%8A_%D8%A7%D9%84%D8%A5%D8%B3%D9%84%D8%A7%D9%85",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-adhan": {
+      "title": "أذان",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A3%D8%B0%D8%A7%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-hijri-calendar": {
+      "title": "تقويم هجري",
+      "url": "https://ar.wikipedia.org/wiki/%D8%AA%D9%82%D9%88%D9%8A%D9%85_%D9%87%D8%AC%D8%B1%D9%8A",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-zamzam": {
+      "title": "زمزم",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B2%D9%85%D8%B2%D9%85",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-safa-marwah": {
+      "title": "الصفا والمروة",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%B5%D9%81%D8%A7_%D9%88%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-arafat": {
+      "title": "يوم عرفة",
+      "url": "https://ar.wikipedia.org/wiki/%D9%8A%D9%88%D9%85_%D8%B9%D8%B1%D9%81%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-eid-fitr": {
+      "title": "عيد الفطر",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B9%D9%8A%D8%AF_%D8%A7%D9%84%D9%81%D8%B7%D8%B1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-eid-adha": {
+      "title": "عيد الأضحى",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B9%D9%8A%D8%AF_%D8%A7%D9%84%D8%A3%D8%B6%D8%AD%D9%89",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-quran": {
+      "title": "القرآن",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-al-ikhlas": {
+      "title": "سورة الإخلاص",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D9%88%D8%B1%D8%A9_%D8%A7%D9%84%D8%A5%D8%AE%D9%84%D8%A7%D8%B5",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-al-kahf": {
+      "title": "فضل قراءة سورة الكهف يوم الجمعة",
+      "url": "https://dorar.net/hadith/sharh/148906",
+      "publisher": "الدرر السنية",
+      "sourceType": "recognized-specialist",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-hira": {
+      "title": "غار حراء",
+      "url": "https://ar.wikipedia.org/wiki/%D8%BA%D8%A7%D8%B1_%D8%AD%D8%B1%D8%A7%D8%A1",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-qibla": {
+      "title": "قبلة",
+      "url": "https://ar.wikipedia.org/wiki/%D9%82%D8%A8%D9%84%D8%A9",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-wudu": {
+      "title": "تفسير سورة المائدة، الآية 6",
+      "url": "https://quranenc.com/ar/browse/arabic_moyassar/5/6",
+      "publisher": "موسوعة القرآن الكريم",
+      "sourceType": "primary",
+      "retrievedAt": "2026-08-26"
+    },
+    "islamic-taraweeh": {
+      "title": "صلاة التراويح",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B5%D9%84%D8%A7%D8%A9_%D8%A7%D9%84%D8%AA%D8%B1%D8%A7%D9%88%D9%8A%D8%AD",
+      "publisher": "ويكيبيديا العربية",
+      "sourceType": "reputable-secondary",
+      "retrievedAt": "2026-08-26"
+    }
+  }
+}

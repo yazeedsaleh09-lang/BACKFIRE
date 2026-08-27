@@ -1,7 +1,7 @@
-import { targets, type CategoryId } from '../content';
+import { targets, type CategoryId, type Target } from '../content';
 
 export type TeamId = 'blue' | 'amber';
-export interface ScheduleRound { id: string; ownerTeamId: TeamId; categoryId: CategoryId; targetId: string; tieBreak?: boolean }
+export interface ScheduleRound { id: string; ownerTeamId: TeamId; categoryId: CategoryId; targetId: string; difficulty: Target['difficulty']; tieBreak?: boolean }
 export type CategorySelections = Readonly<Record<TeamId, readonly CategoryId[]>>;
 
 function mulberry32(seed: number): () => number {
@@ -33,6 +33,7 @@ export function buildSchedule(selections: CategorySelections, recentTargetIds: r
   const usedTargets = new Set<string>();
   const recent = new Set(recentTargetIds);
   const schedule: ScheduleRound[] = [];
+  const difficultyCounts: Record<Target['difficulty'], number> = { easy: 0, medium: 0, hard: 0 };
   const firstOwner: TeamId = random() < 0.5 ? 'blue' : 'amber';
 
   for (let index = 0; index < roundCount; index += 1) {
@@ -44,9 +45,19 @@ export function buildSchedule(selections: CategorySelections, recentTargetIds: r
     const unseen = pool.filter((target) => !recent.has(target.id));
     const candidates = unseen.length > 0 ? unseen : pool;
     if (candidates.length === 0) throw new Error(`ما فيه أهداف كافية لفئة ${categoryId}.`);
-    const target = candidates[Math.floor(random() * candidates.length)];
+    const previousDifficulties = schedule.slice(-2).map((round) => round.difficulty);
+    const availableDifficulties = [...new Set(candidates.map((target) => target.difficulty))];
+    const nonRepeating = previousDifficulties.length === 2 && previousDifficulties[0] === previousDifficulties[1]
+      ? availableDifficulties.filter((difficulty) => difficulty !== previousDifficulties[0])
+      : availableDifficulties;
+    const eligibleDifficulties = nonRepeating.length > 0 ? nonRepeating : availableDifficulties;
+    const preferredOrder: readonly Target['difficulty'][] = ['medium', 'easy', 'hard'];
+    const difficulty = [...eligibleDifficulties].sort((left, right) => difficultyCounts[left] - difficultyCounts[right] || preferredOrder.indexOf(left) - preferredOrder.indexOf(right))[0];
+    const difficultyPool = candidates.filter((target) => target.difficulty === difficulty);
+    const target = difficultyPool[Math.floor(random() * difficultyPool.length)];
     usedTargets.add(target.id);
-    schedule.push({ id: `round-${index + 1}-${target.id}`, ownerTeamId, categoryId, targetId: target.id });
+    difficultyCounts[target.difficulty] += 1;
+    schedule.push({ id: `round-${index + 1}-${target.id}`, ownerTeamId, categoryId, targetId: target.id, difficulty: target.difficulty });
   }
   return schedule;
 }
@@ -54,8 +65,7 @@ export function buildSchedule(selections: CategorySelections, recentTargetIds: r
 export function createTieBreakRound(recentTargetIds: readonly string[], seed = Date.now()): ScheduleRound {
   const random = mulberry32(seed);
   const unseen = targets.filter((target) => !recentTargetIds.includes(target.id));
-  const pool = unseen.length > 0 ? unseen : targets;
-  const target = pool[Math.floor(random() * pool.length)];
-  return { id: `tie-${seed}-${target.id}`, ownerTeamId: random() < 0.5 ? 'blue' : 'amber', categoryId: target.categoryId, targetId: target.id, tieBreak: true };
+  if (unseen.length === 0) throw new Error('لا يوجد هدف جديد متاح لكسر التعادل.');
+  const target = unseen[Math.floor(random() * unseen.length)];
+  return { id: `tie-${seed}-${target.id}`, ownerTeamId: random() < 0.5 ? 'blue' : 'amber', categoryId: target.categoryId, targetId: target.id, difficulty: target.difficulty, tieBreak: true };
 }
-

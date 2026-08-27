@@ -1,11 +1,12 @@
 {
   "name": "ajeebha",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "start": "node server.mjs",
+    "prebuild": "node scripts/generate-offline-manifest.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
@@ -13,8 +14,11 @@
     "test:watch": "vitest",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc -b --pretty false",
-    "content:validate": "vitest run src/content/content.test.ts",
-    "e2e": "playwright test"
+    "content:validate": "vitest run src/content",
+    "e2e": "playwright test",
+    "test:offline": "npm run build && node scripts/offline-check.mjs",
+    "test:offline-manifest": "node --test scripts/generate-offline-manifest.test.mjs",
+    "verify:v3": "node scripts/v3-release-audit.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",
@@ -25,6 +29,7 @@
     "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.62.1",
+    "@types/node": "^26.3.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
     "@vitejs/plugin-react": "^6.1.0",

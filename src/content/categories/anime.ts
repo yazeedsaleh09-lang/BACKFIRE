@@ -1,7 +1,7 @@
-export const childhoodTargets = [
+export const animeTargets = [
   {
-    id: "childhood-hunter-x-hunter",
-    categoryId: "childhood",
+    id: "anime-hunter-x-hunter",
+    categoryId: "anime",
     primaryAnswer: "القناص",
     acceptedAnswers: ["القناص", "هنتر اكس هنتر", "هنتر x هنتر", "Hunter x Hunter", "H×H"],
     clues: [
@@ -17,8 +17,8 @@ export const childhoodTargets = [
     sensitivity: "general",
   },
   {
-    id: "childhood-detective-conan",
-    categoryId: "childhood",
+    id: "anime-detective-conan",
+    categoryId: "anime",
     primaryAnswer: "المحقق كونان",
     acceptedAnswers: ["المحقق كونان", "كونان", "Detective Conan", "Case Closed"],
     clues: [
@@ -34,8 +34,8 @@ export const childhoodTargets = [
     sensitivity: "general",
   },
   {
-    id: "childhood-digimon-adventure",
-    categoryId: "childhood",
+    id: "anime-digimon-adventure",
+    categoryId: "anime",
     primaryAnswer: "أبطال الديجيتال",
     acceptedAnswers: ["أبطال الديجيتال", "ابطال الديجيتال", "ديجيمون", "Digimon", "Digimon Adventure"],
     clues: [
@@ -51,8 +51,8 @@ export const childhoodTargets = [
     sensitivity: "general",
   },
   {
-    id: "childhood-dragon-ball",
-    categoryId: "childhood",
+    id: "anime-dragon-ball",
+    categoryId: "anime",
     primaryAnswer: "دراغون بول",
     acceptedAnswers: ["دراغون بول", "دراجون بول", "Dragon Ball"],
     clues: [
@@ -68,8 +68,8 @@ export const childhoodTargets = [
     sensitivity: "general",
   },
   {
-    id: "childhood-pokemon",
-    categoryId: "childhood",
+    id: "anime-pokemon",
+    categoryId: "anime",
     primaryAnswer: "بوكيمون",
     acceptedAnswers: ["بوكيمون", "Pokemon", "Pokémon"],
     clues: [

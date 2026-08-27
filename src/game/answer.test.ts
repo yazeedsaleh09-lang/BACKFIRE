@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAcceptedAnswer, normalizeAnswer } from './answer';
+import { classifyAnswer, isAcceptedAnswer, normalizeAnswer } from './answer';
 
 describe('answer normalization', () => {
   it('normalizes Arabic diacritics, alef forms, ya, punctuation, spaces, and digits', () => {
@@ -10,19 +10,24 @@ describe('answer normalization', () => {
     expect(normalizeAnswer(' FIFA World CUP ')).toBe('fifa world cup');
   });
 
-  it('accepts explicit aliases and conservative one-character typos', () => {
+  it('accepts only the canonical answer and explicit aliases automatically', () => {
     expect(isAcceptedAnswer('المندي', { primaryAnswer: 'مندي', acceptedAnswers: ['المندي', 'مندي'] })).toBe(true);
-    expect(isAcceptedAnswer('الهلالل', { primaryAnswer: 'الهلال', acceptedAnswers: ['الهلال'] })).toBe(true);
+    expect(classifyAnswer('الهلال', { primaryAnswer: 'الهلال', acceptedAnswers: ['نادي الهلال'] })).toBe('accepted');
   });
 
   it('rejects explicitly rejected and genuinely different answers', () => {
-    expect(isAcceptedAnswer('النصر', { primaryAnswer: 'الهلال', acceptedAnswers: ['الهلال'], rejectedCommonAnswers: ['النصر'] })).toBe(false);
-    expect(isAcceptedAnswer('الاتحاد', { primaryAnswer: 'الهلال', acceptedAnswers: ['الهلال'] })).toBe(false);
+    expect(classifyAnswer('النصر', { primaryAnswer: 'الهلال', acceptedAnswers: ['الهلال'], rejectedCommonAnswers: ['النصر'] })).toBe('rejected');
+    expect(classifyAnswer('الاتحاد', { primaryAnswer: 'الهلال', acceptedAnswers: ['الهلال'] })).toBe('review');
   });
 
-  it('rejects empty, short typo, and answers more than one edit away', () => {
+  it('routes near matches to host review instead of unsafe fuzzy acceptance', () => {
     expect(isAcceptedAnswer('   ', { primaryAnswer: 'الهلال', acceptedAnswers: [] })).toBe(false);
-    expect(isAcceptedAnswer('فوز', { primaryAnswer: 'فور', acceptedAnswers: [] })).toBe(false);
-    expect(isAcceptedAnswer('الهلالية', { primaryAnswer: 'الهلال', acceptedAnswers: [] })).toBe(false);
+    expect(classifyAnswer('الهلالل', { primaryAnswer: 'الهلال', acceptedAnswers: ['نادي الهلال'] })).toBe('review');
+    expect(classifyAnswer('الهلالية', { primaryAnswer: 'الهلال', acceptedAnswers: [] })).toBe('review');
+  });
+
+  it('lets an explicit rejection override a matching alias', () => {
+    const set = { primaryAnswer: 'مكة', acceptedAnswers: ['مكة المكرمة'], rejectedCommonAnswers: ['مكة المكرمة'] };
+    expect(classifyAnswer('مكة المكرمة', set)).toBe('rejected');
   });
 });

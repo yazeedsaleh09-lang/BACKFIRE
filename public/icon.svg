@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="أجيبها">
-  <rect width="512" height="512" rx="96" fill="#0b0b0d"/>
-  <path d="M256 66 436 170v172L256 446 76 342V170Z" fill="#f2eadc"/>
-  <path d="m256 119 134 77v120l-134 77-134-77V196Z" fill="#166a50"/>
-  <path d="M331 191H181v45h91c25 0 39 11 39 31 0 23-19 37-52 37h-84v47h88c62 0 102-31 102-82 0-27-12-48-34-60Z" fill="#f2eadc"/>
-  <circle cx="184" cy="327" r="22" fill="#d66a4d"/>
+  <rect width="512" height="512" rx="88" fill="#f7f0df"/>
+  <path d="M48 64h416v384H48Z" fill="#10163a" opacity=".08"/>
+  <g transform="translate(68 54)">
+    <path d="M34 28h248l62 62v174H34Z" fill="#10163a" transform="rotate(-7 188 146)"/>
+    <path d="M62 96h248l62 62v174H62Z" fill="#f6a623" transform="rotate(1 214 214)"/>
+    <path d="M92 166h248l62 62v174H92Z" fill="#1268f3" transform="rotate(7 248 284)"/>
+    <path d="M338 221h42v42h-42Z" fill="#087548" transform="rotate(7 359 242)"/>
+    <path d="M154 238h132v24H154Zm0 50h92v24h-92Z" fill="#fffaf0"/>
+    <path d="M154 337h178v16H154Z" fill="#f7f0df" opacity=".75"/>
+  </g>
 </svg>

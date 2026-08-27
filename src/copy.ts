@@ -1,7 +1,7 @@
 export const copy = {
   product: 'أجيبها',
-  promise: 'كم دليل تحتاج عشان تجيبها؟',
-  support: 'زايد على الأدلة، خاطر بالنقاط، وإذا خبصت… خصمك يخطفها.',
+  promise: 'كم تلميح تحتاج عشان تجيبها؟',
+  support: 'زايد على التلميحات، خاطر بالنقاط، وإذا خبصت… الفرصة للفريق الآخر.',
   noPhones: 'فريقان · لابتوب وشاشة · بدون جوالات',
   auctionWarning: 'ممنوع تقولون الإجابة وقت المزاد',
   offline: 'النت ضعيف، بس تقدرون تكملون',
@@ -12,4 +12,3 @@ export const copy = {
 export function arabicNumber(value: number): string {
   return String(value).replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 }
-

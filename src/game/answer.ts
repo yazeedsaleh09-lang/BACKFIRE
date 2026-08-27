@@ -4,6 +4,8 @@ export interface AnswerSet {
   rejectedCommonAnswers?: readonly string[];
 }
 
+export type AnswerVerdict = 'accepted' | 'rejected' | 'review';
+
 const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 
 export function normalizeAnswer(value: string): string {
@@ -25,36 +27,15 @@ export function normalizeAnswer(value: string): string {
     .replace(/\s+/g, ' ');
 }
 
-function editDistanceAtMostOne(left: string, right: string): boolean {
-  if (left === right) return true;
-  if (Math.abs(left.length - right.length) > 1 || Math.min(left.length, right.length) < 5) return false;
-  let a = 0;
-  let b = 0;
-  let edits = 0;
-  while (a < left.length && b < right.length) {
-    if (left[a] === right[b]) {
-      a += 1;
-      b += 1;
-      continue;
-    }
-    edits += 1;
-    if (edits > 1) return false;
-    if (left.length > right.length) a += 1;
-    else if (right.length > left.length) b += 1;
-    else {
-      a += 1;
-      b += 1;
-    }
-  }
-  return edits + (a < left.length || b < right.length ? 1 : 0) <= 1;
+export function classifyAnswer(input: string, answerSet: AnswerSet): AnswerVerdict {
+  const normalized = normalizeAnswer(input);
+  if (!normalized) return 'rejected';
+  const rejected = (answerSet.rejectedCommonAnswers ?? []).map(normalizeAnswer);
+  if (rejected.includes(normalized)) return 'rejected';
+  const accepted = [answerSet.primaryAnswer, ...answerSet.acceptedAnswers].map(normalizeAnswer);
+  return accepted.includes(normalized) ? 'accepted' : 'review';
 }
 
 export function isAcceptedAnswer(input: string, answerSet: AnswerSet): boolean {
-  const normalized = normalizeAnswer(input);
-  if (!normalized) return false;
-  const rejected = (answerSet.rejectedCommonAnswers ?? []).map(normalizeAnswer);
-  if (rejected.includes(normalized)) return false;
-  const accepted = [answerSet.primaryAnswer, ...answerSet.acceptedAnswers].map(normalizeAnswer);
-  return accepted.some((candidate) => candidate === normalized || editDistanceAtMostOne(candidate, normalized));
+  return classifyAnswer(input, answerSet) === 'accepted';
 }
-

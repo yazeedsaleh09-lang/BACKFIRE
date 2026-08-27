@@ -6,10 +6,12 @@ import { CategorySetup, TeamSetup, type SetupDraft } from './ui/Setup';
 import { MatchScreen } from './ui/MatchScreen';
 import { createMatch, type MatchState } from './game/engine';
 import { clearSavedMatch, loadRecentTargets, loadSavedMatch, rememberTargets, saveMatch } from './game/persistence';
+import { targetById } from './content';
 
 export function App() {
   const [match, setMatch] = useState<MatchState | null>(() => loadSavedMatch());
   const [draft, setDraft] = useState<SetupDraft | null>(null);
+  const [recentTargetIds] = useState<readonly string[]>(() => loadRecentTargets());
   const [online, setOnline] = useState(navigator.onLine);
 
   useEffect(() => {
@@ -28,8 +30,8 @@ export function App() {
         <Route path="/" element={<Landing saved={Boolean(match)} onDiscard={() => { clearSavedMatch(); setMatch(null); }} />} />
         <Route path="/how-to-play" element={<HowTo />} />
         <Route path="/setup" element={<TeamSetup onContinue={setDraft} />} />
-        <Route path="/categories" element={draft ? <CategorySetup draft={draft} onStart={(selections) => {
-          const created = createMatch({ teams: draft.teams, length: draft.length, selections, recentTargetIds: loadRecentTargets() });
+        <Route path="/categories" element={draft ? <CategorySetup draft={draft} recentCategoryIds={[...new Set(recentTargetIds.map((id) => targetById.get(id)?.categoryId).filter((id) => id !== undefined))]} onStart={(selections, abilities) => {
+          const created = createMatch({ teams: draft.teams, length: draft.length, selections, abilities, recentTargetIds });
           rememberTargets(created.schedule.map((round) => round.targetId));
           setMatch(created);
         }} /> : <Navigate to="/setup" replace />} />

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { targets } from '../content';
 import { buildSchedule, createTieBreakRound } from './schedule';
 
 const selections = {
   blue: ['saudi', 'football', 'general', 'games', 'food'],
-  amber: ['saudi', 'childhood', 'brands', 'islamic', 'screen'],
+  amber: ['saudi', 'anime', 'brands', 'islamic', 'screen'],
 } as const;
 
 describe('schedule', () => {
@@ -42,5 +43,19 @@ describe('schedule', () => {
     const tie = createTieBreakRound([], 99);
     expect(tie.tieBreak).toBe(true);
     expect(['blue', 'amber']).toContain(tie.ownerTeamId);
+  });
+
+  it('never reintroduces an excluded target when no tie-break target remains', () => {
+    expect(() => createTieBreakRound(targets.map((target) => target.id), 99)).toThrow(/كسر التعادل/);
+  });
+
+  it('records and deliberately distributes difficulty bands', () => {
+    const schedule = buildSchedule(selections, [], 10, 42);
+    const difficulties = schedule.map((round) => round.difficulty);
+    for (const round of schedule) {
+      expect(round.difficulty).toBe(targets.find((target) => target.id === round.targetId)?.difficulty);
+    }
+    expect(new Set(difficulties)).toEqual(new Set(['easy', 'medium', 'hard']));
+    expect(difficulties.some((difficulty, index) => difficulty === difficulties[index + 1] && difficulty === difficulties[index + 2])).toBe(false);
   });
 });

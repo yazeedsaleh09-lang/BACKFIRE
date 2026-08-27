@@ -1,0 +1,2547 @@
+{
+  "version": 3,
+  "generatedAt": "2026-08-26",
+  "assets": [
+    {
+      "id": "u001",
+      "origin": "user-supplied",
+      "originalFilename": "2c3c1bc9783da4dc5c7a0027badc0056.jpg",
+      "originalPath": "C:\\Users\\yazed\\Pictures\\v3\\2c3c1bc9783da4dc5c7a0027badc0056.jpg",
+      "originalDimensions": {
+        "width": 700,
+        "height": 392
+      },
+      "originalSha256": "d5ff4b28a42a6fc903428945a96757081cbec627d8d7eebd5eac3865cd08737b",
+      "processedMaster": "/v3-media/user/u001.webp",
+      "responsiveVariants": [
+        "/v3-media/user/u001-640.webp",
+        "/v3-media/user/u001-1280.webp"
+      ],
+      "progressiveStages": [
+        "/v3-media/user/u001-s1.webp",
+        "/v3-media/user/u001-s2.webp",
+        "/v3-media/user/u001-s3.webp",
+        "/v3-media/user/u001-s4.webp",
+        "/v3-media/user/u001-s5.webp"
+      ],
+      "transform": "EXIF orientation normalized; RGB conversion; restrained contrast/color normalization; metadata stripped; WebP master, 16:9 responsive covers, and five nondestructive crop/blur stages.",
+      "category": "general",
+      "targetUsage": [
+        "general-library"
+      ],
+      "sourceUrl": null,
+      "licenseStatus": "User supplied and explicitly authorized for this V3 project; upstream creator/license not independently established.",
+      "verificationStatus": "decoded-and-processed"
+    },
+    {
+      "id": "u002",
+      "origin": "user-supplied",
+      "originalFilename": "3de9f805c2089acc4d202147c5560be5.jpg",
+      "originalPath": "C:\\Users\\yazed\\Pictures\\v3\\3de9f805c2089acc4d202147c5560be5.jpg",
+      "originalDimensions": {
+        "width": 826,
+        "height": 1200
+      },
+      "originalSha256": "f0a92d2bef04e108b7260d589af6f37c66a42a99a9bbc9738fd8f74a99ed9edd",
+      "processedMaster": "/v3-media/user/u002.webp",
+      "responsiveVariants": [
+        "/v3-media/user/u002-640.webp",
+        "/v3-media/user/u002-1280.webp"
+      ],
+      "progressiveStages": [
+        "/v3-media/user/u002-s1.webp",
+        "/v3-media/user/u002-s2.webp",
+        "/v3-media/user/u002-s3.webp",
+        "/v3-media/user/u002-s4.webp",
+        "/v3-media/user/u002-s5.webp"
+      ],
+      "transform": "EXIF orientation normalized; RGB conversion; restrained contrast/color normalization; metadata stripped; WebP master, 16:9 responsive covers, and five nondestructive crop/blur stages.",
+      "category": "islamic",
+      "targetUsage": [
+        "islamic-prophets-mosque"
+      ],
+      "sourceUrl": null,
+      "licenseStatus": "User supplied and explicitly authorized for this V3 project; upstream creator/license not independently established.",
+      "verificationStatus": "decoded-and-processed"
+    },
+    {
+      "id": "u003",
+      "origin": "user-supplied",
+      "originalFilename": "481bd0ab343ca2a4c0929771175b2206.jpg",
+      "originalPath": "C:\\Users\\yazed\\Pictures\\v3\\481bd0ab343ca2a4c0929771175b2206.jpg",
+      "originalDimensions": {
+        "width": 736,
+        "height": 981
+      },
+      "originalSha256": "20a7cf122377c9a2547ed9445a4ad34daf1616d98f4ff1ba4258878bbbc5e8af",
+      "processedMaster": "/v3-media/user/u003.webp",
+      "responsiveVariants": [
+        "/v3-media/user/u003-640.webp",
+        "/v3-media/user/u003-1280.webp"
+      ],
+      "progressiveStages": [
+        "/v3-media/user/u003-s1.webp",
+        "/v3-media/user/u003-s2.webp",
+        "/v3-media/user/u003-s3.webp",
+        "/v3-media/user/u003-s4.webp",
+        "/v3-media/user/u003-s5.webp"
+      ],
+      "transform": "EXIF orientation normalized; RGB conversion; restrained contrast/color normalization; metadata stripped; WebP master, 16:9 responsive covers, and five nondestructive crop/blur stages.",
+      "category": "screen",
+      "targetUsage": [
+        "screen-cinema"
+      ],
+      "sourceUrl": null,
+      "licenseStatus": "User supplied and explicitly authorized for this V3 project; upstream creator/license not independently established.",
+      "verificationStatus": "decoded-and-processed"
+    },
+    {
+      "id": "u004",
+      "origin": "user-supplied",
+      "originalFilename": "69e1b22de02ec4d50a37a58551246a2c.jpg",
+      "originalPath": "C:\\Users\\yazed\\Pictures\\v3\\69e1b22de02ec4d50a37a58551246a2c.jpg",
+      "originalDimensions": {
+        "width": 1200,
+        "height": 1647
+      },
+      "originalSha256": "1968dbbe107f12fab6de69f0d8de8014722ab30ab7a9bd82d49019143fe4ee3f",
+      "processedMaster": "/v3-media/user/u004.webp",
+      "responsiveVariants": [
+        "/v3-media/user/u004-640.webp",
+        "/v3-media/user/u004-1280.webp"
+      ],
+      "progressiveStages": [
+        "/v3-media/user/u004-s1.webp",
+        "/v3-media/user/u004-s2.webp",
+        "/v3-media/user/u004-s3.webp",
+        "/v3-media/user/u004-s4.webp",
+        "/v3-media/user/u004-s5.webp"
+      ],
+      "transform": "EXIF orientation normalized; RGB conversion; restrained contrast/color normalization; metadata stripped; WebP master, 16:9 responsive covers, and five nondestructive crop/blur stages.",
+      "category": "brands",
+      "targetUsage": [
+        "brands-gucci"
+      ],
+      "sourceUrl": null,
+      "licenseStatus": "User supplied and explicitly authorized for this V3 project; upstream creator/license not independently established.",
+      "verificationStatus": "decoded-and-processed"
+    },
+    {
+      "id": "u005",
+      "origin": "user-supplied",
+      "originalFilename": "9713cf1cd128ce88550b15149d69eee3.jpg",
+      "originalPath": "C:\\Users\\yazed\\Pictures\\v3\\9713cf1cd128ce88550b15149d69eee3.jpg",
+      "originalDimensions": {
+        "width": 1200,
+        "height": 675
+      },
+      "originalSha256": "8535090c3d3725dd077dcf1d3b584acb1d5c4ad8b7ccd2ba9205e67ba4502ac8",
+      "processedMaster": "/v3-media/user/u005.webp",
+      "responsiveVariants": [
+        "/v3-media/user/u005-640.webp",
+        "/v3-media/user/u005-1280.webp"
+      ],
+      "progressiveStages": [
+        "/v3-media/user/u005-s1.webp",
+        "/v3-media/user/u005-s2.webp",
+        "/v3-media/user/u005-s3.webp",
+        "/v3-media/user/u005-s4.webp",
+        "/v3-media/user/u005-s5.webp"
+      ],
+      "transform": "EXIF orientation normalized; RGB conversion; restrained contrast/color normalization; metadata stripped; WebP master, 16:9 responsive covers, and five nondestructive crop/blur stages.",
+      "category": "games",
+      "targetUsage": [
+        "games-super-nintendo"
+      ],
+      "sourceUrl": null,
+      "licenseStatus": "User supplied and explicitly authorized for this V3 project; upstream creator/license not independently established.",
+      "verificationStatus": "decoded-and-processed"
+    },
+    {
+      "id": "u006",
+      "origin": "user-supplied",
+      "originalFilename": "a61d57d3d6a9e1d7cdcd9b6538bfd1a9.jpg",
+      "originalPath": "C:\\Users\\yazed\\Pictures\\v3\\a61d57d3d6a9e1d7cdcd9b6538bfd1a9.jpg",
+      "originalDimensions": {
+        "width": 1200,
+        "height": 1200
+      },
+      "originalSha256": "15b9eed2b4f78f27943f678353642c44a4736d94b8f0a8229df49dae27fee9bb",
+      "processedMaster": "/v3-media/user/u006.webp",
+      "responsiveVariants": [
+        "/v3-media/user/u006-640.webp",
+        "/v3-media/user/u006-1280.webp"
+      ],
+      "progressiveStages": [
+        "/v3-media/user/u006-s1.webp",
+        "/v3-media/user/u006-s2.webp",
+        "/v3-media/user/u006-s3.webp",
+        "/v3-media/user/u006-s4.webp",
+        "/v3-media/user/u006-s5.webp"
+      ],
+      "transform": "EXIF orientation normalized; RGB conversion; restrained contrast/color normalization; metadata stripped; WebP master, 16:9 responsive covers, and five nondestructive crop/blur stages.",
+      "category": "saudi",
+      "targetUsage": [
+        "saudi-tuwaiq"
+      ],
+      "sourceUrl": null,
+      "licenseStatus": "User supplied and explicitly authorized for this V3 project; upstream creator/license not independently established.",
+      "verificationStatus": "decoded-and-processed"
+    },
+    {
+      "id": "u007",
+      "origin": "user-supplied",
+      "originalFilename": "ce5480b8b074653e91aa54e9ddd6bc29.jpg",
+      "originalPath": "C:\\Users\\yazed\\Pictures\\v3\\ce5480b8b074653e91aa54e9ddd6bc29.jpg",
+      "originalDimensions": {
+        "width": 736,
+        "height": 1308
+      },
+      "originalSha256": "2c3723e1fcd91e04f03a4f38ff57d23163a7ada296da5c35798381e016016175",
+      "processedMaster": "/v3-media/user/u007.webp",
+      "responsiveVariants": [
+        "/v3-media/user/u007-640.webp",
+        "/v3-media/user/u007-1280.webp"
+      ],
+      "progressiveStages": [
+        "/v3-media/user/u007-s1.webp",
+        "/v3-media/user/u007-s2.webp",
+        "/v3-media/user/u007-s3.webp",
+        "/v3-media/user/u007-s4.webp",
+        "/v3-media/user/u007-s5.webp"
+      ],
+      "transform": "EXIF orientation normalized; RGB conversion; restrained contrast/color normalization; metadata stripped; WebP master, 16:9 responsive covers, and five nondestructive crop/blur stages.",
+      "category": "anime",
+      "targetUsage": [
+        "anime-one-piece"
+      ],
+      "sourceUrl": null,
+      "licenseStatus": "User supplied and explicitly authorized for this V3 project; upstream creator/license not independently established.",
+      "verificationStatus": "decoded-and-processed"
+    },
+    {
+      "id": "u008",
+      "origin": "user-supplied",
+      "originalFilename": "d235b0fc9e60464918c18933037955c1.jpg",
+      "originalPath": "C:\\Users\\yazed\\Pictures\\v3\\d235b0fc9e60464918c18933037955c1.jpg",
+      "originalDimensions": {
+        "width": 1024,
+        "height": 572
+      },
+      "originalSha256": "480a5469ba51bd74e1bc96590ae5fcddc406c8417ec289f342383b60959cf63e",
+      "processedMaster": "/v3-media/user/u008.webp",
+      "responsiveVariants": [
+        "/v3-media/user/u008-640.webp",
+        "/v3-media/user/u008-1280.webp"
+      ],
+      "progressiveStages": [
+        "/v3-media/user/u008-s1.webp",
+        "/v3-media/user/u008-s2.webp",
+        "/v3-media/user/u008-s3.webp",
+        "/v3-media/user/u008-s4.webp",
+        "/v3-media/user/u008-s5.webp"
+      ],
+      "transform": "EXIF orientation normalized; RGB conversion; restrained contrast/color normalization; metadata stripped; WebP master, 16:9 responsive covers, and five nondestructive crop/blur stages.",
+      "category": "football",
+      "targetUsage": [
+        "football-lionel-messi"
+      ],
+      "sourceUrl": null,
+      "licenseStatus": "User supplied and explicitly authorized for this V3 project; upstream creator/license not independently established.",
+      "verificationStatus": "decoded-and-processed"
+    },
+    {
+      "id": "u009",
+      "origin": "user-supplied",
+      "originalFilename": "تنزيل.png",
+      "originalPath": "C:\\Users\\yazed\\Pictures\\v3\\تنزيل.png",
+      "originalDimensions": {
+        "width": 1152,
+        "height": 2048
+      },
+      "originalSha256": "95cd0d3786bf28ba9d06f90b7799e792c15747f96d42c09da4c17f1de79e2294",
+      "processedMaster": "/v3-media/user/u009.webp",
+      "responsiveVariants": [
+        "/v3-media/user/u009-640.webp",
+        "/v3-media/user/u009-1280.webp"
+      ],
+      "progressiveStages": [
+        "/v3-media/user/u009-s1.webp",
+        "/v3-media/user/u009-s2.webp",
+        "/v3-media/user/u009-s3.webp",
+        "/v3-media/user/u009-s4.webp",
+        "/v3-media/user/u009-s5.webp"
+      ],
+      "transform": "EXIF orientation normalized; RGB conversion; restrained contrast/color normalization; metadata stripped; WebP master, 16:9 responsive covers, and five nondestructive crop/blur stages.",
+      "category": "food",
+      "targetUsage": [
+        "food-sushi"
+      ],
+      "sourceUrl": null,
+      "licenseStatus": "User supplied and explicitly authorized for this V3 project; upstream creator/license not independently established.",
+      "verificationStatus": "decoded-and-processed"
+    },
+    {
+      "id": "a001",
+      "origin": "wikimedia-commons-av",
+      "originalFilename": "Lion raring-sound1TamilNadu178.ogg",
+      "originalLocalCopy": "/v3-media/av/a001.ogg",
+      "processedMaster": "/v3-media/av/a001.ogg",
+      "transform": "Stored locally under an answer-safe filename; playback is bounded by the documented hint duration and hides native controls.",
+      "category": "general",
+      "targetUsage": [
+        "general-lion"
+      ],
+      "hintType": "audio",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Lion_raring-sound1TamilNadu178.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "<a href=\"//commons.wikimedia.org/wiki/User:%E0%AE%A4%E0%AE%95%E0%AE%B5%E0%AE%B2%E0%AF%81%E0%AE%B4%E0%AE%B5%E0%AE%A9%E0%AF%8D\" class=\"mw-redirect\" title=\"User:தகவலுழவன்\">த*உழவன்</a>",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "durationMs": 9100,
+      "fallbackAsset": null,
+      "verificationStatus": "commons-api-provenance-and-local-byte-integrity-verified"
+    },
+    {
+      "id": "a002",
+      "origin": "wikimedia-commons-av",
+      "originalFilename": "Honeybee-hive.ogg",
+      "originalLocalCopy": "/v3-media/av/a002.ogg",
+      "processedMaster": "/v3-media/av/a002.wav",
+      "transform": "Source preserved locally as answer-safe Ogg; a seven-second PCM WAV segment was decoded in-browser, trimmed for game pacing, and contains no answer-bearing tags.",
+      "category": "general",
+      "targetUsage": [
+        "general-honeybee"
+      ],
+      "hintType": "audio",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Honeybee-hive.ogg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Honeybee-hive.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "<a href=\"//commons.wikimedia.org/wiki/User:Skinkie\" title=\"User:Skinkie\">Skinkie</a>",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "durationMs": 7000,
+      "fallbackAsset": null,
+      "verificationStatus": "commons-api-provenance-and-local-byte-integrity-verified"
+    },
+    {
+      "id": "v001",
+      "origin": "wikimedia-commons-av",
+      "originalFilename": "A man pours Arabic coffee.ogv",
+      "originalLocalCopy": "/v3-media/av/v001.ogv",
+      "processedMaster": "/v3-media/av/v001.ogv",
+      "transform": "Stored locally under an answer-safe filename; playback is bounded by the documented hint duration and hides native controls.",
+      "category": "food",
+      "targetUsage": [
+        "food-arabic-coffee"
+      ],
+      "hintType": "video",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_man_pours_Arabic_coffee.ogv",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/A_man_pours_Arabic_coffee.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "<a href=\"//commons.wikimedia.org/wiki/User:Sarah_Canbel\" class=\"mw-redirect\" title=\"User:Sarah Canbel\">Sarah Canbel</a>",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "durationMs": 4204,
+      "fallbackAsset": null,
+      "verificationStatus": "commons-api-provenance-and-local-byte-integrity-verified"
+    },
+    {
+      "id": "v002",
+      "origin": "wikimedia-commons-av",
+      "originalFilename": "Bubbling baking pizza.webm",
+      "originalLocalCopy": "/v3-media/av/v002.webm",
+      "processedMaster": "/v3-media/av/v002.webm",
+      "transform": "Stored locally under an answer-safe filename; playback is bounded by the documented hint duration and hides native controls.",
+      "category": "food",
+      "targetUsage": [
+        "food-pizza"
+      ],
+      "hintType": "video",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bubbling_baking_pizza.webm",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/Bubbling_baking_pizza.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/ruthanddave/\">Ruth Hartnup</a>",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "durationMs": 4333,
+      "fallbackAsset": "/v3-media/web/w051.webp",
+      "verificationStatus": "commons-api-provenance-and-local-byte-integrity-verified"
+    },
+    {
+      "id": "w001",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Salem Al-Dawsari.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 2095
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w001.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w001-s1.webp",
+        "/v3-media/web/w001-s2.webp",
+        "/v3-media/web/w001-s3.webp",
+        "/v3-media/web/w001-s4.webp",
+        "/v3-media/web/w001-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "football",
+      "targetUsage": [
+        "football-salem-al-dawsari"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Salem_Al-Dawsari.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Salem_Al-Dawsari.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Дмитрий Садовников",
+      "credit": "https://www.soccer.ru/galery/1053638/photo/730016",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w002",
+      "origin": "wikimedia-commons",
+      "originalFilename": "معقل جمهور نادي الهلال السعودي - panoramio.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w002.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w002-s1.webp",
+        "/v3-media/web/w002-s2.webp",
+        "/v3-media/web/w002-s3.webp",
+        "/v3-media/web/w002-s4.webp",
+        "/v3-media/web/w002-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "football",
+      "targetUsage": [
+        "football-al-hilal"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B9%D9%82%D9%84_%D8%AC%D9%85%D9%87%D9%88%D8%B1_%D9%86%D8%A7%D8%AF%D9%8A_%D8%A7%D9%84%D9%87%D9%84%D8%A7%D9%84_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A_-_panoramio.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/%D9%85%D8%B9%D9%82%D9%84_%D8%AC%D9%85%D9%87%D9%88%D8%B1_%D9%86%D8%A7%D8%AF%D9%8A_%D8%A7%D9%84%D9%87%D9%84%D8%A7%D9%84_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "aboturky20",
+      "credit": "https://web.archive.org/web/20161015160637/http://www.panoramio.com/photo/32406155",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w003",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Santiago Bernabéu Stadium, 2007.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 865
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w003.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w003-s1.webp",
+        "/v3-media/web/w003-s2.webp",
+        "/v3-media/web/w003-s3.webp",
+        "/v3-media/web/w003-s4.webp",
+        "/v3-media/web/w003-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "football",
+      "targetUsage": [
+        "football-real-madrid"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Santiago_Bernab%C3%A9u_Stadium,_2007.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/Santiago_Bernab%C3%A9u_Stadium%2C_2007.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Footballkickit at English Wikipedia",
+      "credit": "Transferred from en.wikipedia to Commons by Off2riorob using CommonsHelper.",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w004",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Germany champions 2014 FIFA World Cup.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 665
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w004.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w004-s1.webp",
+        "/v3-media/web/w004-s2.webp",
+        "/v3-media/web/w004-s3.webp",
+        "/v3-media/web/w004-s4.webp",
+        "/v3-media/web/w004-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "football",
+      "targetUsage": [
+        "football-world-cup"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Germany_champions_2014_FIFA_World_Cup.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/10/Germany_champions_2014_FIFA_World_Cup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Danilo Borges/Portal da Copa copa2014.gov.br Licença Creative Commons Atribuição 3.0 Brasil",
+      "credit": "[1]",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w005",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Cristiano Ronaldo Portugal vs Brazil.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w005.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w005-s1.webp",
+        "/v3-media/web/w005-s2.webp",
+        "/v3-media/web/w005-s3.webp",
+        "/v3-media/web/w005-s4.webp",
+        "/v3-media/web/w005-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "football",
+      "targetUsage": [
+        "football-cristiano-ronaldo"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Portugal_vs_Brazil.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Cristiano_Ronaldo_Portugal_vs_Brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "wonker from London, United Kingdom",
+      "credit": "Fake Ronaldo On The Floor Again",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w006",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Camp Nou - Interior (2005).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w006.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w006-s1.webp",
+        "/v3-media/web/w006-s2.webp",
+        "/v3-media/web/w006-s3.webp",
+        "/v3-media/web/w006-s4.webp",
+        "/v3-media/web/w006-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "football",
+      "targetUsage": [
+        "football-barcelona"
+      ],
+      "hintType": "image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Camp_Nou_-_Interior_(2005).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Camp_Nou_-_Interior_%282005%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Mutari 09:33, 21 September 2007 (UTC)",
+      "credit": "Own work",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w007",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Asian Cup 1984, match Saudi Arabia and China.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 836
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w007.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w007-s1.webp",
+        "/v3-media/web/w007-s2.webp",
+        "/v3-media/web/w007-s3.webp",
+        "/v3-media/web/w007-s4.webp",
+        "/v3-media/web/w007-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "football",
+      "targetUsage": [
+        "football-saudi-national-team"
+      ],
+      "hintType": "mixed",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Asian_Cup_1984,_match_Saudi_Arabia_and_China.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/Asian_Cup_1984%2C_match_Saudi_Arabia_and_China.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Al-Riyadh Newspaper",
+      "credit": "http://www.alriyadh.com/2010/12/17/article586075.html",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w008",
+      "origin": "wikimedia-commons",
+      "originalFilename": "27, Hegra (Mada'in Salih), Saudi Arabia - 53533896632.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1861
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w008.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w008-s1.webp",
+        "/v3-media/web/w008-s2.webp",
+        "/v3-media/web/w008-s3.webp",
+        "/v3-media/web/w008-s4.webp",
+        "/v3-media/web/w008-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "saudi",
+      "targetUsage": [
+        "saudi-hegra"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:27,_Hegra_(Mada%27in_Salih),_Saudi_Arabia_-_53533896632.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2a/27%2C_Hegra_%28Mada%27in_Salih%29%2C_Saudi_Arabia_-_53533896632.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Following Hadrian",
+      "credit": "https://www.flickr.com/photos/carolemage/53533896632/",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w009",
+      "origin": "wikimedia-commons",
+      "originalFilename": "At-Turaif District in ad-Dir'iyah (1).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w009.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w009-s1.webp",
+        "/v3-media/web/w009-s2.webp",
+        "/v3-media/web/w009-s3.webp",
+        "/v3-media/web/w009-s4.webp",
+        "/v3-media/web/w009-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "saudi",
+      "targetUsage": [
+        "saudi-diriyah"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:At-Turaif_District_in_ad-Dir%27iyah_(1).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bb/At-Turaif_District_in_ad-Dir%27iyah_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Radosław Botev",
+      "credit": "own archive",
+      "license": "CC BY 3.0 pl",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/pl/deed.en",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w010",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Jeddah Seafront.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 796
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w010.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w010-s1.webp",
+        "/v3-media/web/w010-s2.webp",
+        "/v3-media/web/w010-s3.webp",
+        "/v3-media/web/w010-s4.webp",
+        "/v3-media/web/w010-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "saudi",
+      "targetUsage": [
+        "saudi-jeddah"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jeddah_Seafront.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Jeddah_Seafront.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Meshal Obeidallah (talk)",
+      "credit": "Own work (Original text: I created this work entirely by myself.)",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w011",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Jenadriyah 27 (12).JPG",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 956
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w011.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w011-s1.webp",
+        "/v3-media/web/w011-s2.webp",
+        "/v3-media/web/w011-s3.webp",
+        "/v3-media/web/w011-s4.webp",
+        "/v3-media/web/w011-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "saudi",
+      "targetUsage": [
+        "saudi-ardah"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jenadriyah_27_(12).JPG",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Jenadriyah_27_%2812%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Abodi009",
+      "credit": "Own work",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w012",
+      "origin": "wikimedia-commons",
+      "originalFilename": "King Fahd's Fountain.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1322
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w012.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w012-s1.webp",
+        "/v3-media/web/w012-s2.webp",
+        "/v3-media/web/w012-s3.webp",
+        "/v3-media/web/w012-s4.webp",
+        "/v3-media/web/w012-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "saudi",
+      "targetUsage": [
+        "saudi-king-fahd-fountain"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:King_Fahd%27s_Fountain.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/78/King_Fahd%27s_Fountain.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Ammar shaker 18:24, 9 July 2007 (UTC)",
+      "credit": "Own work",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w013",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Saudi 2030 logo.png",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 860
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w013.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w013-s1.webp",
+        "/v3-media/web/w013-s2.webp",
+        "/v3-media/web/w013-s3.webp",
+        "/v3-media/web/w013-s4.webp",
+        "/v3-media/web/w013-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "saudi",
+      "targetUsage": [
+        "saudi-vision-2030"
+      ],
+      "hintType": "logo",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saudi_2030_logo.png",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Saudi_2030_logo.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "vision2030",
+      "credit": "https://www.vision2030.gov.sa",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w014",
+      "origin": "wikimedia-commons",
+      "originalFilename": "NEOM Text Logo.svg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 192
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w014.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w014-s1.webp",
+        "/v3-media/web/w014-s2.webp",
+        "/v3-media/web/w014-s3.webp",
+        "/v3-media/web/w014-s4.webp",
+        "/v3-media/web/w014-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "saudi",
+      "targetUsage": [
+        "saudi-neom"
+      ],
+      "hintType": "logo",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:NEOM_Text_Logo.svg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/13/NEOM_Text_Logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "NEOM",
+      "credit": "https://wasmenia.com/logos/nywm",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w015",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Ibn Saud 1945.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1892
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w015.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w015-s1.webp",
+        "/v3-media/web/w015-s2.webp",
+        "/v3-media/web/w015-s3.webp",
+        "/v3-media/web/w015-s4.webp",
+        "/v3-media/web/w015-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "saudi",
+      "targetUsage": [
+        "saudi-king-abdulaziz"
+      ],
+      "hintType": "image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ibn_Saud_1945.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Ibn_Saud_1945.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Unknown authorUnknown author",
+      "credit": "Franklin D. Roosevelt Library & Museum",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w016",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Breaking bad merchandise sunport.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1707
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w016.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w016-s1.webp",
+        "/v3-media/web/w016-s2.webp",
+        "/v3-media/web/w016-s3.webp",
+        "/v3-media/web/w016-s4.webp",
+        "/v3-media/web/w016-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "screen",
+      "targetUsage": [
+        "screen-breaking-bad"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Breaking_bad_merchandise_sunport.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Breaking_bad_merchandise_sunport.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "PerryPlanet",
+      "credit": "Own work",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w017",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Game of Thrones - Dubrovnik Quay.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 801
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w017.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w017-s1.webp",
+        "/v3-media/web/w017-s2.webp",
+        "/v3-media/web/w017-s3.webp",
+        "/v3-media/web/w017-s4.webp",
+        "/v3-media/web/w017-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "screen",
+      "targetUsage": [
+        "screen-game-of-thrones"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Game_of_Thrones_-_Dubrovnik_Quay.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Game_of_Thrones_-_Dubrovnik_Quay.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Kigsz",
+      "credit": "Own work",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w018",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Friends Central Perk couch.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w018.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w018-s1.webp",
+        "/v3-media/web/w018-s2.webp",
+        "/v3-media/web/w018-s3.webp",
+        "/v3-media/web/w018-s4.webp",
+        "/v3-media/web/w018-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "screen",
+      "targetUsage": [
+        "screen-friends"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Friends_Central_Perk_couch.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Friends_Central_Perk_couch.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Originally uploaded by Stuart1000 in enwiki",
+      "credit": "en:Image:DSC02176.JPG",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w019",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Scranton welcome sign from The Office credits.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 992
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w019.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w019-s1.webp",
+        "/v3-media/web/w019-s2.webp",
+        "/v3-media/web/w019-s3.webp",
+        "/v3-media/web/w019-s4.webp",
+        "/v3-media/web/w019-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "screen",
+      "targetUsage": [
+        "screen-the-office"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scranton_welcome_sign_from_The_Office_credits.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Scranton_welcome_sign_from_The_Office_credits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Daniel Case",
+      "credit": "Own work",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w020",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Black hole's accretion disk blank.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w020.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w020-s1.webp",
+        "/v3-media/web/w020-s2.webp",
+        "/v3-media/web/w020-s3.webp",
+        "/v3-media/web/w020-s4.webp",
+        "/v3-media/web/w020-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "screen",
+      "targetUsage": [
+        "screen-interstellar"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Black_hole%27s_accretion_disk_blank.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/37/Black_hole%27s_accretion_disk_blank.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "NASA’s Goddard Space Flight Center/Jeremy Schnittman, cmglee",
+      "credit": "Black hole's accretion disk.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w021",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Giant Spinning Top (26400687200).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1054
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w021.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w021-s1.webp",
+        "/v3-media/web/w021-s2.webp",
+        "/v3-media/web/w021-s3.webp",
+        "/v3-media/web/w021-s4.webp",
+        "/v3-media/web/w021-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "screen",
+      "targetUsage": [
+        "screen-inception"
+      ],
+      "hintType": "image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giant_Spinning_Top_(26400687200).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Giant_Spinning_Top_%2826400687200%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Michael Coghlan from Adelaide, Australia",
+      "credit": "Giant Spinning Top",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w022",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Bar Vitelli, reso celebre da alcune scene del film Il Padrino.JPG",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w022.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w022-s1.webp",
+        "/v3-media/web/w022-s2.webp",
+        "/v3-media/web/w022-s3.webp",
+        "/v3-media/web/w022-s4.webp",
+        "/v3-media/web/w022-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "screen",
+      "targetUsage": [
+        "screen-godfather"
+      ],
+      "hintType": "mixed",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bar_Vitelli,_reso_celebre_da_alcune_scene_del_film_Il_Padrino.JPG",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Bar_Vitelli%2C_reso_celebre_da_alcune_scene_del_film_Il_Padrino.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Bandw at Italian Wikipedia",
+      "credit": "Transferred from it.wikipedia to Commons by Fale using CommonsHelper.",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w023",
+      "origin": "wikimedia-commons",
+      "originalFilename": "The Legend of Zelda - Breath of the Wild cosplay.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 853
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w023.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w023-s1.webp",
+        "/v3-media/web/w023-s2.webp",
+        "/v3-media/web/w023-s3.webp",
+        "/v3-media/web/w023-s4.webp",
+        "/v3-media/web/w023-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "games",
+      "targetUsage": [
+        "games-zelda"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Legend_of_Zelda_-_Breath_of_the_Wild_cosplay.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/34/The_Legend_of_Zelda_-_Breath_of_the_Wild_cosplay.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Pikawil",
+      "credit": "https://www.flickr.com/photos/pikawil/36301012822/",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w024",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Fortnite cosplayers at Gamescom 2017.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1364
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w024.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w024-s1.webp",
+        "/v3-media/web/w024-s2.webp",
+        "/v3-media/web/w024-s3.webp",
+        "/v3-media/web/w024-s4.webp",
+        "/v3-media/web/w024-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "games",
+      "targetUsage": [
+        "games-fortnite"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fortnite_cosplayers_at_Gamescom_2017.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/07/Fortnite_cosplayers_at_Gamescom_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Sergey Galyonkin from Berlin, Germany",
+      "credit": "Fortnite cosplayers at Gamescom 2017",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w025",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Psp-1000.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 727
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w025.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w025-s1.webp",
+        "/v3-media/web/w025-s2.webp",
+        "/v3-media/web/w025-s3.webp",
+        "/v3-media/web/w025-s4.webp",
+        "/v3-media/web/w025-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "games",
+      "targetUsage": [
+        "games-playstation"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Psp-1000.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/46/Psp-1000.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Evan-Amos",
+      "credit": "Own work",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w026",
+      "origin": "wikimedia-commons",
+      "originalFilename": "EA Sports FC logo.svg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 635
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w026.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w026-s1.webp",
+        "/v3-media/web/w026-s2.webp",
+        "/v3-media/web/w026-s3.webp",
+        "/v3-media/web/w026-s4.webp",
+        "/v3-media/web/w026-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "games",
+      "targetUsage": [
+        "games-ea-fc"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:EA_Sports_FC_logo.svg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/31/EA_Sports_FC_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Electronic Arts",
+      "credit": "https://www.ea.com/games/ea-sports-fc (archive link)",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w027",
+      "origin": "wikimedia-commons",
+      "originalFilename": "U.S. Air Force Senior Airman Justin Kiel, left, and Airman 1st Class Colin Landry play a Call of Duty video game against Miami Dolphins football players Nate Garner and Charles Clay during a Pros vs 111206-F-MG642-024.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 850
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w027.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w027-s1.webp",
+        "/v3-media/web/w027-s2.webp",
+        "/v3-media/web/w027-s3.webp",
+        "/v3-media/web/w027-s4.webp",
+        "/v3-media/web/w027-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "games",
+      "targetUsage": [
+        "games-call-of-duty"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:U.S._Air_Force_Senior_Airman_Justin_Kiel,_left,_and_Airman_1st_Class_Colin_Landry_play_a_Call_of_Duty_video_game_against_Miami_Dolphins_football_players_Nate_Garner_and_Charles_Clay_during_a_Pros_vs_111206-F-MG642-024.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a2/U.S._Air_Force_Senior_Airman_Justin_Kiel%2C_left%2C_and_Airman_1st_Class_Colin_Landry_play_a_Call_of_Duty_video_game_against_Miami_Dolphins_football_players_Nate_Garner_and_Charles_Clay_during_a_Pros_vs_111206-F-MG642-024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Capt Passion Julinsey",
+      "credit": "http://www.defenseimagery.mil/imageRetrieve.action?guid=35b40bed7ed544491ace54322e9a4c8a9ff17681&t=2",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w028",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Cosplay of Ellie and Joel from The Last of Us at Geek Kon 2014 (14909915069).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1038
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w028.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w028-s1.webp",
+        "/v3-media/web/w028-s2.webp",
+        "/v3-media/web/w028-s3.webp",
+        "/v3-media/web/w028-s4.webp",
+        "/v3-media/web/w028-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "games",
+      "targetUsage": [
+        "games-last-of-us"
+      ],
+      "hintType": "image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cosplay_of_Ellie_and_Joel_from_The_Last_of_Us_at_Geek_Kon_2014_(14909915069).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/11/Cosplay_of_Ellie_and_Joel_from_The_Last_of_Us_at_Geek_Kon_2014_%2814909915069%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Kai",
+      "credit": "IMG_5512",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w029",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Kratos (God of War).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1707
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w029.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w029-s1.webp",
+        "/v3-media/web/w029-s2.webp",
+        "/v3-media/web/w029-s3.webp",
+        "/v3-media/web/w029-s4.webp",
+        "/v3-media/web/w029-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "games",
+      "targetUsage": [
+        "games-god-of-war"
+      ],
+      "hintType": "mixed",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kratos_(God_of_War).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/30/Kratos_%28God_of_War%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "greyloch",
+      "credit": "Flickr: God of War",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w030",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Dragon Con 2025 - Elden Ring Sellen cosplay.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 2332
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w030.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w030-s1.webp",
+        "/v3-media/web/w030-s2.webp",
+        "/v3-media/web/w030-s3.webp",
+        "/v3-media/web/w030-s4.webp",
+        "/v3-media/web/w030-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "games",
+      "targetUsage": [
+        "games-elden-ring"
+      ],
+      "hintType": "image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dragon_Con_2025_-_Elden_Ring_Sellen_cosplay.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Dragon_Con_2025_-_Elden_Ring_Sellen_cosplay.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Thomson200",
+      "credit": "Own work",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w031",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Cosplay - Naruto e Kakashi.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1707
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w031.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w031-s1.webp",
+        "/v3-media/web/w031-s2.webp",
+        "/v3-media/web/w031-s3.webp",
+        "/v3-media/web/w031-s4.webp",
+        "/v3-media/web/w031-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "anime",
+      "targetUsage": [
+        "anime-naruto"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cosplay_-_Naruto_e_Kakashi.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Cosplay_-_Naruto_e_Kakashi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Michael Mol from see hometown",
+      "credit": "https://www.flickr.com/photos/28208534@N07/2873187863/",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w032",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Cosplay of Attack Titan from Attack at Titan at Yukicon 2014 - matiast1 (20140119120720IMG 5861).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1920
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w032.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w032-s1.webp",
+        "/v3-media/web/w032-s2.webp",
+        "/v3-media/web/w032-s3.webp",
+        "/v3-media/web/w032-s4.webp",
+        "/v3-media/web/w032-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "anime",
+      "targetUsage": [
+        "anime-attack-on-titan"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cosplay_of_Attack_Titan_from_Attack_at_Titan_at_Yukicon_2014_-_matiast1_(20140119120720IMG_5861).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/48/Cosplay_of_Attack_Titan_from_Attack_at_Titan_at_Yukicon_2014_-_matiast1_%2820140119120720IMG_5861%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Matias Tukiainen from Espoo, Finland",
+      "credit": "20140119120720IMG_5861",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w033",
+      "origin": "wikimedia-commons",
+      "originalFilename": "5 people playing anime songs with Demon Slayer cosplay clothing 20210321a.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w033.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w033-s1.webp",
+        "/v3-media/web/w033-s2.webp",
+        "/v3-media/web/w033-s3.webp",
+        "/v3-media/web/w033-s4.webp",
+        "/v3-media/web/w033-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "anime",
+      "targetUsage": [
+        "anime-demon-slayer"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:5_people_playing_anime_songs_with_Demon_Slayer_cosplay_clothing_20210321a.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0f/5_people_playing_anime_songs_with_Demon_Slayer_cosplay_clothing_20210321a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Solomon203",
+      "credit": "Own work",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w034",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Cosplay of Ryuk from Death Note at Otakon 2012 430.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1707
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w034.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w034-s1.webp",
+        "/v3-media/web/w034-s2.webp",
+        "/v3-media/web/w034-s3.webp",
+        "/v3-media/web/w034-s4.webp",
+        "/v3-media/web/w034-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "anime",
+      "targetUsage": [
+        "anime-death-note"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cosplay_of_Ryuk_from_Death_Note_at_Otakon_2012_430.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Cosplay_of_Ryuk_from_Death_Note_at_Otakon_2012_430.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "myself (User:Piotrus)",
+      "credit": "Self-photographed",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w035",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Anime Expo 2010 - LA - Fullmetal Alchemist (4837248728).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w035.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w035-s1.webp",
+        "/v3-media/web/w035-s2.webp",
+        "/v3-media/web/w035-s3.webp",
+        "/v3-media/web/w035-s4.webp",
+        "/v3-media/web/w035-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "anime",
+      "targetUsage": [
+        "anime-fullmetal"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anime_Expo_2010_-_LA_-_Fullmetal_Alchemist_(4837248728).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Anime_Expo_2010_-_LA_-_Fullmetal_Alchemist_%284837248728%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "The Conmunity -  Pop Culture Geek from Los Angeles, CA, USA",
+      "credit": "Anime Expo 2010 - LA - Fullmetal Alchemist",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w036",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Jujutsu Kaisen cosplayers 20220710c.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w036.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w036-s1.webp",
+        "/v3-media/web/w036-s2.webp",
+        "/v3-media/web/w036-s3.webp",
+        "/v3-media/web/w036-s4.webp",
+        "/v3-media/web/w036-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "anime",
+      "targetUsage": [
+        "anime-jujutsu-kaisen"
+      ],
+      "hintType": "image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jujutsu_Kaisen_cosplayers_20220710c.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/10/Jujutsu_Kaisen_cosplayers_20220710c.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Solomon203",
+      "credit": "Own work",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w037",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Cosplay of All Might from My Hero Academia at FanimeCon 2018 388 (40640213920).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1920
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w037.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w037-s1.webp",
+        "/v3-media/web/w037-s2.webp",
+        "/v3-media/web/w037-s3.webp",
+        "/v3-media/web/w037-s4.webp",
+        "/v3-media/web/w037-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "anime",
+      "targetUsage": [
+        "anime-my-hero-academia"
+      ],
+      "hintType": "mixed",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cosplay_of_All_Might_from_My_Hero_Academia_at_FanimeCon_2018_388_(40640213920).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/79/Cosplay_of_All_Might_from_My_Hero_Academia_at_FanimeCon_2018_388_%2840640213920%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Michael Ocampo from United States",
+      "credit": "FanimeCon 2018 388",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w038",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Apple Computer Logo rainbow.svg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1490
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w038.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w038-s1.webp",
+        "/v3-media/web/w038-s2.webp",
+        "/v3-media/web/w038-s3.webp",
+        "/v3-media/web/w038-s4.webp",
+        "/v3-media/web/w038-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "brands",
+      "targetUsage": [
+        "brands-apple"
+      ],
+      "hintType": "logo",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Apple_Computer_Logo_rainbow.svg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/84/Apple_Computer_Logo_rainbow.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Rob Janoff",
+      "credit": "https://wiki.reactivemicro.com/images/e/e3/Apple_Spectrum_Colors_1993.pdf",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w039",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Logo NIKE.svg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 456
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w039.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w039-s1.webp",
+        "/v3-media/web/w039-s2.webp",
+        "/v3-media/web/w039-s3.webp",
+        "/v3-media/web/w039-s4.webp",
+        "/v3-media/web/w039-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "brands",
+      "targetUsage": [
+        "brands-nike"
+      ],
+      "hintType": "logo",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Carolyn Davidson, Nike",
+      "credit": "SVG based on the \"swoosh\" logo [1]",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w040",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Adidas Logo.svg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 883
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w040.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w040-s1.webp",
+        "/v3-media/web/w040-s2.webp",
+        "/v3-media/web/w040-s3.webp",
+        "/v3-media/web/w040-s4.webp",
+        "/v3-media/web/w040-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "brands",
+      "targetUsage": [
+        "brands-adidas"
+      ],
+      "hintType": "logo",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Adidas_Logo.svg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/20/Adidas_Logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Adidas",
+      "credit": "SVG from original logo",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w041",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Coca-Cola Bottling Shqipëria logo.svg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 557
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w041.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w041-s1.webp",
+        "/v3-media/web/w041-s2.webp",
+        "/v3-media/web/w041-s3.webp",
+        "/v3-media/web/w041-s4.webp",
+        "/v3-media/web/w041-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "brands",
+      "targetUsage": [
+        "brands-coca-cola"
+      ],
+      "hintType": "logo",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Coca-Cola_Bottling_Shqip%C3%ABria_logo.svg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Coca-Cola_Bottling_Shqip%C3%ABria_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "AceDouble",
+      "credit": "http://ccbs.al/",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w042",
+      "origin": "wikimedia-commons",
+      "originalFilename": "McDonald's Golden Arches.svg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1121
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w042.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w042-s1.webp",
+        "/v3-media/web/w042-s2.webp",
+        "/v3-media/web/w042-s3.webp",
+        "/v3-media/web/w042-s4.webp",
+        "/v3-media/web/w042-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "brands",
+      "targetUsage": [
+        "brands-mcdonalds"
+      ],
+      "hintType": "logo",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:McDonald%27s_Golden_Arches.svg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/36/McDonald%27s_Golden_Arches.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "McDonald's",
+      "credit": "Unknown sourceUnknown source, but may be obtained from McDonald's",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w043",
+      "origin": "wikimedia-commons",
+      "originalFilename": "STARBUCKS logo (monochrome).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 953
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w043.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w043-s1.webp",
+        "/v3-media/web/w043-s2.webp",
+        "/v3-media/web/w043-s3.webp",
+        "/v3-media/web/w043-s4.webp",
+        "/v3-media/web/w043-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "brands",
+      "targetUsage": [
+        "brands-starbucks"
+      ],
+      "hintType": "logo",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:STARBUCKS_logo_(monochrome).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/06/STARBUCKS_logo_%28monochrome%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Yannick Bammert",
+      "credit": "20100411-_DSC5353",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w044",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Ikea logo.svg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 512
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w044.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w044-s1.webp",
+        "/v3-media/web/w044-s2.webp",
+        "/v3-media/web/w044-s3.webp",
+        "/v3-media/web/w044-s4.webp",
+        "/v3-media/web/w044-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "brands",
+      "targetUsage": [
+        "brands-ikea"
+      ],
+      "hintType": "logo",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ikea_logo.svg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Ikea_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "IKEA International Group",
+      "credit": "Own work using: https://www.ikea.com/us/en/static/ikea-logo.f7d9229f806b59ec64cb.svg",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w045",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Toyota logo.svg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 226
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w045.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w045-s1.webp",
+        "/v3-media/web/w045-s2.webp",
+        "/v3-media/web/w045-s3.webp",
+        "/v3-media/web/w045-s4.webp",
+        "/v3-media/web/w045-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "brands",
+      "targetUsage": [
+        "brands-toyota"
+      ],
+      "hintType": "logo",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Toyota_logo.svg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Toyota_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Toyota",
+      "credit": "https://www.toyota.com",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w046",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Kabsa.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w046.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w046-s1.webp",
+        "/v3-media/web/w046-s2.webp",
+        "/v3-media/web/w046-s3.webp",
+        "/v3-media/web/w046-s4.webp",
+        "/v3-media/web/w046-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "food",
+      "targetUsage": [
+        "food-kabsa"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kabsa.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Kabsa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Basel15 at en.wikipedia",
+      "credit": "Jamal Tariq\n\nTransferred from en.wikipedia to Commons by User:Quadell using CommonsHelper.",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w047",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Chicken Mandi Rice مندي دجاج.JPG",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w047.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w047-s1.webp",
+        "/v3-media/web/w047-s2.webp",
+        "/v3-media/web/w047-s3.webp",
+        "/v3-media/web/w047-s4.webp",
+        "/v3-media/web/w047-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "food",
+      "targetUsage": [
+        "food-mandi"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_Mandi_Rice_%D9%85%D9%86%D8%AF%D9%8A_%D8%AF%D8%AC%D8%A7%D8%AC.JPG",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Chicken_Mandi_Rice_%D9%85%D9%86%D8%AF%D9%8A_%D8%AF%D8%AC%D8%A7%D8%AC.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Miansari66",
+      "credit": "Own work",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w048",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Flavors of Tenacity, The Spice of Street Cuisine.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1707
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w048.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w048-s1.webp",
+        "/v3-media/web/w048-s2.webp",
+        "/v3-media/web/w048-s3.webp",
+        "/v3-media/web/w048-s4.webp",
+        "/v3-media/web/w048-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "food",
+      "targetUsage": [
+        "food-shawarma"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flavors_of_Tenacity,_The_Spice_of_Street_Cuisine.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Flavors_of_Tenacity%2C_The_Spice_of_Street_Cuisine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "TracyWeru",
+      "credit": "Own work",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w049",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Falafel balls.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 853
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w049.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w049-s1.webp",
+        "/v3-media/web/w049-s2.webp",
+        "/v3-media/web/w049-s3.webp",
+        "/v3-media/web/w049-s4.webp",
+        "/v3-media/web/w049-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "food",
+      "targetUsage": [
+        "food-falafel"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Falafel_balls.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/Falafel_balls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "yummyporky",
+      "credit": "https://www.flickr.com/photos/yummy-porky/3835239904/",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w050",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Hummus in a plate.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1082
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w050.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w050-s1.webp",
+        "/v3-media/web/w050-s2.webp",
+        "/v3-media/web/w050-s3.webp",
+        "/v3-media/web/w050-s4.webp",
+        "/v3-media/web/w050-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "food",
+      "targetUsage": [
+        "food-hummus"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hummus_in_a_plate.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Hummus_in_a_plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "The original uploader was Xslf at Hebrew Wikipedia.\n\nLater versions were uploaded by טיפש ט\"ו בשבט, Hidro at he.wikipedia.",
+      "credit": "Transferred from he.wikipedia to Commons.",
+      "license": "Attribution",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w051",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Punch Neapolitan Pizza (2257030480).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 768
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w051.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w051-s1.webp",
+        "/v3-media/web/w051-s2.webp",
+        "/v3-media/web/w051-s3.webp",
+        "/v3-media/web/w051-s4.webp",
+        "/v3-media/web/w051-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "food",
+      "targetUsage": [
+        "food-pizza"
+      ],
+      "hintType": "image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Punch_Neapolitan_Pizza_(2257030480).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Punch_Neapolitan_Pizza_%282257030480%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Tony Webster from Portland, Oregon, United States",
+      "credit": "Punch Neapolitan Pizza",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w052",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Phoenix dactylifera0.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w052.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w052-s1.webp",
+        "/v3-media/web/w052-s2.webp",
+        "/v3-media/web/w052-s3.webp",
+        "/v3-media/web/w052-s4.webp",
+        "/v3-media/web/w052-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "food",
+      "targetUsage": [
+        "food-dates"
+      ],
+      "hintType": "mixed",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Phoenix_dactylifera0.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Phoenix_dactylifera0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "MPF",
+      "credit": "Own work",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w053",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Earth Eastern Hemisphere.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1280
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w053.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w053-s1.webp",
+        "/v3-media/web/w053-s2.webp",
+        "/v3-media/web/w053-s3.webp",
+        "/v3-media/web/w053-s4.webp",
+        "/v3-media/web/w053-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "general",
+      "targetUsage": [
+        "general-earth"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Earth_Eastern_Hemisphere.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Earth_Eastern_Hemisphere.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "NASA",
+      "credit": "http://visibleearth.nasa.gov/view_detail.php?id=2429 archive copy at the Wayback Machinehttp://veimages.gsfc.nasa.gov//2429/globe_east_540.jpg",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w054",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Full Moon Luc Viatour.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1292
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w054.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w054-s1.webp",
+        "/v3-media/web/w054-s2.webp",
+        "/v3-media/web/w054-s3.webp",
+        "/v3-media/web/w054-s4.webp",
+        "/v3-media/web/w054-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "general",
+      "targetUsage": [
+        "general-moon"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Full_Moon_Luc_Viatour.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Full_Moon_Luc_Viatour.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Luc Viatour",
+      "credit": "own work www.lucnix.be\nNikon case D50 optical Refractor Vixen 103mm F1000\nEquatorial mount Vixen Super Polaris",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w055",
+      "origin": "wikimedia-commons",
+      "originalFilename": "The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1222
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w055.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w055-s1.webp",
+        "/v3-media/web/w055-s2.webp",
+        "/v3-media/web/w055-s3.webp",
+        "/v3-media/web/w055-s4.webp",
+        "/v3-media/web/w055-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "general",
+      "targetUsage": [
+        "general-sun"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b4/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "NASA/SDO (AIA)",
+      "credit": "http://sdo.gsfc.nasa.gov/assets/img/browse/2010/08/19/20100819_003221_4096_0304.jpg",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w056",
+      "origin": "wikimedia-commons",
+      "originalFilename": "MarsEndurance.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 250
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w056.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w056-s1.webp",
+        "/v3-media/web/w056-s2.webp",
+        "/v3-media/web/w056-s3.webp",
+        "/v3-media/web/w056-s4.webp",
+        "/v3-media/web/w056-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "general",
+      "targetUsage": [
+        "general-mars"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:MarsEndurance.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/MarsEndurance.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "NASA/JPL/Cornell",
+      "credit": "Nasa panoramas opportunity 2004",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w057",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Jupiter's Great Red Spot (opo9929d).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1280
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w057.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w057-s1.webp",
+        "/v3-media/web/w057-s2.webp",
+        "/v3-media/web/w057-s3.webp",
+        "/v3-media/web/w057-s4.webp",
+        "/v3-media/web/w057-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "general",
+      "targetUsage": [
+        "general-jupiter"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jupiter%27s_Great_Red_Spot_(opo9929d).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Jupiter%27s_Great_Red_Spot_%28opo9929d%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Hubble Heritage Team (STScI/AURA/NASA/ESA) and Amy Simon (Cornell U.)",
+      "credit": "Jupiter's Great Red Spot",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w058",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Nile River and delta from orbit.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1006
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w058.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w058-s1.webp",
+        "/v3-media/web/w058-s2.webp",
+        "/v3-media/web/w058-s3.webp",
+        "/v3-media/web/w058-s4.webp",
+        "/v3-media/web/w058-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "general",
+      "targetUsage": [
+        "general-nile"
+      ],
+      "hintType": "image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nile_River_and_delta_from_orbit.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/de/Nile_River_and_delta_from_orbit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Jacques Descloitres, MODIS Rapid Response Team, NASA/sh",
+      "credit": "http://visibleearth.nasa.gov/view_rec.php?id=4927 [1]",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w059",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Everest kalapatthar crop.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 1565
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w059.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w059-s1.webp",
+        "/v3-media/web/w059-s2.webp",
+        "/v3-media/web/w059-s3.webp",
+        "/v3-media/web/w059-s4.webp",
+        "/v3-media/web/w059-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "general",
+      "targetUsage": [
+        "general-everest"
+      ],
+      "hintType": "mixed",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Everest_kalapatthar_crop.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Everest_kalapatthar_crop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Photo by Pavel Novak",
+      "credit": "Cropped and scaled down from Image:Everest kalapatthar.jpg.",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w060",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Supplicating Pilgrim at Masjid Al Haram. Mecca, Saudi Arabia.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w060.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w060-s1.webp",
+        "/v3-media/web/w060-s2.webp",
+        "/v3-media/web/w060-s3.webp",
+        "/v3-media/web/w060-s4.webp",
+        "/v3-media/web/w060-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "islamic",
+      "targetUsage": [
+        "islamic-kaaba"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Supplicating_Pilgrim_at_Masjid_Al_Haram._Mecca,_Saudi_Arabia.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Supplicating_Pilgrim_at_Masjid_Al_Haram._Mecca%2C_Saudi_Arabia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Ali Mansuri",
+      "credit": "Own work",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w061",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Arafat pilgrims.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 825
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w061.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w061-s1.webp",
+        "/v3-media/web/w061-s2.webp",
+        "/v3-media/web/w061-s3.webp",
+        "/v3-media/web/w061-s4.webp",
+        "/v3-media/web/w061-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "islamic",
+      "targetUsage": [
+        "islamic-hajj"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arafat_pilgrims.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Arafat_pilgrims.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Karim Manji",
+      "credit": "Own work",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w062",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Talbiya Umrah 2.png",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 854
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w062.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w062-s1.webp",
+        "/v3-media/web/w062-s2.webp",
+        "/v3-media/web/w062-s3.webp",
+        "/v3-media/web/w062-s4.webp",
+        "/v3-media/web/w062-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "islamic",
+      "targetUsage": [
+        "islamic-umrah"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Talbiya_Umrah_2.png",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/16/Talbiya_Umrah_2.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Talbiyaumrah",
+      "credit": "Own work",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w063",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Holy Quran.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w063.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w063-s1.webp",
+        "/v3-media/web/w063-s2.webp",
+        "/v3-media/web/w063-s3.webp",
+        "/v3-media/web/w063-s4.webp",
+        "/v3-media/web/w063-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "islamic",
+      "targetUsage": [
+        "islamic-quran"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Holy_Quran.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Holy_Quran.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Syed Hussaini\n\n@syhussaini",
+      "credit": "https://unsplash.com\n\nhttps://unsplash.com/photos/r8H8K3w9AzA",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w064",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Muslims praying in mosque in Srinagar, Kashmir.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 857
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w064.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w064-s1.webp",
+        "/v3-media/web/w064-s2.webp",
+        "/v3-media/web/w064-s3.webp",
+        "/v3-media/web/w064-s4.webp",
+        "/v3-media/web/w064-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "islamic",
+      "targetUsage": [
+        "islamic-prayer"
+      ],
+      "hintType": "progressive-image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muslims_praying_in_mosque_in_Srinagar,_Kashmir.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Muslims_praying_in_mosque_in_Srinagar%2C_Kashmir.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "irumge",
+      "credit": "https://www.flickr.com/photos/irumge/3852183788/",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w065",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Pilgrims cover Arafat's roads, plains and mountain - Flickr - Al Jazeera English.jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 855
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w065.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w065-s1.webp",
+        "/v3-media/web/w065-s2.webp",
+        "/v3-media/web/w065-s3.webp",
+        "/v3-media/web/w065-s4.webp",
+        "/v3-media/web/w065-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "islamic",
+      "targetUsage": [
+        "islamic-arafat"
+      ],
+      "hintType": "image",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pilgrims_cover_Arafat%27s_roads,_plains_and_mountain_-_Flickr_-_Al_Jazeera_English.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/50/Pilgrims_cover_Arafat%27s_roads%2C_plains_and_mountain_-_Flickr_-_Al_Jazeera_English.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Al Jazeera English",
+      "credit": "Pilgrims cover Arafat's roads, plains and mountain",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    },
+    {
+      "id": "w066",
+      "origin": "wikimedia-commons",
+      "originalFilename": "Jabbal An-Nour - Makkah (2241558560).jpg",
+      "originalPath": null,
+      "originalDimensions": {
+        "width": 1280,
+        "height": 960
+      },
+      "originalSha256": null,
+      "processedMaster": "/v3-media/web/w066.webp",
+      "responsiveVariants": [],
+      "progressiveStages": [
+        "/v3-media/web/w066-s1.webp",
+        "/v3-media/web/w066-s2.webp",
+        "/v3-media/web/w066-s3.webp",
+        "/v3-media/web/w066-s4.webp",
+        "/v3-media/web/w066-s5.webp"
+      ],
+      "transform": "Commons 1280px derivative; EXIF normalized; RGB; restrained contrast/color normalization; metadata stripped; answer-safe WebP master and five nondestructive crop/blur stages.",
+      "category": "islamic",
+      "targetUsage": [
+        "islamic-hira"
+      ],
+      "hintType": "mixed",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jabbal_An-Nour_-_Makkah_(2241558560).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Jabbal_An-Nour_-_Makkah_%282241558560%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "creator": "Wal N.",
+      "credit": "Jabbal An-Nour - Makkah",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "verificationStatus": "commons-api-provenance-and-local-decode-verified"
+    }
+  ]
+}

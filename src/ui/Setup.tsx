@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { categories, type CategoryId } from '../content';
 import type { AbilityId, MatchLength } from '../game/engine';
-import { abilityCatalog } from '../game/rules';
+import { abilityCatalog, type SelectableAbilityId } from '../game/rules';
 import type { CategorySelections, TeamId } from '../game/schedule';
 import { arabicNumber } from '../copy';
 import { AjeebhaWordmark, CategoryPhoto } from './Brand';
@@ -20,14 +20,14 @@ const lengthOptions = {
   long: { label: 'طويلة', rounds: 10, picks: 5, hint: 'سهرة كاملة' },
 } as const;
 
-const abilityIds = Object.keys(abilityCatalog) as AbilityId[];
+const abilityIds = Object.keys(abilityCatalog) as SelectableAbilityId[];
 const defaultAbilities: AbilitySelections = {
   blue: ['riskBonus', 'lockCut'],
-  amber: ['secondChance', 'revealNext'],
+  amber: ['revealNext', 'replaceTarget'],
 };
 const abilityCopy: Record<AbilityId, { short: string; detail: string }> = {
   riskBonus: { short: '+٢ إذا صح، −١ إذا غلط', detail: 'استخدموها قبل تثبيت الإجابة لما تكونون واثقين.' },
-  secondChance: { short: 'محاولة أخيرة بعد الغلط', detail: 'تكشف تلميح زيادة وتخفض قيمة الجولة بنقطتين.' },
+  secondChance: { short: 'قدرة سابقة', detail: 'لا تظهر ضمن اختيارات المباراة الحالية.' },
   lockCut: { short: 'الأولوية لكم مؤقتًا', detail: 'يحمي التلميح الظاهر من أجيبها! حتى تجيبوا أو تطلبوا التلميح التالي.' },
   revealNext: { short: 'بعد التلميحات المشتراة فقط', detail: 'يكشف تلميحًا واحدًا إضافيًا إن بقي تلميح، ويخفض قيمة الجولة نقطة واحدة.' },
   replaceTarget: { short: 'غيّر الهدف قبل المزاد', detail: 'يستبدل الهدف بآخر غير مستخدم من الفئة والصعوبة نفسها قبل فتح المزاد.' },
@@ -35,12 +35,12 @@ const abilityCopy: Record<AbilityId, { short: string; detail: string }> = {
 
 const abilityLabels: Record<AbilityId, string> = {
   riskBonus: 'دبل النقاط',
-  secondChance: 'راجع جوابك',
+  secondChance: 'قدرة سابقة',
   lockCut: 'الأولوية لنا',
   revealNext: 'تلميح زيادة',
   replaceTarget: 'غيّر الهدف',
 };
-const abilityLabel = (id: AbilityId) => abilityLabels[id] ?? abilityCatalog[id].label;
+const abilityLabel = (id: AbilityId) => abilityLabels[id] ?? (id in abilityCatalog ? abilityCatalog[id as SelectableAbilityId].label : id);
 
 function sanitizeName(value: string): string { return value.replace(/[<>\p{Cc}]/gu, '').replace(/\s+/g, ' ').slice(0, 18); }
 function teamName(teams: TeamDrafts, id: TeamId): string { return teams.find((team) => team.id === id)?.name ?? ''; }
@@ -116,7 +116,7 @@ export function TeamSetup({ onContinue }: { onContinue: (draft: SetupDraft) => v
         </div></div>
 
         <div className="ability-slots" role="group" aria-label={`قدرات ${teamName(teams, abilityTeam)}`}>
-          {abilities[abilityTeam].map((id, index) => <button key={`${abilityTeam}-${index}`} type="button" className={abilitySlot === index ? 'active' : ''} onClick={() => setAbilitySlot(index as 0 | 1)} aria-label={`الخانة ${arabicNumber(index + 1)}: ${abilityCatalog[id].label}`}>
+          {abilities[abilityTeam].map((id, index) => <button key={`${abilityTeam}-${index}`} type="button" className={abilitySlot === index ? 'active' : ''} onClick={() => setAbilitySlot(index as 0 | 1)} aria-label={`الخانة ${arabicNumber(index + 1)}: ${abilityLabel(id)}`}>
             <small>الخانة {arabicNumber(index + 1)}</small><AbilityChip id={id} />
           </button>)}
         </div>
@@ -129,7 +129,7 @@ export function TeamSetup({ onContinue }: { onContinue: (draft: SetupDraft) => v
         })}</fieldset>
 
         <details className="ability-detail">
-          <summary>{abilityLabel(activeAbility)} · {abilityCatalog[activeAbility].timing}</summary>
+          <summary>{abilityLabel(activeAbility)} · {activeAbility in abilityCatalog ? abilityCatalog[activeAbility as SelectableAbilityId].timing : 'غير متاحة'}</summary>
           <p>{abilityCopy[activeAbility].detail}</p>
         </details>
       </section>

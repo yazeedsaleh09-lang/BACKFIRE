@@ -1,16 +1,22 @@
 import { targetById } from '../content';
-import type { AbilityId, MatchState, Phase, RoundState, ScoreBreakdown } from './engine';
+import type { AbilityId, MatchState, Phase, QuestionReport, RoundState, ScoreBreakdown } from './engine';
 import { abilityCatalog, defaultRules } from './rules';
 import type { CategorySelections, ScheduleRound, TeamId } from './schedule';
 
-const MATCH_KEY = 'ajeebha.match.v3';
+const MATCH_KEY = 'ajeebha.match.v4';
+const V3_MATCH_KEY = 'ajeebha.match.v3';
 const V2_MATCH_KEY = 'ajeebha.match.v2';
 const V1_MATCH_KEY = 'ajeebha.match.v1';
 const RECENT_KEY = 'ajeebha.recent.v1';
+const REPORTS_KEY = 'ajeebha.question-reports.v1';
 
 const pausable = new Set<Phase>([
-  'auction', 'bidLocked', 'hintLoading', 'hintReadingLock', 'mainAttempt', 'mainResult',
-  'ajeebhaAttempt', 'opponentOpportunity', 'answerReview',
+  'auction', 'bidLocked', 'hintLoading', 'mainAttempt', 'ajeebhaWindow', 'spokenAnswerFirst',
+  'spokenAnswerSecond', 'hostJudgment', 'ajeebhaAttempt',
+]);
+const unsafeLegacyPhases = new Set<Phase>([
+  'hintReadingLock', 'mainAttempt', 'mainResult', 'ajeebhaAttempt', 'opponentOpportunity',
+  'answerReview', 'finalReveal', 'scoring', 'recap', 'clueReveal', 'cutAttempt', 'steal',
 ]);
 
 function migrateCategoryId(categoryId: string): string {
@@ -45,7 +51,8 @@ function freshBreakdown(value = 0): ScoreBreakdown {
 }
 
 function migratePhase(phase: Phase): Phase {
-  if (phase === 'firstClue') return 'preAuction';
+  if (phase === 'matchReady' || phase === 'categoryReveal' || phase === 'preAuction' || phase === 'firstClue') return 'roundIntro';
+  if (phase === 'hintReadingLock') return 'mainAttempt';
   if (phase === 'clueReveal') return 'mainAttempt';
   if (phase === 'cutAttempt') return 'ajeebhaAttempt';
   if (phase === 'steal') return 'opponentOpportunity';
@@ -86,7 +93,7 @@ function migrateAbilityMetrics(source: unknown): MatchState['metrics']['abilitie
   return { blue: teamMetrics(record.blue), amber: teamMetrics(record.amber) };
 }
 
-function migrateToV3(match: MatchState): MatchState {
+function migrateToV4(match: MatchState): MatchState {
   const legacy = match as MatchState & {
     selections?: Partial<CategorySelections>;
     excludedTargetIds?: string[];
@@ -103,14 +110,16 @@ function migrateToV3(match: MatchState): MatchState {
   const migratedReviewPhase = match.hostReview?.previousPhase ? migratePhase(match.hostReview.previousPhase) : undefined;
   const rules = { ...defaultRules, ...(match.rules ?? {}) };
   const interruptionActive = [migratedPhase, migratedPhaseBeforePause, migratedReviewPhase].includes('ajeebhaAttempt');
-  const preAuctionSafetyReset = sourceVersion < 3 && (match.phase === 'firstClue' || match.phase === 'auction');
+  const preAuctionSafetyReset = sourceVersion < 4 && ['matchReady', 'categoryReveal', 'preAuction', 'firstClue'].includes(match.phase);
   const migrateTeam = (teamId: TeamId) => ({
     ...match.teams[teamId],
     cutAvailable: true,
-    abilities: Object.fromEntries(Object.entries(match.teams[teamId].abilities ?? {}).map(([id, ability]) => [
-      id,
-      { ...ability, label: abilityCatalog[id as AbilityId]?.label ?? ability?.label },
-    ])),
+    abilities: Object.fromEntries(Object.entries(match.teams[teamId].abilities ?? {})
+      .filter(([id]) => id in abilityCatalog)
+      .map(([id, ability]) => [id, {
+        ...ability,
+        label: abilityCatalog[id as keyof typeof abilityCatalog].label,
+      }])),
   });
   const recoverSelections = (teamId: TeamId): CategorySelections[TeamId] => {
     const selected = legacy.selections?.[teamId];
@@ -119,18 +128,31 @@ function migrateToV3(match: MatchState): MatchState {
       : schedule.filter((round) => round.ownerTeamId === teamId && !round.tieBreak).map((round) => round.categoryId);
     return source.map((id) => migrateCategoryId(id) as typeof id);
   };
+  const teams = { blue: migrateTeam('blue'), amber: migrateTeam('amber') };
+  const abilityReselection = sourceVersion < 4 ? {
+    blue: Object.keys(teams.blue.abilities).length < rules.maxAbilitiesPerTeam,
+    amber: Object.keys(teams.amber.abilities).length < rules.maxAbilitiesPerTeam,
+  } : match.abilityReselection;
+  const needsAbilityReselection = Boolean(abilityReselection && Object.values(abilityReselection).some(Boolean));
+  const unsafeRecovery = sourceVersion < 4 && unsafeLegacyPhases.has(match.phase);
   return {
     ...match,
-    version: 3,
-    teams: { blue: migrateTeam('blue'), amber: migrateTeam('amber') },
+    version: 4,
+    teams,
     selections: { blue: recoverSelections('blue'), amber: recoverSelections('amber') },
     schedule,
     excludedTargetIds: [...new Set([
       ...(legacy.excludedTargetIds ?? []),
       ...(match.round.discardedTargetIds ?? []),
     ].map(migrateTargetId))],
-    phase: migratedPhase,
-    phaseBeforePause: migratedPhaseBeforePause,
+    phase: unsafeRecovery || needsAbilityReselection ? 'paused' : migratedPhase,
+    phaseBeforePause: unsafeRecovery || needsAbilityReselection ? 'roundIntro' : migratedPhaseBeforePause,
+    recoveryNotice: unsafeRecovery
+      ? 'تعذرت استعادة منتصف الجولة بأمان. النقاط محفوظة، وتبدأ الجولة من مقدمتها.'
+      : needsAbilityReselection
+        ? 'أزيلت قدرة سابقة في V4. اختاروا قدرة قانونية بديلة قبل المتابعة.'
+        : match.recoveryNotice,
+    abilityReselection,
     round: {
       ...match.round,
       schedule: roundSchedule,
@@ -151,6 +173,10 @@ function migrateToV3(match: MatchState): MatchState {
       },
       usedAbilityIds: match.round.usedAbilityIds ?? [],
       usedAbilities: match.round.usedAbilities ?? inferUsedAbilities(match.round),
+      answerFlow: sourceVersion === 4 ? match.round.answerFlow : undefined,
+      fallbackLog: match.round.fallbackLog ?? [],
+      questionReports: match.round.questionReports ?? [],
+      mediaPaused: false,
     },
     rules,
     // History snapshots are session-only; old snapshots may contain retired
@@ -168,6 +194,7 @@ function migrateToV3(match: MatchState): MatchState {
       failedCuts: migrateTeamNumbers(sourceMetrics.failedCuts),
       abilities: migrateAbilityMetrics(sourceMetrics.abilities),
       hostAdjustments: Array.isArray(sourceMetrics.hostAdjustments) ? sourceMetrics.hostAdjustments : [],
+      reports: Array.isArray(sourceMetrics.reports) ? sourceMetrics.reports as MatchState['metrics']['reports'] : [],
     },
   };
 }
@@ -175,7 +202,7 @@ function migrateToV3(match: MatchState): MatchState {
 function looksLikeBasicMatch(value: unknown): value is MatchState {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as Partial<MatchState>;
-  return (candidate.version === 1 || candidate.version === 2 || candidate.version === 3)
+  return (candidate.version === 1 || candidate.version === 2 || candidate.version === 3 || candidate.version === 4)
     && typeof candidate.id === 'string'
     && typeof candidate.phase === 'string'
     && typeof candidate.roundIndex === 'number'
@@ -199,13 +226,13 @@ export function saveMatch(match: MatchState): void {
 
 export function loadSavedMatch(): MatchState | null {
   try {
-    for (const sourceKey of [MATCH_KEY, V2_MATCH_KEY, V1_MATCH_KEY]) {
+    for (const sourceKey of [MATCH_KEY, V3_MATCH_KEY, V2_MATCH_KEY, V1_MATCH_KEY]) {
       const raw = localStorage.getItem(sourceKey);
       if (!raw) continue;
       try {
         const parsed: unknown = JSON.parse(raw);
         if (!looksLikeBasicMatch(parsed)) throw new Error('بنية الحفظ غير صالحة.');
-        const migrated = migrateToV3(parsed);
+        const migrated = migrateToV4(parsed);
         if (!hasResolvableTargets(migrated)) throw new Error('هدف الحفظ غير متاح.');
         if (pausable.has(migrated.phase)) return { ...migrated, phaseBeforePause: migrated.phase, phase: 'paused' };
         return migrated;
@@ -222,6 +249,7 @@ export function loadSavedMatch(): MatchState | null {
 export function clearSavedMatch(): void {
   try {
     localStorage.removeItem(MATCH_KEY);
+    localStorage.removeItem(V3_MATCH_KEY);
     localStorage.removeItem(V2_MATCH_KEY);
     localStorage.removeItem(V1_MATCH_KEY);
   } catch { /* no-op */ }
@@ -243,4 +271,34 @@ export function rememberTargets(targetIds: readonly string[]): void {
     const merged = [...new Set([...loadRecentTargets(), ...targetIds])].slice(-90);
     localStorage.setItem(RECENT_KEY, JSON.stringify(merged));
   } catch { /* no-op */ }
+}
+
+export function resetRecentTargets(): void {
+  try { localStorage.removeItem(RECENT_KEY); } catch { /* no-op */ }
+}
+
+export function persistQuestionReports(reports: readonly QuestionReport[]): void {
+  try {
+    const existing = loadQuestionReports();
+    const merged = [...existing, ...reports]
+      .filter((report, index, all) => all.findIndex((candidate) => candidate.id === report.id) === index)
+      .slice(-250);
+    localStorage.setItem(REPORTS_KEY, JSON.stringify(merged));
+  } catch { /* no-op */ }
+}
+
+export function loadQuestionReports(): QuestionReport[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(REPORTS_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((report): report is QuestionReport => Boolean(
+      report && typeof report === 'object' && typeof (report as QuestionReport).id === 'string'
+      && typeof (report as QuestionReport).targetId === 'string',
+    )) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function exportQuestionReports(): string {
+  return JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), reports: loadQuestionReports() }, null, 2);
 }

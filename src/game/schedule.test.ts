@@ -58,4 +58,28 @@ describe('schedule', () => {
     expect(new Set(difficulties)).toEqual(new Set(['easy', 'medium', 'hard']));
     expect(difficulties.some((difficulty, index) => difficulty === difficulties[index + 1] && difficulty === difficulties[index + 2])).toBe(false);
   });
+
+  it('prefers media-rich targets and avoids consecutive text-only rounds when alternatives exist', () => {
+    let richRounds = 0;
+    let totalRounds = 0;
+    for (let seed = 1; seed <= 100; seed += 1) {
+      const schedule = buildSchedule(selections, [], 10, seed);
+      const mediaCounts = schedule.map((round) => targets.find((target) => target.id === round.targetId)!
+        .hints.filter((hint) => hint.type !== 'text').length);
+      richRounds += mediaCounts.filter((count) => count >= 2).length;
+      totalRounds += mediaCounts.length;
+      expect(mediaCounts.some((count, index) => count === 0 && mediaCounts[index + 1] === 0)).toBe(false);
+    }
+    expect(richRounds / totalRounds).toBeGreaterThanOrEqual(0.7);
+  });
+
+  it('chooses the oldest valid target when a category pool is entirely recent', () => {
+    const first = buildSchedule(selections, [], 10, 720);
+    const category = first[0].categoryId;
+    const categoryIds = targets.filter((target) => target.categoryId === category).map((target) => target.id);
+    const recent = [...targets.filter((target) => target.categoryId !== category).map((target) => target.id), ...categoryIds];
+    const fallback = buildSchedule(selections, recent, 10, 720).find((round) => round.categoryId === category)!;
+    const oldestInDifficulty = targets.find((target) => target.categoryId === category && target.difficulty === fallback.difficulty)!;
+    expect(fallback.targetId).toBe(oldestInDifficulty.id);
+  });
 });

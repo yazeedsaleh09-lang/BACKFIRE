@@ -307,8 +307,8 @@
       "origin": "wikimedia-commons-av",
       "originalFilename": "Honeybee-hive.ogg",
       "originalLocalCopy": "/v3-media/av/a002.ogg",
-      "processedMaster": "/v3-media/av/a002.wav",
-      "transform": "Source preserved locally as answer-safe Ogg; a seven-second PCM WAV segment was decoded in-browser, trimmed for game pacing, and contains no answer-bearing tags.",
+      "processedMaster": "/v3-media/av/a002-runtime.ogg",
+      "transform": "Source preserved locally as answer-safe Ogg; a seven-second PCM segment was trimmed for game pacing and encoded as a 48 kbps Opus runtime derivative with no answer-bearing tags.",
       "category": "general",
       "targetUsage": [
         "general-honeybee"
@@ -321,15 +321,15 @@
       "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "durationMs": 7000,
       "fallbackAsset": null,
-      "verificationStatus": "commons-api-provenance-and-local-byte-integrity-verified"
+      "verificationStatus": "commons-api-provenance-local-and-runtime-derivative-verified"
     },
     {
       "id": "v001",
       "origin": "wikimedia-commons-av",
       "originalFilename": "A man pours Arabic coffee.ogv",
       "originalLocalCopy": "/v3-media/av/v001.ogv",
-      "processedMaster": "/v3-media/av/v001.ogv",
-      "transform": "Stored locally under an answer-safe filename; playback is bounded by the documented hint duration and hides native controls.",
+      "processedMaster": "/v3-media/av/v001.mp4",
+      "transform": "Original Ogg video preserved locally; encoded to a 960px H.264/AAC MP4 runtime derivative for Safari compatibility, fast-start playback, and the documented size budget.",
       "category": "food",
       "targetUsage": [
         "food-arabic-coffee"
@@ -342,15 +342,15 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "durationMs": 4204,
       "fallbackAsset": null,
-      "verificationStatus": "commons-api-provenance-and-local-byte-integrity-verified"
+      "verificationStatus": "commons-api-provenance-local-and-runtime-derivative-verified"
     },
     {
       "id": "v002",
       "origin": "wikimedia-commons-av",
       "originalFilename": "Bubbling baking pizza.webm",
       "originalLocalCopy": "/v3-media/av/v002.webm",
-      "processedMaster": "/v3-media/av/v002.webm",
-      "transform": "Stored locally under an answer-safe filename; playback is bounded by the documented hint duration and hides native controls.",
+      "processedMaster": "/v3-media/av/v002.mp4",
+      "transform": "Original WebM preserved locally; encoded to a 960px H.264/AAC MP4 runtime derivative for Safari compatibility, fast-start playback, and the documented size budget.",
       "category": "food",
       "targetUsage": [
         "food-pizza"
@@ -363,7 +363,7 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
       "durationMs": 4333,
       "fallbackAsset": "/v3-media/web/w051.webp",
-      "verificationStatus": "commons-api-provenance-and-local-byte-integrity-verified"
+      "verificationStatus": "commons-api-provenance-local-and-runtime-derivative-verified"
     },
     {
       "id": "w001",

@@ -1,36 +1,13 @@
-# تدقيق الخط العربي المحلي
+# Ajeebha V4 Font Audit
 
-## الاكتشاف
+## Shipped family
 
-فُحص `C:\Users\yazed\OneDrive\Pictures\Camera Roll` ومجلداته المتاحة بحثًا عن `.ttf` و`.otf` و`.woff` و`.woff2`. وُجدت عائلة عربية واحدة بأربعة ملفات OTF:
+`public/fonts` contains four local OTF files with metadata family `itf Ghroob`: Light 300, Regular 400, Medium 500, and Bold 700. CSS exposes them as `Ajeebha Ghroob`; gameplay prioritizes Medium/Bold and disables synthetic weights. Local loading avoids hotlinks and layout shifts.
 
-| الملف | اسم العائلة في البيانات الوصفية | PostScript | الوزن | تقييم الاستخدام |
-| --- | --- | --- | ---: | --- |
-| `itfGhroob-Light.otf` | `itf Ghroob ` | `itfGhroob-Light` | 300 | مناسب للعينات والنص الكبير الهادئ؛ خفيف أكثر من اللازم لنص اللعب البعيد |
-| `itfGhroob-Regular.otf` | `itf Ghroob ` | `itfGhroob-Regular` | 400 | شرح ومحتوى مساند واضح |
-| `itfGhroob-Medium.otf` | `itf Ghroob ` | `itfGhroob-Medium` | 500 | التلميحات والنصوص العملية؛ أفضل توازن للتلفزيون |
-| `itfGhroob-Bold.otf` | `itf Ghroob ` | `itfGhroob-Bold` | 700 | عناوين الحالة، أسماء الفرق، الأرقام، والأزرار |
+## License decision
 
-لم توجد عائلات عربية أخرى للمقارنة. جميع الأوزان الأربعة نُسخت إلى `public/fonts` وعُرّفت باسم CSS موحّد `Ajeebha Ghroob`. يسبق التحميل الوزنان الحرجان Medium وBold فقط؛ Regular وLight يُحمّلان عند الطلب.
+No original license file or independent permission evidence accompanies these files. Being present on the owner’s device or previously approved for V3 is not sufficient evidence for public commercial redistribution.
 
-## الاختيار
+Status: **unknown / commercial release blocked**.
 
-اختيرت Ghroob لأنها العائلة العربية الوحيدة المتاحة، ولأن Medium وBold يقدمان أشكالًا عربية عريضة وأرقامًا واضحة من مسافة التلفزيون. الاستخدام النهائي يتجنب Light في اللعب الحرج ويمنع `font-synthesis` كي لا يصنع المتصفح وزنًا وهميًا.
-
-## الترخيص
-
-وصف موجز المشروع هذه الملفات صراحة بأنها ملفات أجيبها المحلية **المعتمدة**، لذلك يعاملها V3 كأصول أجاز مالك المشروع استخدامها ونشرها ضمن اللعبة. لا يوجد ملف ترخيص أصلي بجانب الملفات؛ يجب على مالك المشروع الاحتفاظ بإثبات الإذن من مالك الخط قبل توزيع تجاري خارج هذا النطاق.
-
-## الإثبات
-
-تحقق بناء الإنتاج في المتصفح من الآتي:
-
-- حالة `document.fonts`: `loaded`.
-- `document.fonts.check`: `true` للأوزان 300 و400 و500 و700.
-- الاستجابات: HTTP 200 للملفات الأربعة Light وRegular وMedium وBold.
-- الأسلوب المحسوب لكل صف: العائلة `"Ajeebha Ghroob", sans-serif` والوزن المطابق للملف.
-
-إثباتات التحميل المحفوظة:
-
-- `artifacts/font-audit/arabic-font-specimen.png`
-- `artifacts/font-audit/font-load-proof.json`
+Required closure: obtain written evidence permitting web embedding and intended commercial distribution, or replace all four files with a close Arabic family under a compatible redistribution/webfont license, then update CSS, preload links, screenshots, manifest, and this audit. Until then the repository may be tested and deployed privately, but it must not receive commercial approval.

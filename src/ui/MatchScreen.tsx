@@ -2,16 +2,16 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSPrope
 import { useNavigate } from 'react-router-dom';
 import { categoryById, targetById, targets } from '../content';
 import { arabicNumber } from '../copy';
-import { classifyAnswer } from '../game/answer';
 import { createMatch, transition, type Action, type MatchState, type Phase } from '../game/engine';
-import { loadRecentTargets, rememberTargets } from '../game/persistence';
+import { exportQuestionReports, loadQuestionReports, loadRecentTargets, resetRecentTargets } from '../game/persistence';
 import type { ScheduleRound, TeamId } from '../game/schedule';
-import { abilityCatalog, type AbilityId } from '../game/rules';
+import { abilityCatalog, type AbilityId, type SelectableAbilityId } from '../game/rules';
 import { useAudio } from '../audio';
 import { CategoryPhoto, WagerStamp } from './Brand';
 import { createResultPresentation } from './resultPresentation';
+import { terminology } from '../terminology';
 
-const timerPhases = new Set<Phase>(['hintReadingLock', 'mainAttempt', 'ajeebhaAttempt', 'opponentOpportunity', 'cutAttempt', 'steal']);
+const timerPhases = new Set<Phase>(['mainAttempt', 'ajeebhaWindow', 'spokenAnswerFirst', 'spokenAnswerSecond']);
 type GameAct = (action: Action, cue?: Parameters<ReturnType<typeof useAudio>['play']>[0]) => void;
 type HintType = 'text' | 'image' | 'progressive-image' | 'logo' | 'audio' | 'video' | 'mixed';
 type HintMedia = {
@@ -72,14 +72,15 @@ type PreflightStatus = {
 
 const abilityDisplay: Record<AbilityId, { label: string; timing?: string }> = {
   riskBonus: { label: 'دبل النقاط' },
-  secondChance: { label: 'راجع جوابك' },
+  secondChance: { label: 'قدرة سابقة' },
   lockCut: { label: 'الأولوية لنا', timing: 'قبل كشف التلميح الأخير' },
   revealNext: { label: 'تلميح زيادة' },
   replaceTarget: { label: 'غيّر الهدف' },
 };
 
 function displayAbility(abilityId: AbilityId) {
-  return { ...abilityCatalog[abilityId], ...abilityDisplay[abilityId] };
+  const catalog = abilityId in abilityCatalog ? abilityCatalog[abilityId as SelectableAbilityId] : undefined;
+  return { ...catalog, ...abilityDisplay[abilityId] };
 }
 
 function getHint(target: TargetWithHints, index: number): HintLike {
@@ -300,7 +301,7 @@ function MediaAssetView({ media, kind, target, fallback, suspendMedia, preflight
   </div>;
 }
 
-function HintDisplay({ target, index, compact = false, suspendMedia = false, forceFallback = false, preflight = false, onPreflightChange }: { target: TargetWithHints; index: number; compact?: boolean; suspendMedia?: boolean; forceFallback?: boolean; preflight?: boolean; onPreflightChange?: (status: PreflightStatus) => void }) {
+function HintDisplay({ target, index, compact = false, suspendMedia = false, forceFallback = false, preflight = false, onPreflightChange, onRuntimeStatus }: { target: TargetWithHints; index: number; compact?: boolean; suspendMedia?: boolean; forceFallback?: boolean; preflight?: boolean; onPreflightChange?: (status: PreflightStatus) => void; onRuntimeStatus?: (status: PreflightStatus) => void }) {
   const hint = getHint(target, index);
   const text = answerSafeText(target, hintText(target, index), 'تلميح جاهز للعرض.');
   const kind = hintKind(target, index);
@@ -310,8 +311,10 @@ function HintDisplay({ target, index, compact = false, suspendMedia = false, for
   const effectiveStatuses = useMemo(() => mediaItems.map((media, mediaIndex) => mediaStatuses[mediaIndex] ?? emptyMediaStatus(inferMediaKind(media, kind), mediaSource(media))), [kind, mediaItems, mediaStatuses]);
 
   useEffect(() => {
-    onPreflightChange?.(aggregateMediaStatuses(effectiveStatuses, mediaItems.length > 0 && kind !== 'text' && !forceFallback));
-  }, [effectiveStatuses, forceFallback, kind, mediaItems.length, onPreflightChange]);
+    const status = aggregateMediaStatuses(effectiveStatuses, mediaItems.length > 0 && kind !== 'text' && !forceFallback);
+    onPreflightChange?.(status);
+    onRuntimeStatus?.(status);
+  }, [effectiveStatuses, forceFallback, kind, mediaItems.length, onPreflightChange, onRuntimeStatus]);
 
   if (forceFallback) return <p>{fallback}</p>;
   if (!mediaItems.length || kind === 'text') return <p>{text}</p>;
@@ -319,7 +322,6 @@ function HintDisplay({ target, index, compact = false, suspendMedia = false, for
   const updateMediaStatus = (mediaIndex: number, status: MediaStatus) => {
     setMediaStatuses(() => {
       const next = effectiveStatuses.map((item, indexItem) => indexItem === mediaIndex ? status : item);
-      onPreflightChange?.(aggregateMediaStatuses(next, mediaItems.length > 0 && !forceFallback));
       return next;
     });
   };
@@ -337,15 +339,12 @@ function HintDisplay({ target, index, compact = false, suspendMedia = false, for
 export function MatchScreen({ match, setMatch, onExit }: { match: MatchState; setMatch: Dispatch<SetStateAction<MatchState | null>>; onExit: () => void }) {
   const navigate = useNavigate();
   const { play, muted, volume, toggleMute, setVolume } = useAudio();
-  const [answer, setAnswer] = useState('');
   const [error, setError] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
   const target = targetById.get(match.round.schedule.targetId);
   const category = categoryById.get(match.round.schedule.categoryId);
   const respectful = target?.sensitivity === 'respectful';
 
   const act = useCallback((action: Action, cue?: Parameters<typeof play>[0]) => {
-    if (action.type === 'START_ATTEMPT' || action.type === 'BEGIN_STEAL' || action.type === 'BEGIN_OPPONENT_OPPORTUNITY' || action.type === 'ACTIVATE_CUT' || action.type === 'ACTIVATE_AJEEBHA') setAnswer('');
     setError('');
     setMatch((current) => {
       if (!current) return current;
@@ -365,25 +364,20 @@ export function MatchScreen({ match, setMatch, onExit }: { match: MatchState; se
     const timer = window.setInterval(() => {
       setMatch((current) => {
         if (!current || !timerPhases.has(current.phase)) return current;
-        let next = transition(current, { type: 'TICK' });
-        if (next.phase === 'mainAttempt' && next.round.timerRemaining === 0) next = transition(next, { type: 'MAIN_TIMEOUT' });
-        if ((next.phase === 'opponentOpportunity' || next.phase === 'steal') && next.round.timerRemaining === 0) next = transition(next, { type: 'OPPONENT_TIMEOUT' });
-        if ((next.phase === 'ajeebhaAttempt' || next.phase === 'cutAttempt') && next.round.cutTimerRemaining === 0) {
-          next = next.round.ajeebhaTeamId ? transition(next, { type: 'AJEEBHA_TIMEOUT' }) : next.round.failedCutTeamId ? transition(next, { type: 'SUBMIT_CUT', teamId: next.round.failedCutTeamId, correct: false }) : next;
-        }
-        return next;
+        return transition(current, { type: 'TICK' });
       });
     }, 1000);
     return () => window.clearInterval(timer);
   }, [match.phase, setMatch]);
 
   useEffect(() => {
-    if (match.round.timerRemaining <= 5 && match.round.timerRemaining > 0 && (match.phase === 'mainAttempt' || match.phase === 'opponentOpportunity' || match.phase === 'steal')) play('urgent', respectful);
-  }, [match.phase, match.round.timerRemaining, play, respectful]);
-
-  useEffect(() => {
-    if (['mainAttempt', 'ajeebhaAttempt', 'opponentOpportunity', 'cutAttempt', 'steal'].includes(match.phase)) window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 80);
-  }, [match.phase]);
+    const remaining = match.phase === 'spokenAnswerFirst' || match.phase === 'spokenAnswerSecond'
+      ? match.round.spokenTimerRemaining
+      : match.phase === 'ajeebhaWindow'
+        ? match.round.ajeebhaWindowRemaining
+        : match.round.timerRemaining;
+    if ((remaining ?? 0) <= 5 && (remaining ?? 0) > 0 && timerPhases.has(match.phase)) play('urgent', respectful);
+  }, [match.phase, match.round.ajeebhaWindowRemaining, match.round.spokenTimerRemaining, match.round.timerRemaining, play, respectful]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -395,26 +389,15 @@ export function MatchScreen({ match, setMatch, onExit }: { match: MatchState; se
     return () => window.removeEventListener('keydown', onKey);
   }, [act, match.phase, toggleMute]);
 
+  useEffect(() => {
+    if (match.phase === 'results') navigate('/results', { replace: true });
+  }, [match.phase, navigate]);
+
   if (!target || !category) return <main className="fatal-state"><h1>هالبطاقة فيها مشكلة</h1><p>نرجع للبداية ونبدلها.</p><button className="button primary" onClick={() => { onExit(); navigate('/'); }}>العودة للبداية</button></main>;
   if (match.phase === 'results') return <Results match={match} setMatch={setMatch} onExit={onExit} />;
 
   const attemptTeam = match.round.attemptTeamId ? match.teams[match.round.attemptTeamId] : undefined;
   const opponentId: TeamId | undefined = attemptTeam ? (attemptTeam.id === 'blue' ? 'amber' : 'blue') : undefined;
-  const cutOpen = match.phase === 'mainAttempt' && match.round.timerElapsed >= match.rules.cutUnlockSeconds && opponentId && !match.round.ajeebhaUsed && !match.tieBreak;
-  const submit = () => {
-    if (!answer.trim()) { setError('اكتبوا نفس الإجابة اللي قالها الكابتن.'); return; }
-    const verdict = classifyAnswer(answer, target);
-    const correct = verdict === 'accepted';
-    if (verdict === 'review') {
-      const subject = match.phase === 'mainAttempt' ? 'main' : match.phase === 'opponentOpportunity' || match.phase === 'steal' ? 'opportunity' : 'ajeebha';
-      const teamId = subject === 'main' ? match.round.attemptTeamId : subject === 'opportunity' ? match.round.opponentOpportunityTeamId ?? match.round.stealTeamId : match.round.ajeebhaTeamId ?? match.round.failedCutTeamId;
-      if (teamId) act({ type: 'REQUEST_ANSWER_REVIEW', subject, teamId, answer });
-      return;
-    }
-    if (match.phase === 'mainAttempt') act({ type: 'SUBMIT_MAIN', correct, answer }, correct ? 'correct' : 'wrong');
-    if ((match.phase === 'opponentOpportunity' || match.phase === 'steal') && (match.round.opponentOpportunityTeamId || match.round.stealTeamId)) act({ type: 'SUBMIT_OPPONENT', teamId: (match.round.opponentOpportunityTeamId ?? match.round.stealTeamId)!, correct, answer }, correct ? 'correct' : 'wrong');
-    if ((match.phase === 'ajeebhaAttempt' || match.phase === 'cutAttempt') && (match.round.ajeebhaTeamId || match.round.failedCutTeamId)) act({ type: 'SUBMIT_AJEEBHA', teamId: (match.round.ajeebhaTeamId ?? match.round.failedCutTeamId)!, correct, answer }, correct ? 'correct' : 'wrong');
-  };
   const advanceResult = () => act({ type: 'NEXT_ROUND' }, match.roundIndex + 1 >= match.schedule.length ? 'results' : 'score');
   const replacement = findReplacementRound(match);
 
@@ -422,8 +405,8 @@ export function MatchScreen({ match, setMatch, onExit }: { match: MatchState; se
     <Scoreboard match={match} />
     <div className="round-track" role="progressbar" aria-label={`الجولة ${match.roundIndex + 1} من ${match.schedule.length}`} aria-valuemin={1} aria-valuemax={match.schedule.length} aria-valuenow={match.roundIndex + 1}><span style={{ transform: `scaleX(${(match.roundIndex + 1) / match.schedule.length})` }} /></div>
     <section className="game-stage" aria-live="polite">
-      {match.tieBreak && <div className="tie-label">كسر التعادل · أجيبها! مقفلة</div>}
-      <StageContent match={match} target={target} categoryName={category.name} act={act} advanceResult={advanceResult} answer={answer} setAnswer={setAnswer} submit={submit} inputRef={inputRef} cutOpen={Boolean(cutOpen)} opponentId={opponentId} />
+      {match.tieBreak && <div className="tie-label">جولة كسر التعادل</div>}
+      <StageContent match={match} target={target} categoryName={category.name} act={act} advanceResult={advanceResult} opponentId={opponentId} />
       {error && <p className="game-error" role="alert">{error}</p>}
     </section>
     <ControlDock match={match} replacement={replacement} muted={muted} volume={volume} onMute={toggleMute} onVolume={setVolume} act={act} onPause={() => act(match.phase === 'paused' ? { type: 'RESUME' } : { type: 'PAUSE' })} onExit={() => { if (window.confirm('تطلعون من المباراة؟ تقدرون تكملونها من الصفحة الرئيسية.')) navigate('/'); }} />
@@ -433,16 +416,18 @@ export function MatchScreen({ match, setMatch, onExit }: { match: MatchState; se
 function Scoreboard({ match }: { match: MatchState }) {
   const activeTeamId = match.phase === 'auction'
     ? match.auction.turnTeamId
-    : match.phase === 'ajeebhaAttempt' || match.phase === 'cutAttempt'
-      ? match.round.ajeebhaTeamId ?? match.round.failedCutTeamId
-      : match.phase === 'opponentOpportunity' || match.phase === 'steal'
-        ? match.round.opponentOpportunityTeamId ?? match.round.stealTeamId
-        : match.round.attemptTeamId;
+    : match.phase === 'spokenAnswerFirst'
+      ? match.round.answerFlow?.firstTeamId
+      : match.phase === 'spokenAnswerSecond'
+        ? match.round.answerFlow?.secondTeamId
+        : match.phase === 'ajeebhaWindow'
+          ? match.round.attemptTeamId ? (match.round.attemptTeamId === 'blue' ? 'amber' : 'blue') : undefined
+          : match.round.attemptTeamId;
   return <header className="scoreboard score-ribbon">
     {(['blue', 'amber'] as const).map((id) => {
-      const cutState = match.tieBreak ? 'locked' : match.round.ajeebhaUsed || match.round.ajeebhaTeamId === id || match.round.failedAjeebhaTeamId === id || !match.teams[id].cutAvailable ? 'used' : 'available';
-      const cutLabel = cutState === 'locked' ? 'أجيبها! مقفلة' : cutState === 'available' ? 'أجيبها! جاهزة' : 'أجيبها! استُخدمت';
-      const cutToken = cutState === 'available' ? 'أجيبها!' : cutState === 'used' ? 'استُخدمت' : 'مقفلة';
+      const cutState = match.round.ajeebhaUsed || match.round.ajeebhaTeamId === id || match.round.failedAjeebhaTeamId === id || !match.teams[id].cutAvailable ? 'used' : 'available';
+      const cutLabel = cutState === 'available' ? 'أجيبها! جاهزة' : 'أجيبها! استُخدمت';
+      const cutToken = cutState === 'available' ? 'أجيبها!' : 'استُخدمت';
       const availableAbilities = Object.values(match.teams[id].abilities).filter((ability) => ability?.available).length;
       return <section key={id} className={`score-team ${id} ${activeTeamId === id ? 'active' : ''}`}>
       <span className="team-sigil" aria-hidden="true">{id === 'blue' ? 'أ' : 'ب'}</span>
@@ -457,37 +442,75 @@ function Scoreboard({ match }: { match: MatchState }) {
   </header>;
 }
 
-function StageContent({ match, target, categoryName, act, advanceResult, answer, setAnswer, submit, inputRef, cutOpen, opponentId }: {
+function StageContent({ match, target, categoryName, act, advanceResult, opponentId }: {
   match: MatchState; target: NonNullable<ReturnType<typeof targetById.get>>; categoryName: string; act: (action: Action, cue?: Parameters<ReturnType<typeof useAudio>['play']>[0]) => void;
-  advanceResult: () => void; answer: string; setAnswer: (value: string) => void; submit: () => void; inputRef: React.RefObject<HTMLInputElement | null>; cutOpen: boolean; opponentId?: TeamId;
+  advanceResult: () => void; opponentId?: TeamId;
 }) {
   const phase = match.phase;
   const replacement = findReplacementRound(match);
   const ownerId = match.round.schedule.ownerTeamId;
   const canReplace = Boolean(replacement && abilityAvailable(match, ownerId, 'replaceTarget'));
-  if (phase === 'paused') return <div className="center-message paused-stage"><span>المباراة موقفة</span><h1>خذوا راحتكم</h1>{match.round.revealedClues > 0 && <HintDisplay target={target} index={Math.max(0, match.round.revealedClues - 1)} />}<p>المؤقت ثابت. تقدرون تعيدون تشغيل الوسيط من الخيارات، ثم تكملون.</p><button className="button primary" onClick={() => act({ type: 'RESUME' })}>نكمل</button></div>;
+  if (phase === 'paused') return <PausedStage match={match} target={target} act={act} />;
   if (phase === 'tieBreakCoin') return <div className="center-message"><span>تعادلتم</span><div className="coin" aria-hidden="true"><i /><i /></div><h1>قرعة عادلة للمزايدة</h1><p>{match.teams[match.auction.turnTeamId].name} يفتح المزاد</p><button className="button primary" onClick={() => act({ type: 'COIN_TOSS_COMPLETE' })}>شوفوا الفئة</button></div>;
-  if (phase === 'matchReady' || phase === 'roundIntro') return <div className="center-message"><span>{phase === 'matchReady' ? 'كل شيء جاهز' : `الجولة ${arabicNumber(match.roundIndex + 1)}`}</span><h1>{phase === 'matchReady' ? 'جهزتوا؟ يلا نبدأ' : 'جولة جديدة… ونقاط جديدة'}</h1><p>الفئة يملكها {match.teams[ownerId].name}، والخصم يفتح المزاد.</p><button className="button primary" onClick={() => act({ type: 'BEGIN_ROUND' })}>ابدأ الجولة</button></div>;
-  if (phase === 'categoryReveal') return <div className="center-message category-reveal"><span>فئة الجولة</span><h1>{categoryName}</h1><p>الفئة ظهرت فقط، والتلميحات تبقى مقفلة حتى يثبت الرهان.</p><button className="button primary" onClick={() => act({ type: 'REVEAL_CATEGORY' }, 'reveal')}>جهّزوا المزاد</button></div>;
-  if (phase === 'preAuction') return <div className="center-message category-reveal"><span>قبل المزاد</span><h1>{categoryName}</h1><p>يفتح المزاد: {match.teams[match.auction.turnTeamId].name}. لا يظهر أي تلميح قبل تثبيت الرهان.</p>{canReplace && <AbilityButton abilityId="replaceTarget" teamName={match.teams[ownerId].name} onClick={() => act({ type: 'USE_ABILITY', teamId: ownerId, abilityId: 'replaceTarget', replacement: replacement! })} />}<button className="button primary" onClick={() => act({ type: 'OPEN_AUCTION' }, 'reveal')}>افتحوا المزاد</button></div>;
-  if (phase === 'firstClue') return <div className="center-message category-reveal"><span>استعادة آمنة</span><h1>{categoryName}</h1><p>أخفينا التلميح القديم حتى يثبت المزاد وفق قواعد V3.</p><button className="button primary" onClick={() => act({ type: 'OPEN_AUCTION' })}>افتحوا المزاد</button></div>;
+  if (phase === 'matchReady' || phase === 'roundIntro' || phase === 'categoryReveal' || phase === 'preAuction') return <RoundIntroStage match={match} categoryName={categoryName} canReplace={canReplace} replacement={replacement} act={act} />;
+  if (phase === 'firstClue') return <div className="center-message category-reveal"><span>استعادة آمنة</span><h1>{categoryName}</h1><p>التلميح مخفي حتى يثبت المزاد.</p><button className="button primary" onClick={() => act({ type: 'OPEN_AUCTION' })}>افتحوا المزاد</button></div>;
   if (phase === 'auction') return <Auction match={match} categoryName={categoryName} act={act} />;
   if (phase === 'bidLocked') return <div className="center-message lock-message"><span>ثبتت عليكم!</span><h1>{match.teams[match.round.attemptTeamId!].name}</h1><div className="locked-bid"><small>أجيبها من</small>{arabicNumber(match.round.bid ?? 0)}</div><p>قيمة الجولة {arabicNumber(match.round.value)} نقاط</p><button className="button primary" onClick={() => act({ type: 'REQUEST_FIRST_HINT' }, 'lock')}>حمّلوا أول تلميح</button></div>;
-  if (phase === 'hintLoading') return <HintLoadingStage match={match} target={target} categoryName={categoryName} act={act} />;
+  if (phase === 'hintLoading') return <HintLoadingStage match={match} target={target} categoryName={categoryName} backupReplacement={findReplacementRound(match, true)} act={act} />;
   if (phase === 'hintReadingLock') return <HintReadingStage match={match} target={target} categoryName={categoryName} act={act} />;
   if (phase === 'clueReveal') return <ProgressiveClueReveal match={match} target={target} categoryName={categoryName} act={act} />;
-  if (phase === 'mainResult') {
-    const teamId = match.round.attemptTeamId!;
-    const canSecondChance = abilityAvailable(match, teamId, 'secondChance') && !match.round.secondChanceUsed;
-    const opponentSpentOpportunity = match.round.failedAjeebhaTeamId === (teamId === 'blue' ? 'amber' : 'blue');
-    return <div className="result-scene result-scene-wrong"><span>الإجابة ما ضبطت</span><h1>{canSecondChance ? 'تبون راجع جوابك؟' : opponentSpentOpportunity ? 'انتهت محاولات الجولة' : 'الفرصة للفريق الآخر'}</h1><div className="result-rule">{canSecondChance ? 'راجع جوابك · تلميح زيادة · ناقص نقطتين من قيمة الجولة' : opponentSpentOpportunity ? 'الفريق الآخر استهلك محاولته بعد أجيبها! الفاشلة.' : 'تلميح زيادة · ١٠ ثوانٍ · محاولة واحدة'}</div>{canSecondChance && <AbilityButton abilityId="secondChance" teamName={match.teams[teamId].name} onClick={() => act({ type: 'USE_ABILITY', teamId, abilityId: 'secondChance' })} />}<button className="button primary" onClick={() => act({ type: 'BEGIN_OPPONENT_OPPORTUNITY' }, opponentSpentOpportunity ? 'wrong' : 'steal')}>{opponentSpentOpportunity ? 'اكشفوا الإجابة' : 'أعطوا الفرصة للفريق الآخر'}</button></div>;
-  }
+  if (phase === 'ajeebhaWindow') return <AjeebhaWindowStage match={match} act={act} opponentId={opponentId} />;
+  if (phase === 'spokenAnswerFirst' || phase === 'spokenAnswerSecond') return <SpokenAnswerStage match={match} target={target} act={act} />;
+  if (phase === 'hostJudgment') return <HostJudgmentStage match={match} target={target} act={act} />;
+  if (phase === 'mainResult') return <HostJudgmentStage match={match} target={target} act={act} />;
   if (phase === 'answerReview') return <AnswerReview match={match} target={target} act={act} />;
-  if (phase === 'finalReveal') return <RoundResult match={match} target={target} act={act} onAdvance={advanceResult} />;
+  if (phase === 'roundResult' || phase === 'finalReveal') return <RoundResult match={match} target={target} act={act} onAdvance={advanceResult} />;
   if (phase === 'scoring') return <div className={`score-scene ${match.round.resolution === 'none' ? 'score-none' : 'score-gain'}`}><span>ثبتت النتيجة</span><h1>{match.round.resolution && match.round.resolution !== 'none' ? `+${arabicNumber(match.round.value)}` : 'بدون نقاط'}</h1><div><b>{match.teams.blue.name}<strong>{arabicNumber(match.teams.blue.score)}</strong></b><i /><b>{match.teams.amber.name}<strong>{arabicNumber(match.teams.amber.score)}</strong></b></div><button className="button primary" onClick={() => act({ type: 'COMPLETE_SCORING' })}>ملخص الجولة</button></div>;
   if (phase === 'recap') return <RoundRecap match={match} target={target} act={act} />;
-  if (phase === 'mainAttempt' || phase === 'ajeebhaAttempt' || phase === 'opponentOpportunity' || phase === 'cutAttempt' || phase === 'steal') return <AttemptStage match={match} target={target} categoryName={categoryName} answer={answer} setAnswer={setAnswer} submit={submit} inputRef={inputRef} cutOpen={cutOpen} opponentId={opponentId} act={act} />;
+  if (phase === 'mainAttempt' || phase === 'ajeebhaAttempt' || phase === 'opponentOpportunity' || phase === 'cutAttempt' || phase === 'steal') return <AttemptStage match={match} target={target} categoryName={categoryName} opponentId={opponentId} act={act} />;
   return null;
+}
+
+function PausedStage({ match, target, act }: { match: MatchState; target: TargetWithHints; act: GameAct }) {
+  const pendingTeams = (['blue', 'amber'] as const).filter((teamId) => match.abilityReselection?.[teamId]);
+  return <div className="center-message paused-stage">
+    <span>{match.recoveryNotice ? 'استعادة المباراة' : 'المباراة موقفة'}</span>
+    <h1>{match.recoveryNotice ? 'نكملها بأمان' : 'خذوا راحتكم'}</h1>
+    {match.round.revealedClues > 0 && !match.recoveryNotice && <HintDisplay target={target} index={Math.max(0, match.round.revealedClues - 1)} />}
+    <p>{match.recoveryNotice ?? 'المؤقت ثابت. تقدرون تعيدون تشغيل الوسيط من الخيارات، ثم تكملون.'}</p>
+    {pendingTeams.map((teamId) => <section className="migration-ability-picker" key={teamId}>
+      <b>اختيار قدرة بديلة لـ {match.teams[teamId].name}</b>
+      <div>{(Object.keys(abilityCatalog) as SelectableAbilityId[])
+        .filter((abilityId) => !match.teams[teamId].abilities[abilityId])
+        .map((abilityId) => <button key={abilityId} onClick={() => act({ type: 'SELECT_MIGRATION_ABILITY', teamId, abilityId })}>{abilityCatalog[abilityId].label}</button>)}</div>
+    </section>)}
+    <button className="button primary" disabled={pendingTeams.length > 0} onClick={() => act({ type: 'RESUME' })}>نكمل</button>
+  </div>;
+}
+
+function RoundIntroStage({ match, categoryName, canReplace, replacement, act }: {
+  match: MatchState;
+  categoryName: string;
+  canReplace: boolean;
+  replacement?: ScheduleRound;
+  act: GameAct;
+}) {
+  const ownerId = match.round.schedule.ownerTeamId;
+  return <div className="round-intro-stage">
+    <div className="round-intro-photo" data-category={match.round.schedule.categoryId}><CategoryPhoto id={match.round.schedule.categoryId} /></div>
+    <section className="round-intro-copy">
+      <span>الجولة {arabicNumber(match.roundIndex + 1)}</span>
+      <h1>{categoryName}</h1>
+      <dl>
+        <div><dt>الفئة عند</dt><dd>{match.teams[ownerId].name}</dd></div>
+        <div><dt>يفتح المزاد</dt><dd>{match.teams[match.auction.turnTeamId].name}</dd></div>
+      </dl>
+      <div className="round-intro-actions">
+        {canReplace && replacement && <AbilityButton abilityId="replaceTarget" teamName={match.teams[ownerId].name} onClick={() => act({ type: 'USE_ABILITY', teamId: ownerId, abilityId: 'replaceTarget', replacement })} />}
+        <button className="button primary" onClick={() => act({ type: 'OPEN_AUCTION' }, 'reveal')}>افتحوا المزاد</button>
+      </div>
+    </section>
+  </div>;
 }
 
 function ProgressiveClueReveal({ match, target, categoryName, act }: {
@@ -513,29 +536,40 @@ function ProgressiveClueReveal({ match, target, categoryName, act }: {
   </div>;
 }
 
-function HintLoadingStage({ match, target, categoryName, act }: { match: MatchState; target: TargetWithHints; categoryName: string; act: GameAct }) {
+function HintLoadingStage({ match, target, categoryName, backupReplacement, act }: { match: MatchState; target: TargetWithHints; categoryName: string; backupReplacement?: ScheduleRound; act: GameAct }) {
   const hintNumber = match.round.pendingHintNumber ?? Math.min(5, match.round.revealedClues + 1);
+  const isFirstHint = hintNumber === 1 && match.round.revealedClues === 0;
   const upcomingIndex = Math.max(0, hintNumber - 1);
   const upcomingHint = getHint(target, upcomingIndex);
   const hasMedia = hintKind(target, upcomingIndex) !== 'text' && hintMediaItems(upcomingHint).length > 0;
   const [preflight, setPreflight] = useState<PreflightStatus>(() => aggregateMediaStatuses([], hasMedia));
   const [manualComplete, setManualComplete] = useState(false);
+  const autoReadySent = useRef(false);
   const canReveal = !preflight.failed && (preflight.complete || manualComplete || !hasMedia);
   const canConfirmPlayback = hasMedia && preflight.playable && preflight.canComplete && !preflight.complete;
 
-  return <div className="hint-loading-stage">
+  useEffect(() => {
+    if (!isFirstHint && canReveal && !autoReadySent.current) {
+      autoReadySent.current = true;
+      act({ type: 'HINT_READY' }, 'reveal');
+    }
+  }, [act, canReveal, isFirstHint]);
+
+  return <div className={`hint-loading-stage ${isFirstHint ? 'question-preflight' : 'next-hint-preload'}`}>
     <span>{categoryName}</span>
-    <h1>التلميح {arabicNumber(hintNumber)} يتحضّر</h1>
+    <h1>{isFirstHint ? 'التلميح يتحضّر' : `التلميح ${arabicNumber(hintNumber)} يتحضّر`}</h1>
     <div className="hint-loader" aria-hidden="true"><i /><i /><i /></div>
     <div className="hint-preflight-card">
       <HintDisplay target={target} index={upcomingIndex} compact preflight onPreflightChange={setPreflight} />
     </div>
-    <p>{hasMedia ? 'يبقى التلميح في التحضير حتى تجهز الوسائط. لا يبدأ عدّاد القراءة إلا بعد اكتمال التحميل أو التشغيل.' : 'هذا تلميح نصي جاهز. افتحوه ثم تبدأ مهلة القراءة القصيرة.'}</p>
-    {preflight.failed && <p className="hint-fallback-note" role="status">تعذر تشغيل الوسائط. استخدموا النص البديل الآمن وكملوا الجولة.</p>}
+    {hasMedia && <p>يبقى التلميح في التحضير حتى تجهز الوسائط.</p>}
+    {preflight.failed && <p className="hint-fallback-note" role="status">تعذر تشغيل الوسائط. استخدموا التلميح الاحتياطي وكملوا الجولة.</p>}
     {canConfirmPlayback && <button type="button" className="button secondary on-dark" onClick={() => setManualComplete(true)}>اكتمل تشغيل الوسائط</button>}
     <div className="hint-loading-actions">
-      <button className="button primary" disabled={!canReveal} onClick={() => act({ type: 'HINT_READY' }, 'reveal')}>{preflight.buffering ? 'انتظروا انتهاء التحضير' : 'التلميح جاهز'}</button>
-      <button className="button secondary on-dark" onClick={() => act({ type: 'HINT_FAILED' })}>استخدم النص البديل</button>
+      {isFirstHint && <button className="button primary" disabled={!canReveal} onClick={() => act({ type: 'HINT_READY' }, 'reveal')}>{preflight.buffering ? 'انتظروا انتهاء التحضير' : 'التلميح جاهز'}</button>}
+      <button className="button secondary on-dark" onClick={() => act(hintNumber === 1 && match.round.revealedClues === 0 && backupReplacement
+        ? { type: 'USE_BACKUP_TARGET', replacement: backupReplacement, reason: 'host-backup-target' }
+        : { type: 'HINT_FAILED', reason: 'host-backup-hint' })}>استخدم تلميح احتياطي</button>
     </div>
   </div>;
 }
@@ -560,7 +594,7 @@ function AnswerReview({ match, target, act }: { match: MatchState; target: NonNu
   return <div className="answer-review-stage">
     <span>مراجعة سريعة للمنظّم</span>
     <h1>هل نحسبها؟</h1>
-    <div className="submitted-answer"><small>الإجابة المكتوبة</small><b>{review.answer}</b></div>
+    <div className="submitted-answer"><small>إجابة من حفظ سابق</small><b>{review.answer}</b></div>
     <p>المطابقة الآلية ما لقتها ضمن الصيغ المقبولة أو المرفوضة. القرار عند المنظّم.</p>
     <details><summary>راجع الصيغ المقبولة</summary><p>{[target.primaryAnswer, ...target.acceptedAnswers].join(' · ')}</p></details>
     <div className="review-actions"><button className="button success" onClick={() => act({ type: 'HOST_VERDICT', verdict: 'correct' }, 'correct')}>نحسبها صحيحة</button><button className="button danger" onClick={() => act({ type: 'HOST_VERDICT', verdict: 'incorrect' }, 'wrong')}>نحسبها خاطئة</button></div>
@@ -576,10 +610,13 @@ function abilityAvailable(match: MatchState, teamId: TeamId, abilityId: AbilityI
   return Boolean(match.teams[teamId].abilities[abilityId]?.available);
 }
 
-function findReplacementRound(match: MatchState): ScheduleRound | undefined {
+function findReplacementRound(match: MatchState, textSafe = false): ScheduleRound | undefined {
   const current = match.round.schedule;
   const unavailable = new Set([...match.schedule.map((round) => round.targetId), ...(match.round.discardedTargetIds ?? [])]);
-  const candidate = targets.find((target) => target.categoryId === current.categoryId && target.difficulty === current.difficulty && !unavailable.has(target.id));
+  const candidate = targets.find((target) => target.categoryId === current.categoryId
+    && target.difficulty === current.difficulty
+    && (!textSafe || target.hints.every((hint) => hint.type === 'text'))
+    && !unavailable.has(target.id));
   return candidate ? { ...current, targetId: candidate.id } : undefined;
 }
 
@@ -595,9 +632,9 @@ function Auction({ match, categoryName, act }: { match: MatchState; categoryName
         const isCurrent = match.auction.currentBid === clues;
         const cluesLabel = clues === 1 ? 'تلميح واحد' : clues === 2 ? 'تلميحان' : `${arabicNumber(clues)} تلميحات`;
         const pointsLabel = pointValue === 1 ? 'نقطة' : pointValue === 2 ? 'نقطتان' : `${arabicNumber(pointValue)} نقاط`;
-        return <button key={clues} data-bid={clues} className={isCurrent ? `current-bid ${match.auction.lastBidderId ?? ''}` : ''} disabled={clues > max} onClick={() => act({ type: 'PLACE_BID', teamId: match.auction.turnTeamId, clues }, 'bid')} aria-label={`أجيبها من ${cluesLabel}، ${pointsLabel}`}><small>قيمة الرهان</small><strong>{arabicNumber(clues)}</strong><span>{cluesLabel}</span><b>{pointsLabel}</b></button>;
+        return <button key={clues} data-bid={clues} className={isCurrent ? `current-bid ${match.auction.lastBidderId ?? ''}` : ''} disabled={clues > max} onClick={() => act({ type: 'PLACE_BID', teamId: match.auction.turnTeamId, clues }, 'bid')} aria-label={`ننزل إلى ${cluesLabel}، ${pointsLabel}`}><small>قيمة الرهان</small><strong>{arabicNumber(clues)}</strong><span>ننزل إلى {arabicNumber(clues)}</span><b>{pointsLabel}</b></button>;
       })}</div>
-      <div className="auction-status"><span>{match.auction.currentBid ? 'قراركم الآن' : 'المزاد مفتوح'}</span><strong>{match.auction.currentBid ? 'تنزلون أو تمررون؟' : 'اختاروا أول رهان'}</strong><p>{match.auction.lastBidderId ? `الرهان الأخير عند ${match.teams[match.auction.lastBidderId].name}` : 'الفريق الحالي يبدأ'}</p>{match.auction.currentBid && <button className="pass-button" onClick={() => act({ type: 'PASS', teamId: match.auction.turnTeamId })}>خذوها — عليكم</button>}</div>
+      <div className="auction-status"><span>{match.auction.currentBid ? 'قراركم الآن' : 'المزاد مفتوح'}</span><strong>{match.auction.currentBid ? terminology.auctionQuestion : 'اختاروا أول رهان'}</strong><p>{match.auction.lastBidderId ? `الرهان الأخير عند ${match.teams[match.auction.lastBidderId].name}` : 'الفريق الحالي يبدأ'}</p>{match.auction.currentBid && <button className="pass-button" onClick={() => act({ type: 'PASS', teamId: match.auction.turnTeamId })}>{terminology.withdraw}</button>}</div>
     </section>
   </div>;
 }
@@ -616,7 +653,6 @@ function RoundResult({ match, target, act, onAdvance }: {
     <article className="result-answer">
       <span>الإجابة الصحيحة</span>
       <h1>{target.primaryAnswer}</h1>
-      <div className="result-submitted"><small>الإجابة المسجّلة</small><b>{match.round.answeredText?.trim() || 'انتهى الوقت بلا إجابة'}</b></div>
       <p>{target.fact}</p>
       <details className="result-sources"><summary>المصدر ومراجعة الإجابة</summary><div>{target.sources.map((source, index) => <a key={source} href={source} target="_blank" rel="noreferrer">المصدر {arabicNumber(index + 1)}</a>)}</div><p>الصيغ المقبولة: {[target.primaryAnswer, ...target.acceptedAnswers].join(' · ')}</p></details>
     </article>
@@ -625,10 +661,9 @@ function RoundResult({ match, target, act, onAdvance }: {
       <h2>{result.title}</h2>
       <b className="result-change" dir="ltr">{result.change}</b>
       <RoundScoreEquation match={match} />
-      {result.math && result.previousTotal !== undefined && result.newTotal !== undefined && <ScoreEquation previous={result.previousTotal} delta={result.delta} current={result.newTotal} floor={result.scoreFloorApplied} />}
+      {result.math && result.previousTotal !== undefined && result.newTotal !== undefined && <ScoreEquation previous={result.previousTotal} delta={result.delta} current={result.newTotal} />}
       {result.newTotal !== undefined && <small className="updated-total">المجموع الجديد · {arabicNumber(result.newTotal)}</small>}
       {usedAbilities.length > 0 && <p className="result-abilities">القدرة المستخدمة: {usedAbilities.map((id) => displayAbility(id).label).join(' · ')}</p>}
-      {result.scoreFloorApplied && <p className="result-score-floor">العقوبة ثابتة، والنتيجة ما تنزل تحت الصفر</p>}
       {!result.math && <p className="result-no-score">ما تغيّرت النتيجة</p>}
       {result.penaltyTeamId && result.kind !== 'failed-ajeebha' && result.kind !== 'failed-cut' && <p className="result-penalty">مع خصم <bdi dir="ltr">{formatPenalty(result.penaltyDelta)}</bdi> من {match.teams[result.penaltyTeamId].name}</p>}
     </section>
@@ -660,7 +695,7 @@ function RoundScoreEquation({ match }: { match: MatchState }) {
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   return <div className="round-score-equation" dir="ltr" aria-label="تفصيل نقاط الجولة">
     {parts.map((part, index) => <span key={part.key}>{index > 0 && <i aria-hidden="true">{part.value >= 0 ? '+' : '−'}</i>}<bdi dir="ltr">{arabicNumber(Math.abs(part.value))}</bdi></span>)}
-    <i aria-hidden="true">=</i><strong>{arabicNumber(Math.max(0, total))}</strong>
+    <i aria-hidden="true">=</i><strong>{arabicNumber(total)}</strong>
   </div>;
 }
 
@@ -668,12 +703,12 @@ function formatPenalty(delta?: number): string {
   return delta && delta < 0 ? `−${arabicNumber(Math.abs(delta))}` : '−١';
 }
 
-function ScoreEquation({ previous, delta, current, floor = false }: { previous: number; delta: number; current: number; floor?: boolean }) {
-  return <div className="result-score-math" dir="ltr" data-testid="result-score-math" aria-label={floor ? `${arabicNumber(previous)} إلى ${arabicNumber(current)}` : `${arabicNumber(previous)} ${delta >= 0 ? 'زائد' : 'ناقص'} ${arabicNumber(Math.abs(delta))} يساوي ${arabicNumber(current)}`}>
+function ScoreEquation({ previous, delta, current }: { previous: number; delta: number; current: number }) {
+  return <div className="result-score-math" dir="ltr" data-testid="result-score-math" aria-label={`${arabicNumber(previous)} ${delta >= 0 ? 'زائد' : 'ناقص'} ${arabicNumber(Math.abs(delta))} يساوي ${arabicNumber(current)}`}>
     <bdi dir="ltr">{arabicNumber(previous)}</bdi>
-    <span aria-hidden="true">{floor ? ' ← ' : delta >= 0 ? ' + ' : ' − '}</span>
-    {!floor && <bdi dir="ltr">{arabicNumber(Math.abs(delta))}</bdi>}
-    {!floor && <span aria-hidden="true"> = </span>}
+    <span aria-hidden="true">{delta >= 0 ? ' + ' : ' − '}</span>
+    <bdi dir="ltr">{arabicNumber(Math.abs(delta))}</bdi>
+    <span aria-hidden="true"> = </span>
     <bdi dir="ltr">{arabicNumber(current)}</bdi>
   </div>;
 }
@@ -683,42 +718,147 @@ function ClueStack({ target, visible }: { target: TargetWithHints; visible: numb
   return <div className="clue-table"><article className="current-clue"><WagerStamp value={arabicNumber(current + 1)} label="التلميح الحالي" /><HintDisplay target={target} index={current} /></article><ol className="clue-history" aria-label="سجل التلميحات">{[0, 1, 2, 3, 4].map((index) => <li key={`${target.id}-hint-${index}`} className={index < current ? 'past' : index === current ? 'current' : 'locked'}><span>{arabicNumber(index + 1)}</span><p>{index < current ? hintText(target, index) : index === current ? hintKind(target, index) === 'text' ? 'على الطاولة الآن' : 'وسائط على الطاولة الآن' : 'مقفل'}</p></li>)}</ol></div>;
 }
 
-function AttemptStage({ match, target, categoryName, answer, setAnswer, submit, inputRef, cutOpen, opponentId, act }: {
-  match: MatchState; target: TargetWithHints; categoryName: string; answer: string; setAnswer: (value: string) => void; submit: () => void; inputRef: React.RefObject<HTMLInputElement | null>; cutOpen: boolean; opponentId?: TeamId; act: GameAct;
+function AttemptStage({ match, target, categoryName, opponentId, act }: {
+  match: MatchState; target: TargetWithHints; categoryName: string; opponentId?: TeamId; act: GameAct;
 }) {
   const isAjeebha = match.phase === 'ajeebhaAttempt' || match.phase === 'cutAttempt';
   const isOpportunity = match.phase === 'opponentOpportunity' || match.phase === 'steal';
   const timer = isAjeebha ? match.round.cutTimerRemaining ?? match.rules.ajeebhaAnswerSeconds : match.round.timerRemaining;
-  const title = isAjeebha ? 'أجيبها!' : isOpportunity ? 'الفرصة للفريق الآخر' : 'وقتكم بدأ';
+  const title = isAjeebha ? 'أجيبها!' : isOpportunity ? 'الفرصة للفريق الآخر' : 'وقت التفكير';
   const answeringTeam = isAjeebha ? match.round.ajeebhaTeamId ?? match.round.failedCutTeamId : isOpportunity ? match.round.opponentOpportunityTeamId ?? match.round.stealTeamId : match.round.attemptTeamId;
   const totalTime = isAjeebha ? match.rules.ajeebhaAnswerSeconds : isOpportunity ? match.rules.opportunitySeconds : match.rules.mainAttemptSeconds;
   const progress = Math.max(0, Math.min(1, timer / totalTime));
   const currentIndex = Math.max(0, match.round.revealedClues - 1);
-  const timerState = match.phase === 'mainAttempt' && match.tieBreak ? 'closed' : match.phase === 'mainAttempt' && match.round.timerElapsed < match.rules.cutUnlockSeconds ? 'protected' : timer <= 5 ? 'danger' : cutOpen ? 'open' : 'closed';
-  const timerLabel = isAjeebha ? 'إجابة أجيبها!' : isOpportunity ? 'وقت الفريق الآخر' : timerState === 'protected' ? `الحماية · ${arabicNumber(Math.max(0, match.rules.cutUnlockSeconds - match.round.timerElapsed))}` : timerState === 'danger' ? 'الثواني الأخيرة' : timerState === 'open' ? 'أجيبها! متاحة' : 'أجيبها! مقفلة';
+  const timerState = timer <= 5 ? 'danger' : 'protected';
+  const timerLabel = isAjeebha ? 'إجابة أجيبها!' : isOpportunity ? 'وقت الفريق الآخر' : 'وقت خاص للفريق';
   const canRequestPurchasedHint = match.phase === 'mainAttempt' && match.round.revealedClues < (match.round.bid ?? 1);
   const canUsePriority = match.phase === 'mainAttempt' && Boolean(answeringTeam) && abilityAvailable(match, answeringTeam!, 'lockCut') && !match.round.priorityProtectedHint;
-  const canUseRisk = match.phase === 'mainAttempt' && Boolean(answeringTeam) && abilityAvailable(match, answeringTeam!, 'riskBonus') && match.round.activeAbilityId !== 'riskBonus';
   const canRevealNext = match.phase === 'mainAttempt' && Boolean(answeringTeam) && match.round.revealedClues >= (match.round.bid ?? 1) && match.round.revealedClues < 5 && abilityAvailable(match, answeringTeam!, 'revealNext');
+  const handleRuntimeStatus = useCallback((status: PreflightStatus) => {
+    act({ type: status.buffering || status.loading ? 'MEDIA_BUFFERING' : 'MEDIA_PLAYABLE' });
+  }, [act]);
   return <div className={`attempt-stage attempt-${match.phase}`}>
     <header className="attempt-heading"><span>{categoryName}</span><h1>{title}</h1><p>{arabicNumber(match.round.revealedClues)} من ٥ تلميحات مكشوفة</p></header>
     {match.phase === 'mainAttempt' && match.round.failedCutTeamId && <div className="failed-cut-notice" role="status"><b>أجيبها! ما ضبطت</b><span>{formatPenalty(match.round.scoreBreakdown.interruptionPenalty)} على {match.teams[match.round.failedCutTeamId].name} · رجع الوقت للفريق الأساسي</span></div>}
     <section className="evidence-hand" aria-label={`${match.round.revealedClues} تلميحات مكشوفة من خمسة`}>
-      <article className="current-evidence" data-testid="current-clue"><WagerStamp value={arabicNumber(currentIndex + 1)} label="التلميح الحالي" /><HintDisplay target={target} index={currentIndex} suspendMedia={match.phase === 'ajeebhaAttempt' || match.phase === 'cutAttempt'} /></article>
+      <article className="current-evidence" data-testid="current-clue"><WagerStamp value={arabicNumber(currentIndex + 1)} label="التلميح الحالي" /><HintDisplay target={target} index={currentIndex} forceFallback={match.round.hintLoadStatus === 'fallback'} suspendMedia={match.phase === 'ajeebhaAttempt' || match.phase === 'cutAttempt'} onRuntimeStatus={handleRuntimeStatus} /></article>
       <ol className="evidence-history" aria-label="تدرج التلميحات من ١ إلى ٥">{[0, 1, 2, 3, 4].map((index) => <li key={`${target.id}-attempt-hint-${index}`} className={index < currentIndex ? 'past' : index === currentIndex ? 'current' : 'locked'} style={{ '--card-index': index } as CSSProperties}><span>{arabicNumber(index + 1)}</span><b>{index < currentIndex ? hintText(target, index) : index === currentIndex ? hintKind(target, index) === 'text' ? 'الحالي' : 'وسائط' : 'مقفل'}</b></li>)}</ol>
     </section>
     <aside className={`attempt-console ${answeringTeam ?? 'blue'}`}>
       <div className="answering-team"><small>الإجابة عند</small><b>{answeringTeam ? match.teams[answeringTeam].name : ''}</b></div>
       <div className={`timer-ring timer-${timerState}`} style={{ '--timer-progress': `${progress * 360}deg` } as CSSProperties} data-testid="game-timer"><small>{timerLabel}</small><div><strong>{arabicNumber(timer)}</strong><span>ثانية</span></div></div>
-      {canRequestPurchasedHint && <button className="ability-action request-hint-action" onClick={() => act({ type: 'REQUEST_NEXT_HINT' }, 'reveal')}><span>اكشفوا التلميح التالي</span><small>ضمن الرهان المثبت: {arabicNumber(match.round.bid ?? 1)} تلميحات</small></button>}
-      {canUseRisk && answeringTeam && <AbilityButton abilityId="riskBonus" teamName={match.teams[answeringTeam].name} onClick={() => act({ type: 'USE_ABILITY', teamId: answeringTeam, abilityId: 'riskBonus' })} />}
+      <button className="ability-action answer-now-action" onClick={() => act({ type: 'START_SPOKEN_ANSWER' }, 'lock')}><span>{terminology.answerNow}</span><small>ثبّت إجابة الفريقين شفهيًا</small></button>
+      {canRequestPurchasedHint && <button className="ability-action request-hint-action" onClick={() => act({ type: 'REQUEST_NEXT_HINT' }, 'reveal')}><span>{terminology.nextHint}</span><small>قبل الكشف تظهر نافذة أجيبها!</small></button>}
       {canUsePriority && answeringTeam && <AbilityButton abilityId="lockCut" teamName={match.teams[answeringTeam].name} onClick={() => act({ type: 'USE_ABILITY', teamId: answeringTeam, abilityId: 'lockCut' })} />}
-      {cutOpen && opponentId && <button className="cut-button" onClick={() => act({ type: 'ACTIVATE_AJEEBHA', teamId: opponentId }, 'cut')}><span>أجيبها!</span><small>{match.teams[opponentId].name} يوقف الوقت</small></button>}
+      {opponentId && !match.round.ajeebhaUsed && <div className="ajeebha-locked-note">أجيبها! تظهر للخصم بعد انتهاء الوقت أو طلب التلميح التالي.</div>}
       {canRevealNext && answeringTeam && <AbilityButton abilityId="revealNext" teamName={match.teams[answeringTeam].name} onClick={() => act({ type: 'USE_ABILITY', teamId: answeringTeam, abilityId: 'revealNext' })} />}
-      <label className="answer-field"><span>اكتبوا نفس اللي قاله الكابتن</span><input ref={inputRef} name="captain-answer" value={answer} onChange={(event) => setAnswer(event.target.value.slice(0, 60))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); submit(); } }} autoComplete="off" placeholder="الإجابة هنا…" /></label>
-      <button className="button primary wide answer-submit" disabled={!answer.trim()} onClick={submit}>ثبتوا إجابتكم</button>
     </aside>
   </div>;
+}
+
+function AjeebhaWindowStage({ match, act, opponentId }: { match: MatchState; act: GameAct; opponentId?: TeamId }) {
+  const remaining = match.round.ajeebhaWindowRemaining ?? match.rules.ajeebhaDecisionSeconds;
+  const nextHint = match.round.nextHintNumber ?? match.round.revealedClues + 1;
+  const progress = Math.max(0, Math.min(1, remaining / match.rules.ajeebhaDecisionSeconds));
+  return <div className="ajeebha-window-stage">
+    <section>
+      <span>نافذة أجيبها!</span>
+      <h1>{opponentId ? match.teams[opponentId].name : 'الفريق الآخر'}</h1>
+      <p>تستخدمون أجيبها! أو نفتح التلميح {arabicNumber(nextHint)}.</p>
+    </section>
+    <div className={`timer-ring ${remaining <= 2 ? 'timer-danger' : 'timer-open'}`} style={{ '--timer-progress': `${progress * 360}deg` } as CSSProperties}>
+      <small>قرار سريع</small><div><strong>{arabicNumber(remaining)}</strong><span>ثواني</span></div>
+    </div>
+    <div className="ajeebha-window-actions">
+      {opponentId && <button className="cut-button" onClick={() => act({ type: 'ACTIVATE_AJEEBHA', teamId: opponentId }, 'cut')}><span>أجيبها!</span><small>{match.teams[opponentId].name} يجاوب أولًا</small></button>}
+      <button className="button primary" onClick={() => act({ type: 'ALLOW_NEXT_HINT' }, 'reveal')}>افتحوا التلميح التالي</button>
+    </div>
+  </div>;
+}
+
+function SpokenAnswerStage({ match, target, act }: { match: MatchState; target: TargetWithHints; act: GameAct }) {
+  const flow = match.round.answerFlow;
+  if (!flow) return null;
+  const slot = match.phase === 'spokenAnswerFirst' ? 'first' : 'second';
+  const speakerId = slot === 'first' ? flow.firstTeamId : flow.secondTeamId;
+  const remaining = match.round.spokenTimerRemaining ?? match.rules.spokenAnswerSeconds;
+  const progress = Math.max(0, Math.min(1, remaining / match.rules.spokenAnswerSeconds));
+  const canUseRisk = abilityAvailable(match, speakerId, 'riskBonus') && !flow.riskTeamIds.includes(speakerId);
+  return <div className={`spoken-stage speaker-${speakerId}`}>
+    <section className="spoken-copy">
+      <span>{flow.path === 'ajeebha' && slot === 'first' ? 'أجيبها!' : slot === 'first' ? 'الإجابة الأولى' : 'إجابة مضادة'}</span>
+      <h1>{match.teams[speakerId].name}</h1>
+      <p>{slot === 'first' ? 'خلّوا الفريق يقول إجابته بصوت واضح، ثم ثبّتها.' : 'الفريق الآخر له جواب واحد. لا تكشف الإجابة الرسمية الآن.'}</p>
+    </section>
+    <article className="spoken-hint-card"><WagerStamp value={arabicNumber(match.round.revealedClues)} label="آخر تلميح" /><HintDisplay target={target} index={Math.max(0, match.round.revealedClues - 1)} suspendMedia /></article>
+    <aside className="spoken-console">
+      <div className={`timer-ring ${remaining <= 5 ? 'timer-danger' : 'timer-open'}`} style={{ '--timer-progress': `${progress * 360}deg` } as CSSProperties}>
+        <small>وقت الإجابة</small><div><strong>{arabicNumber(remaining)}</strong><span>ثانية</span></div>
+      </div>
+      {canUseRisk && <AbilityButton abilityId="riskBonus" teamName={match.teams[speakerId].name} onClick={() => act({ type: 'USE_ABILITY', teamId: speakerId, abilityId: 'riskBonus' })} />}
+      {flow.riskTeamIds.includes(speakerId) && <p className="risk-armed" role="status">دبل النقاط مفعّل: الصحيح +٢، والخطأ −١.</p>}
+      <button className="button primary wide" onClick={() => act(slot === 'first' ? { type: 'LOCK_FIRST_ANSWER' } : { type: 'LOCK_SECOND_ANSWER' }, 'lock')}>{slot === 'first' ? 'ثبّت إجابة الفريق الأول' : 'ثبّت إجابة الفريق الثاني'}</button>
+    </aside>
+  </div>;
+}
+
+function HostJudgmentStage({ match, target, act }: { match: MatchState; target: NonNullable<ReturnType<typeof targetById.get>>; act: GameAct }) {
+  const flow = match.round.answerFlow;
+  if (!flow) return null;
+  const preview = previewJudgment(match);
+  const firstMarked = flow.firstCorrect !== undefined;
+  const secondMarked = flow.secondCorrect !== undefined;
+  return <div className="host-judgment-stage">
+    <section className="judgment-answer">
+      <span>الحكم عند المنظّم</span>
+      <h1>{target.primaryAnswer}</h1>
+      <p>{[target.primaryAnswer, ...target.acceptedAnswers].join(' · ')}</p>
+    </section>
+    <section className="judgment-teams" aria-label="حكم إجابات الفريقين">
+      {(['first', 'second'] as const).map((slot) => {
+        const teamId = slot === 'first' ? flow.firstTeamId : flow.secondTeamId;
+        const marked = slot === 'first' ? flow.firstCorrect : flow.secondCorrect;
+        return <article key={slot} className={`${teamId} ${marked === true ? 'correct' : marked === false ? 'incorrect' : ''}`}>
+          <small>{slot === 'first' ? 'جاوب أولًا' : 'الجواب المضاد'}</small>
+          <h2>{match.teams[teamId].name}</h2>
+          <div className="judgment-buttons">
+            <button className="button success" aria-pressed={marked === true} onClick={() => act({ type: 'MARK_ANSWER', slot, correct: true }, 'correct')}>صحيح</button>
+            <button className="button danger" aria-pressed={marked === false} onClick={() => act({ type: 'MARK_ANSWER', slot, correct: false }, 'wrong')}>خطأ</button>
+          </div>
+        </article>;
+      })}
+    </section>
+    <section className="judgment-preview" aria-live="polite">
+      <b className="blue" dir="ltr">{preview.blue}</b>
+      <b className="amber" dir="ltr">{preview.amber}</b>
+    </section>
+    <button className="button primary judgment-confirm" disabled={!firstMarked || !secondMarked} onClick={() => act({ type: 'CONFIRM_JUDGMENT' }, 'score')}>ثبّت الحكم واعرض النتيجة</button>
+  </div>;
+}
+
+function previewJudgment(match: MatchState): Record<TeamId, string> {
+  const flow = match.round.answerFlow;
+  if (!flow || flow.firstCorrect === undefined || flow.secondCorrect === undefined) return { blue: '٠', amber: '٠' };
+  const risk = (teamId: TeamId) => flow.riskTeamIds.includes(teamId);
+  const reward = (teamId: TeamId) => match.round.value + (risk(teamId) ? match.rules.riskBonusCorrect : 0);
+  const deltas: Record<TeamId, number> = { blue: 0, amber: 0 };
+  if (flow.path === 'normal') {
+    if (flow.firstCorrect) deltas[flow.firstTeamId] = reward(flow.firstTeamId);
+    else if (flow.secondCorrect) deltas[flow.secondTeamId] = reward(flow.secondTeamId);
+    else deltas[flow.firstTeamId] = -1;
+  } else if (flow.firstCorrect) deltas[flow.firstTeamId] = reward(flow.firstTeamId);
+  else {
+    deltas[flow.firstTeamId] = -1;
+    if (flow.secondCorrect) deltas[flow.secondTeamId] = reward(flow.secondTeamId);
+  }
+  if (!flow.firstCorrect && risk(flow.firstTeamId)) deltas[flow.firstTeamId] = -1;
+  if (!flow.secondCorrect && risk(flow.secondTeamId)) deltas[flow.secondTeamId] = -1;
+  return { blue: formatSignedPreview(deltas.blue), amber: formatSignedPreview(deltas.amber) };
+}
+
+function formatSignedPreview(value: number): string {
+  if (value === 0) return '٠';
+  return `${value > 0 ? '+' : '−'}${arabicNumber(Math.abs(value))}`;
 }
 
 function RoundRecap({ match, target, act }: { match: MatchState; target: NonNullable<ReturnType<typeof targetById.get>>; act: (action: Action) => void }) {
@@ -726,18 +866,32 @@ function RoundRecap({ match, target, act }: { match: MatchState; target: NonNull
 }
 
 function ControlDock({ match, replacement, muted, volume, onMute, onVolume, act, onPause, onExit }: { match: MatchState; replacement?: ScheduleRound; muted: boolean; volume: number; onMute: () => void; onVolume: (value: number) => void; act: GameAct; onPause: () => void; onExit: () => void }) {
-  const canPause = ['preAuction', 'auction', 'bidLocked', 'hintLoading', 'hintReadingLock', 'clueReveal', 'mainAttempt', 'mainResult', 'ajeebhaAttempt', 'opponentOpportunity', 'cutAttempt', 'steal', 'answerReview', 'paused'].includes(match.phase);
-  const canReplaceBeforeReveal = ['preAuction'].includes(match.phase);
+  const canPause = ['roundIntro', 'preAuction', 'auction', 'bidLocked', 'hintLoading', 'hintReadingLock', 'clueReveal', 'mainAttempt', 'ajeebhaWindow', 'spokenAnswerFirst', 'spokenAnswerSecond', 'hostJudgment', 'mainResult', 'ajeebhaAttempt', 'opponentOpportunity', 'cutAttempt', 'steal', 'answerReview', 'paused'].includes(match.phase);
+  const canReplaceBeforeReveal = ['roundIntro', 'preAuction'].includes(match.phase);
   const canSkip = !['finalReveal', 'scoring', 'recap', 'results'].includes(match.phase);
   return <details className="game-menu" onToggle={(event) => { if (event.currentTarget.open && canPause && match.phase !== 'paused') onPause(); }}><summary aria-label="خيارات المباراة">خيارات</summary><div className="host-controls">
     <section><b>استعادة آمنة</b><button disabled={match.history.past.length === 0} onClick={() => act({ type: 'UNDO' })}>تراجع</button><button disabled={match.history.future.length === 0} onClick={() => act({ type: 'REDO' })}>إعادة</button><button disabled={!canPause} onClick={onPause}>{match.phase === 'paused' ? 'نكمل' : 'إيقاف مؤقت'}</button></section>
     <section><b>الجولة</b>{replacement && canReplaceBeforeReveal && <button onClick={() => act({ type: 'HOST_REPLACE_TARGET', replacement })}>غيّر الهدف قبل المزاد</button>}{replacement && canSkip && <button onClick={() => { if (window.confirm('نتجاوز البطاقة ونبدأ بديلة من نفس الفئة والصعوبة؟')) act({ type: 'HOST_SKIP_TARGET', replacement }); }}>تجاوز بطاقة معطوبة</button>}<button onClick={() => { if (window.confirm('نعيد الجولة الحالية من البداية؟')) act({ type: 'RESTART_ROUND' }); }}>إعادة الجولة</button></section>
+    <section><b>{terminology.reportQuestion}</b><div className="report-reasons">{([
+      ['factual-error', 'خطأ في المعلومة'], ['missing-answer', 'إجابة مقبولة ناقصة'], ['unclear-wording', 'صياغة غير واضحة'],
+      ['too-revealing', 'تلميح كاشف'], ['media-failure', 'مشكلة في الوسائط'], ['other', 'سبب آخر'],
+    ] as const).map(([reason, label]) => <button key={reason} onClick={() => act({ type: 'REPORT_QUESTION', reason })}>{label}</button>)}</div><button onClick={downloadQuestionReports}>تصدير البلاغات ({arabicNumber(loadQuestionReports().length)})</button></section>
     <section><b>تصحيح النقاط</b>{(['blue', 'amber'] as const).map((teamId) => <div className={`score-adjust ${teamId}`} key={teamId}><span>{match.teams[teamId].name}</span><button aria-label={`إنقاص نقطة من ${match.teams[teamId].name}`} onClick={() => act({ type: 'HOST_ADJUST_SCORE', teamId, delta: -1, reason: 'تصحيح المنظّم' })}>−١</button><button aria-label={`إضافة نقطة إلى ${match.teams[teamId].name}`} onClick={() => act({ type: 'HOST_ADJUST_SCORE', teamId, delta: 1, reason: 'تصحيح المنظّم' })}>+١</button></div>)}</section>
-    <section><b>العرض والصوت</b><button onClick={() => void toggleFullscreen()} aria-label="تكبير الشاشة">ملء الشاشة</button><button onClick={onMute} aria-pressed={muted}>{muted ? 'شغّل الصوت' : 'اكتم الصوت'}</button><label><span>مستوى الصوت</span><input name="game-volume" aria-label="مستوى الصوت" type="range" min="0" max="1" step="0.1" value={volume} onChange={(event) => onVolume(Number(event.target.value))} /></label><button onClick={onExit}>الرئيسية</button></section>
+    <section><b>العرض والصوت</b><button onClick={() => void toggleFullscreen()} aria-label="تكبير الشاشة">ملء الشاشة</button><button onClick={onMute} aria-pressed={muted}>{muted ? 'شغّل الصوت' : 'اكتم الصوت'}</button><label><span>مستوى الصوت</span><input name="game-volume" aria-label="مستوى الصوت" type="range" min="0" max="1" step="0.1" value={volume} onChange={(event) => onVolume(Number(event.target.value))} /></label><button onClick={() => { if (window.confirm('نمسح سجل الأهداف الأخيرة؟')) resetRecentTargets(); }}>مسح سجل الأهداف الأخيرة</button><button onClick={onExit}>الرئيسية</button></section>
   </div></details>;
 }
 
 async function toggleFullscreen() { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.(); else await document.exitFullscreen?.(); }
+
+function downloadQuestionReports() {
+  const blob = new Blob([exportQuestionReports()], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'ajeebha-question-reports.json';
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
 
 function Results({ match, setMatch, onExit }: { match: MatchState; setMatch: Dispatch<SetStateAction<MatchState | null>>; onExit: () => void }) {
   const navigate = useNavigate();
@@ -752,5 +906,5 @@ function Results({ match, setMatch, onExit }: { match: MatchState; setMatch: Dis
   const abilityUses = (id: TeamId) => Object.values(match.metrics.abilities[id]).reduce((sum, count) => sum + (count ?? 0), 0);
   const gap = Math.abs(match.teams.blue.score - match.teams.amber.score);
   const story = gap <= 2 ? `مباراة على آخر نقطة — الفارق ${arabicNumber(gap)}` : `${match.teams[winnerId].name} حسموها بفارق ${arabicNumber(gap)} نقاط`;
-  return <main className={`results-shell winner-${winnerId}`} data-testid="final-winner"><div className="winner-crown" aria-hidden="true"><i /><i /><i /></div><span>أبطال أجيبها الليلة</span><h1>{match.teams[winnerId].name}</h1><p className="match-story-line">{story}</p><div className="podium"><article className={winnerId === 'blue' ? 'winner' : ''}><small>{match.teams.blue.name}</small><b>{arabicNumber(match.teams.blue.score)}</b><span>{arabicNumber(match.metrics.correct.blue)} جولات محسومة</span></article><div className="winner-stamp"><WagerStamp value="١" label="المركز" /></div><article className={winnerId === 'amber' ? 'winner' : ''}><small>{match.teams.amber.name}</small><b>{arabicNumber(match.teams.amber.score)}</b><span>{arabicNumber(match.metrics.correct.amber)} جولات محسومة</span></article></div><section className="match-story"><article><span>أجرأ مزايدة</span><b>{match.teams[boldId].name}</b><small>من {arabicNumber(lowestBid(boldId))} تلميحات</small></article><article><span>أجيبها! الناجحة / الفاشلة</span><b>{arabicNumber(ajeebhaMetrics.blue + ajeebhaMetrics.amber)} / {arabicNumber(failedAjeebhaMetrics.blue + failedAjeebhaMetrics.amber)}</b></article><article><span>فرص الفريق الآخر الناجحة</span><b>{arabicNumber(opportunityMetrics.blue + opportunityMetrics.amber)}</b><small>{match.teams[stealKing].name}</small></article><article><span>القدرات المستخدمة</span><b>{arabicNumber(abilityUses('blue') + abilityUses('amber'))}</b></article></section><section className="awards"><article><span>أدق أجيبها!</span><b>{match.teams[cutKing].name}</b></article><article><span>أكفأ إجابة</span><b>{match.teams[boldId].name}</b></article><article><span>أفضل استغلال للفرصة</span><b>{match.teams[stealKing].name}</b></article></section><div className="result-actions"><button className="button primary" onClick={() => { const teams = [match.teams.blue, match.teams.amber] as const; const abilities = { blue: Object.keys(teams[0].abilities) as AbilityId[], amber: Object.keys(teams[1].abilities) as AbilityId[] }; const fresh = createMatch({ teams: [{ id: 'blue', name: teams[0].name }, { id: 'amber', name: teams[1].name }], length: match.length, selections: match.selections, abilities, recentTargetIds: loadRecentTargets() }); rememberTargets(fresh.schedule.map((round) => round.targetId)); setMatch(fresh); navigate('/match'); }}>إعادة بنفس الإعداد</button><button className="button secondary" onClick={() => { onExit(); navigate('/setup'); }}>مباراة جديدة</button></div></main>;
+  return <main className={`results-shell winner-${winnerId}`} data-testid="final-winner"><div className="winner-crown" aria-hidden="true"><i /><i /><i /></div><span>أبطال أجيبها الليلة</span><h1>{match.teams[winnerId].name}</h1><p className="match-story-line">{story}</p><div className="podium"><article className={winnerId === 'blue' ? 'winner' : ''}><small>{match.teams.blue.name}</small><b>{arabicNumber(match.teams.blue.score)}</b><span>{arabicNumber(match.metrics.correct.blue)} جولات محسومة</span></article><div className="winner-stamp"><WagerStamp value="١" label="المركز" /></div><article className={winnerId === 'amber' ? 'winner' : ''}><small>{match.teams.amber.name}</small><b>{arabicNumber(match.teams.amber.score)}</b><span>{arabicNumber(match.metrics.correct.amber)} جولات محسومة</span></article></div><section className="match-story"><article><span>أجرأ مزايدة</span><b>{match.teams[boldId].name}</b><small>من {arabicNumber(lowestBid(boldId))} تلميحات</small></article><article><span>أجيبها! الناجحة / الفاشلة</span><b>{arabicNumber(ajeebhaMetrics.blue + ajeebhaMetrics.amber)} / {arabicNumber(failedAjeebhaMetrics.blue + failedAjeebhaMetrics.amber)}</b></article><article><span>فرص الفريق الآخر الناجحة</span><b>{arabicNumber(opportunityMetrics.blue + opportunityMetrics.amber)}</b><small>{match.teams[stealKing].name}</small></article><article><span>القدرات المستخدمة</span><b>{arabicNumber(abilityUses('blue') + abilityUses('amber'))}</b></article></section><section className="awards"><article><span>أدق أجيبها!</span><b>{match.teams[cutKing].name}</b></article><article><span>أكفأ إجابة</span><b>{match.teams[boldId].name}</b></article><article><span>أفضل استغلال للفرصة</span><b>{match.teams[stealKing].name}</b></article></section><div className="result-actions"><button className="button primary" onClick={() => { const teams = [match.teams.blue, match.teams.amber] as const; const selectable = (teamId: TeamId) => (Object.keys(match.teams[teamId].abilities) as AbilityId[]).filter((id): id is SelectableAbilityId => id in abilityCatalog).slice(0, 2) as [SelectableAbilityId, SelectableAbilityId]; const abilities = { blue: selectable('blue'), amber: selectable('amber') }; const fresh = createMatch({ teams: [{ id: 'blue', name: teams[0].name }, { id: 'amber', name: teams[1].name }], length: match.length, selections: match.selections, abilities, recentTargetIds: loadRecentTargets() }); setMatch(fresh); navigate('/match'); }}>إعادة بنفس الإعداد</button><button className="button secondary" onClick={onExit}>مباراة جديدة</button></div></main>;
 }

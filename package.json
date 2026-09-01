@@ -1,6 +1,6 @@
 {
   "name": "ajeebha",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,8 +17,10 @@
     "content:validate": "vitest run src/content",
     "e2e": "playwright test",
     "test:offline": "npm run build && node scripts/offline-check.mjs",
-    "test:offline-manifest": "node --test scripts/generate-offline-manifest.test.mjs",
-    "verify:v3": "node scripts/v3-release-audit.mjs"
+    "test:offline-manifest": "node --test scripts/generate-offline-manifest.test.mjs scripts/service-worker-contract.test.mjs",
+    "verify:v3": "node scripts/v3-release-audit.mjs",
+    "content:v4-report": "vitest run src/content/v4-quality.test.ts",
+    "verify:v4": "node scripts/v4-release-audit.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",

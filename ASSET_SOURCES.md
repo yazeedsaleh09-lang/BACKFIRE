@@ -1,28 +1,21 @@
-# مصادر أصول الفئات
+# Ajeebha Asset Sources and Provenance
 
-كل أغلفة الفئات مخزنة محليًا، مقصوصة بعناية إلى 16:9، ومصدّرة WebP بمقاسي 1280×720 و640×360. لا توجد روابط صور ساخنة. استُخدمت الأصول التسعة التي قدّمها المستخدم في `C:\Users\yazed\Pictures\v3` بعد إزالة البيانات الوصفية أثناء التصدير. صرّح المستخدم باستخدامها في V3؛ لم يُتحقق استقلاليًا من المنشئ أو الترخيص الأصلي.
+`ASSET_MANIFEST.json` is the row-level source of truth for shipped hint assets: local path, source page/original URL, creator, license, transformation, and target usage. The V4 audit must keep it consistent with runtime references.
 
-| الملفات المحلية | الفئة | المصوّر / المنشئ | المصدر | الترخيص أو الأصل |
-| --- | --- | --- | --- | --- |
-| `football-1280.webp`, `football-640.webp` | كرة القدم | المستخدم | `d235b0fc9e60464918c18933037955c1.jpg` | أصل قدّمه المستخدم |
-| `saudi-1280.webp`, `saudi-640.webp` | السعودية | المستخدم | `a61d57d3d6a9e1d7cdcd9b6538bfd1a9.jpg` | أصل قدّمه المستخدم |
-| `screen-1280.webp`, `screen-640.webp` | أفلام ومسلسلات | المستخدم | `481bd0ab343ca2a4c0929771175b2206.jpg` | أصل قدّمه المستخدم |
-| `games-1280.webp`, `games-640.webp` | ألعاب | المستخدم | `9713cf1cd128ce88550b15149d69eee3.jpg` | أصل قدّمه المستخدم |
-| `anime-1280.webp`, `anime-640.webp` | أنمي | المستخدم | `ce5480b8b074653e91aa54e9ddd6bc29.jpg` | أصل قدّمه المستخدم |
-| `brands-1280.webp`, `brands-640.webp` | براندات وشعارات | المستخدم | `69e1b22de02ec4d50a37a58551246a2c.jpg` | أصل قدّمه المستخدم |
-| `food-1280.webp`, `food-640.webp` | أكل ومطاعم | المستخدم | `تنزيل.png` | أصل قدّمه المستخدم |
-| `general-1280.webp`, `general-640.webp` | معلومات عامة | المستخدم | `2c3c1bc9783da4dc5c7a0027badc0056.jpg` | أصل قدّمه المستخدم |
-| `islamic-1280.webp`, `islamic-640.webp` | دين وإسلاميات | المستخدم | `3de9f805c2089acc4d202147c5560be5.jpg` | أصل قدّمه المستخدم |
+## Verified hint assets
 
-## معالجة موحّدة
+- 66 real still/logo assets from Wikimedia Commons.
+- 4 local audio/video derivatives from Wikimedia Commons.
+- Optimized copies are local; no runtime hotlinks.
+- Public filenames and metadata are neutral and answer-safe.
+- The two short videos ship as 960px H.264 MP4 derivatives (268 KB and 300 KB) for Safari compatibility; the seven-second hive clue ships as a 48 kbps Opus derivative (39 KB). Original Commons downloads remain preserved locally and attributed in the manifest.
 
-- يحفظ `scripts/process-category-assets.py` القصّ المتكرر، الدقتين، ومعالجة التباين والتشبع الخفيفة.
-- غطاء القراءة البحري، العنوان، رقم الفئة، وحالات الملكية عناصر واجهة وليست جزءًا من الصور الأصلية.
-- عُيّنت كل صورة إلى الفئة الأنسب بصريًا، مع تمركز مستقل يحافظ على موضوعها عند قص التلفاز 16:9.
-- لا تعتمد أي فئة على صورة مولّدة أو رابط خارجي وقت التشغيل.
+## User-provided category covers
 
-## أصول تلميحات V3
+The nine source files supplied from `C:\Users\yazed\Pictures\v3` were transformed into local 1280×720 and 640×360 WebP covers by `scripts/process-category-assets.py`. They cover football, Saudi Arabia, screen, games, anime, brands, food, general knowledge, and Islamic topics. Metadata was stripped and crops were reviewed.
 
-السجل التفصيلي والمرجعي هو `ASSET_MANIFEST.json`. يحتوي حاليًا على 79 أصلًا: تسعة أصول قدّمها المستخدم وصرّح باستخدامها في مشروع V3 (مع توثيق صريح بأن المنشئ/الترخيص الأصلي لم يُثبت استقلاليًا)، و66 صورة أو شعارًا حقيقيًا من Wikimedia Commons، وأربعة مقاطع صوت/فيديو قصيرة من Commons. يسجل كل صف رابط صفحة المصدر، رابط الأصل، المنشئ، الترخيص، المعالجة، الملف المحلي، والاستخدام داخل الهدف.
+Permission status: project-owner supplied/approved for the existing project, but original creator and license evidence were not independently verified. These records are present—not omitted—but status remains `unknown for commercial distribution`; commercial approval is blocked until evidence or licensed replacements exist.
 
-جميع الأصول التشغيلية محفوظة محليًا بأسماء محايدة لا تكشف الإجابة، ولا توجد روابط ساخنة. ملفات المستخدم الأصلية محفوظة بلا تعديل؛ النسخ المستخدمة في اللعب مشتقات WebP محسّنة ومجرّدة من البيانات الوصفية. مصدر خلية النحل الطويل قُصّ إلى مقتطف WAV مدته سبع ثوانٍ، مع بقاء المصدر المنزّل موثقًا ومحفوظًا.
+## Generated identity assets
+
+The wordmark, UI geometry, icons, offline shell, and `public/og-card.svg` are project-created vector/UI assets and do not imitate third-party logos. Factual/brand/game targets use only real attributable media; no fake third-party logo is generated.

@@ -15,7 +15,6 @@ export type ResultPresentation = {
   newTotal?: number;
   penaltyTeamId?: TeamId;
   penaltyDelta?: number;
-  scoreFloorApplied?: boolean;
 };
 
 export function formatSignedDelta(delta: number): string {
@@ -64,19 +63,17 @@ export function createResultPresentation(match: MatchState): ResultPresentation 
   if (penaltyTeamId && penaltyDelta !== undefined) {
     const newTotal = match.teams[penaltyTeamId].score;
     const previousTotal = newTotal - penaltyDelta;
-    const scoreFloorApplied = penaltyDelta === 0;
     return {
       kind: 'failed-ajeebha',
       title: 'أجيبها! ما ضبطت',
       teamId: penaltyTeamId,
       delta: penaltyDelta,
-      change: scoreFloorApplied ? '−١' : formatSignedDelta(penaltyDelta),
-      math: scoreFloorApplied ? `${arabicNumber(previousTotal)} ← ${arabicNumber(newTotal)}` : scoreMath(previousTotal, penaltyDelta, newTotal),
+      change: formatSignedDelta(penaltyDelta),
+      math: scoreMath(previousTotal, penaltyDelta, newTotal),
       previousTotal,
       newTotal,
       penaltyTeamId,
       penaltyDelta,
-      scoreFloorApplied,
     };
   }
 

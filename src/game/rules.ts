@@ -1,7 +1,8 @@
-export type AbilityId = 'riskBonus' | 'secondChance' | 'lockCut' | 'revealNext' | 'replaceTarget';
+export type SelectableAbilityId = 'riskBonus' | 'lockCut' | 'revealNext' | 'replaceTarget';
+export type AbilityId = SelectableAbilityId | 'secondChance';
 
 export interface AbilityRule {
-  id: AbilityId;
+  id: SelectableAbilityId;
   label: string;
   timing: string;
 }
@@ -9,48 +10,52 @@ export interface AbilityRule {
 export interface RulesConfig {
   scoreByBid: Record<1 | 2 | 3 | 4 | 5, number>;
   maxAbilitiesPerTeam: number;
+  thinkingSeconds: number;
+  ajeebhaDecisionSeconds: number;
+  spokenAnswerSeconds: number;
+  ajeebhaPenalty: number;
+  riskBonusCorrect: number;
+  riskBonusWrong: number;
+  revealNextPenalty: number;
   hintReadingLockSeconds: number;
   ajeebhaAnswerSeconds: number;
   opportunitySeconds: number;
-  ajeebhaPenalty: number;
   opportunityRewardReduction: number;
   cutUnlockSeconds: number;
   cutAnswerSeconds: number;
   mainAttemptSeconds: number;
   stealSeconds: number;
   failedCutPenalty: number;
-  riskBonusCorrect: number;
-  riskBonusWrong: number;
   secondChancePenalty: number;
-  revealNextPenalty: number;
 }
 
 export const defaultRules: RulesConfig = {
   scoreByBid: { 1: 5, 2: 4, 3: 3, 4: 2, 5: 1 },
   maxAbilitiesPerTeam: 2,
-  hintReadingLockSeconds: 2,
-  ajeebhaAnswerSeconds: 10,
-  opportunitySeconds: 10,
+  thinkingSeconds: 30,
+  ajeebhaDecisionSeconds: 5,
+  spokenAnswerSeconds: 10,
   ajeebhaPenalty: -1,
-  opportunityRewardReduction: 1,
-  // Compatibility aliases retained for V1/V2 snapshots and transitional UI.
-  cutUnlockSeconds: 0,
-  cutAnswerSeconds: 10,
-  mainAttemptSeconds: 25,
-  stealSeconds: 10,
-  failedCutPenalty: -1,
   riskBonusCorrect: 2,
   riskBonusWrong: -1,
-  secondChancePenalty: 2,
   revealNextPenalty: 1,
+  hintReadingLockSeconds: 0,
+  ajeebhaAnswerSeconds: 10,
+  opportunitySeconds: 10,
+  opportunityRewardReduction: 0,
+  cutUnlockSeconds: 30,
+  cutAnswerSeconds: 10,
+  mainAttemptSeconds: 30,
+  stealSeconds: 10,
+  failedCutPenalty: -1,
+  secondChancePenalty: 0,
 };
 
-export const abilityCatalog: Record<AbilityId, AbilityRule> = {
-  riskBonus: { id: 'riskBonus', label: 'دبل النقاط', timing: 'بعد ظهور التلميح وقبل إرسال الإجابة' },
-  secondChance: { id: 'secondChance', label: 'راجع جوابك', timing: 'بعد أول إجابة خاطئة وقبل فرصة الفريق الآخر' },
-  lockCut: { id: 'lockCut', label: 'الأولوية لنا', timing: 'بعد ظهور التلميح وقبل أجيبها!' },
-  revealNext: { id: 'revealNext', label: 'تلميح زيادة', timing: 'بعد استنفاد التلميحات المشتراة وقبل الإجابة' },
-  replaceTarget: { id: 'replaceTarget', label: 'غيّر الهدف', timing: 'بعد ظهور الفئة وقبل فتح المزاد' },
+export const abilityCatalog: Record<SelectableAbilityId, AbilityRule> = {
+  riskBonus: { id: 'riskBonus', label: 'دبل النقاط', timing: 'قبل تثبيت الإجابة المنطوقة' },
+  lockCut: { id: 'lockCut', label: 'الأولوية لنا', timing: 'أثناء تفكير الفريق المسيطر وقبل طلب التلميح التالي' },
+  revealNext: { id: 'revealNext', label: 'تلميح زيادة', timing: 'بعد انتهاء التلميحات المشتراة وبقاء تلميح آخر' },
+  replaceTarget: { id: 'replaceTarget', label: 'غيّر الهدف', timing: 'في مقدمة الجولة وقبل فتح المزاد' },
 };
 
 export function scoreForBid(bid: number, rules: RulesConfig = defaultRules): number {

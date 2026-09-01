@@ -2,13 +2,14 @@ import { Link } from 'react-router-dom';
 import { categories } from '../content';
 import { copy } from '../copy';
 import { AjeebhaWordmark, CategoryPhoto, WagerStamp } from './Brand';
+import { SiteLinks } from './SitePages';
 
 export function Landing({ saved, onDiscard }: { saved: boolean; onDiscard: () => void }) {
   const preview = ['anime', 'saudi', 'football'].map((id) => categories.find((category) => category.id === id)!);
   return <main className="landing-shell landing-v2" id="main">
     <nav className="site-nav" aria-label="التنقل الرئيسي">
       <Link to="/" className="wordmark-link"><AjeebhaWordmark compact /></Link>
-      <Link className="nav-how" to="/how-to-play">كيف تلعب؟ <span aria-hidden="true">←</span></Link>
+      <div className="nav-actions"><Link to="/faq">الأسئلة</Link><Link className="nav-how" to="/how-to-play">كيف تلعب؟ <span aria-hidden="true">←</span></Link></div>
     </nav>
     <section className="show-hero">
       <div className="hero-copy">
@@ -34,5 +35,12 @@ export function Landing({ saved, onDiscard }: { saved: boolean; onDiscard: () =>
       </div>
     </section>
     <section className="landing-category-ticker" aria-label="فئات اللعبة">{categories.map((category) => <span key={category.id}>{category.name}</span>)}</section>
+    <section className="landing-hook">
+      <h2>المزاد يحدد المخاطرة. صوتكم يحسمها.</h2>
+      <div><article><b>زايدوا</b><p>اختاروا أقل عدد تلميحات تقدرون تجيبون منه.</p></article><article><b>فكروا</b><p>كل تلميح يعطي الفريق المسيطر وقته، وبعده تظهر لحظة أجيبها!</p></article><article><b>جاوبوا</b><p>الإجابات منطوقة، والمنظّم يحكم بعد تثبيت جواب الفريقين.</p></article></div>
+    </section>
+    <section className="landing-abilities"><div><h2>أربع قدرات. كل وحدة تغير قرارًا.</h2><p>دبل النقاط، الأولوية لنا، تلميح زيادة، وغيّر الهدف. تختارون اثنتين لكل فريق وتستخدم كل واحدة مرة.</p></div><Link className="button secondary" to="/how-to-play">شوفوا القواعد والأمثلة</Link></section>
+    <section className="landing-install"><h2>جهزوها قبل الجلسة</h2><p>ثبتوا أجيبها وافتحوها مرة، ثم تبقى الواجهة والمواد المحضّرة للمباراة جاهزة حتى لو ضعف الاتصال.</p><Link className="button primary" to="/install">طريقة التثبيت</Link></section>
+    <footer className="site-footer"><AjeebhaWordmark compact /><SiteLinks /></footer>
   </main>;
 }

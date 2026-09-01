@@ -1,20 +1,23 @@
-import { targetById } from '../content';
+import { contentBankV3, targetById } from '../content';
 import { buildSchedule, createTieBreakRound, type CategorySelections, type ScheduleRound, type TeamId } from './schedule';
-import { abilityCatalog, defaultRules, scoreForBid, type AbilityId, type RulesConfig } from './rules';
+import { abilityCatalog, defaultRules, scoreForBid, type AbilityId, type RulesConfig, type SelectableAbilityId } from './rules';
 import { HISTORY_LIMIT, pushHistory, redo, undo } from './history';
 import type {
-  AbilityState, Action, ActionPayload, AnswerSubject, MatchLength, MatchState, Phase, RoundState,
-  ScoreBreakdown, TeamState,
+  AbilityState, Action, ActionPayload, AnswerFlowState, AnswerSubject, MatchLength, MatchState, Phase, QuestionReport,
+  RoundState, ScoreBreakdown, TeamState,
 } from './types';
 
 export type { AbilityId } from './rules';
 export type {
-  AbilityState, Action, AnswerSubject, AuctionState, HostReviewState, MatchHistory, MatchLength,
-  MatchState, Phase, RoundState, ScoreBreakdown, TeamState,
+  AbilityState, Action, AnswerFlowState, AnswerSubject, AuctionState, HostReviewState, MatchHistory, MatchLength,
+  MatchState, Phase, QuestionReport, RoundState, ScoreBreakdown, TeamState,
 } from './types';
 
 const roundCounts: Record<MatchLength, number> = { quick: 6, standard: 8, long: 10 };
 const otherTeam = (team: TeamId): TeamId => team === 'blue' ? 'amber' : 'blue';
+const timerPhases = new Set<Phase>(['mainAttempt', 'ajeebhaWindow', 'spokenAnswerFirst', 'spokenAnswerSecond', 'ajeebhaAttempt', 'opponentOpportunity']);
+const isSelectableAbility = (abilityId: AbilityId): abilityId is SelectableAbilityId => abilityId in abilityCatalog;
+
 const freshBreakdown = (value = 0): ScoreBreakdown => ({
   base: value,
   abilityBonus: 0,
@@ -24,6 +27,7 @@ const freshBreakdown = (value = 0): ScoreBreakdown => ({
   hostAdjustment: 0,
   total: value,
 });
+
 const freshRound = (schedule: ScheduleRound): RoundState => ({
   schedule,
   value: 0,
@@ -37,6 +41,8 @@ const freshRound = (schedule: ScheduleRound): RoundState => ({
   ajeebhaUsed: false,
   usedAbilityIds: [],
   usedAbilities: [],
+  fallbackLog: [],
+  questionReports: [],
 });
 
 export function createMatch(input: {
@@ -53,18 +59,20 @@ export function createMatch(input: {
     const selected = input.abilities?.[id] ?? [];
     if (selected.length !== rules.maxAbilitiesPerTeam) throw new Error('كل فريق يختار قدرتين بالضبط.');
     if (new Set(selected).size !== selected.length) throw new Error('قدرتا الفريق يجب أن تكونا مختلفتين.');
+    for (const abilityId of selected) {
+      if (!isSelectableAbility(abilityId)) throw new Error('قدرة غير متاحة في V4.');
+    }
   }
   const schedule = buildSchedule(input.selections, input.recentTargetIds ?? [], roundCounts[input.length], input.seed);
   const teams = Object.fromEntries(input.teams.map((team) => {
     const selected = input.abilities?.[team.id] ?? [];
-    const abilities = Object.fromEntries(selected.map((id) => [id, {
+    const abilities = Object.fromEntries(selected.filter(isSelectableAbility).map((id) => [id, {
       id, label: abilityCatalog[id].label, available: true, used: false,
     }])) as Partial<Record<AbilityId, AbilityState>>;
     return [team.id, { ...team, score: 0, cutAvailable: true, abilities }];
   })) as Record<TeamId, TeamState>;
-  const opener = otherTeam(schedule[0].ownerTeamId);
   return {
-    version: 3,
+    version: 4,
     id: `match-${input.seed ?? Date.now()}`,
     length: input.length,
     teams,
@@ -73,8 +81,8 @@ export function createMatch(input: {
     excludedTargetIds: [],
     roundIndex: 0,
     round: freshRound(schedule[0]),
-    auction: { turnTeamId: opener },
-    phase: 'matchReady',
+    auction: { turnTeamId: otherTeam(schedule[0].ownerTeamId) },
+    phase: 'roundIntro',
     tieBreak: false,
     rules,
     history: { past: [], future: [] },
@@ -90,12 +98,17 @@ export function createMatch(input: {
       failedCuts: { blue: 0, amber: 0 },
       abilities: { blue: {}, amber: {} },
       hostAdjustments: [],
+      reports: [],
     },
   };
 }
 
 function ensure(state: MatchState, phases: readonly Phase[], action: string): void {
   if (!phases.includes(state.phase)) throw new Error(`الانتقال ${action} غير مسموح من ${state.phase}.`);
+}
+
+function updateRound(state: MatchState, round: Partial<RoundState>): MatchState {
+  return { ...state, round: { ...state.round, ...round } };
 }
 
 function addRoundPoints(state: MatchState, teamId: TeamId, points: number, resolution: RoundState['resolution']): MatchState {
@@ -114,115 +127,42 @@ function bumpTeamMetric(metric: Record<TeamId, number>, teamId: TeamId, delta = 
   return { ...metric, [teamId]: Math.max(0, metric[teamId] + delta) };
 }
 
-function applyScoredResolution(
-  state: MatchState,
-  teamId: TeamId,
-  reward: number,
-  resolution: 'main' | 'ajeebha' | 'opportunity',
-  answer?: string,
-  preserveUsedRisk = false,
-): MatchState {
-  const riskIsArmed = state.round.activeAbilityId === 'riskBonus'
-    || (preserveUsedRisk && state.round.usedAbilities.some((use) => use.teamId === teamId && use.abilityId === 'riskBonus'));
-  const abilityBonus = resolution === 'main' && riskIsArmed
-    ? state.rules.riskBonusCorrect
-    : 0;
-  const total = reward + abilityBonus;
-  const scored = addRoundPoints(state, teamId, total, resolution);
-  return {
-    ...scored,
-    phase: 'finalReveal',
-    round: {
-      ...scored.round,
-      answeredText: answer,
-      activeAbilityId: undefined,
-      priorityProtectedHint: undefined,
-      cutLockedForClue: undefined,
-      scoreBreakdown: {
-        ...state.round.scoreBreakdown,
-        base: reward,
-        abilityBonus,
-        total,
-        abilityId: state.round.activeAbilityId ?? state.round.usedAbilityIds.at(-1),
-        abilityIds: [...state.round.usedAbilityIds],
-      },
-    },
-    metrics: {
-      ...scored.metrics,
-      correct: bumpTeamMetric(scored.metrics.correct, teamId),
-      ajeebha: resolution === 'ajeebha' ? bumpTeamMetric(scored.metrics.ajeebha, teamId) : scored.metrics.ajeebha,
-      opportunities: resolution === 'opportunity' ? bumpTeamMetric(scored.metrics.opportunities, teamId) : scored.metrics.opportunities,
-      cuts: resolution === 'ajeebha' ? bumpTeamMetric(scored.metrics.cuts, teamId) : scored.metrics.cuts,
-      steals: resolution === 'opportunity' ? bumpTeamMetric(scored.metrics.steals, teamId) : scored.metrics.steals,
-    },
-  };
+function beginHintLoading(state: MatchState, pendingHintNumber: number): MatchState {
+  if (pendingHintNumber < 1 || pendingHintNumber > 5) throw new Error('لا يوجد تلميح متاح.');
+  return updateRound({ ...state, phase: 'hintLoading' }, {
+    pendingHintNumber,
+    nextHintNumber: undefined,
+    hintLoadStatus: 'loading',
+    hintLockRemaining: 0,
+    timerRemaining: 0,
+    timerElapsed: 0,
+    ajeebhaWindowRemaining: undefined,
+    priorityProtectedHint: undefined,
+    cutLockedForClue: undefined,
+  });
 }
 
-function applyMainFailure(state: MatchState, answer?: string): MatchState {
-  if (!state.round.attemptTeamId) throw new Error('لا يوجد فريق يملك محاولة الإجابة.');
-  const active = state.round.attemptTeamId;
-  if (state.round.activeAbilityId !== 'riskBonus') {
-    return {
-      ...state,
-      phase: 'mainResult',
-      round: { ...state.round, answeredText: answer, priorityProtectedHint: undefined, cutLockedForClue: undefined },
-    };
-  }
-  const penalty = state.rules.riskBonusWrong;
-  const penalized = addRoundPoints(state, active, penalty, 'none');
-  return {
-    ...penalized,
-    phase: 'mainResult',
-    round: {
-      ...penalized.round,
-      answeredText: answer,
-      activeAbilityId: undefined,
-      priorityProtectedHint: undefined,
-      cutLockedForClue: undefined,
-      scoreBreakdown: {
-        ...state.round.scoreBreakdown,
-        base: 0,
-        abilityPenalty: penalty,
-        total: penalty,
-        abilityId: 'riskBonus',
-        abilityIds: [...state.round.usedAbilityIds],
-      },
-    },
-  };
-}
-
-function beginHintLoading(state: MatchState, pendingHintNumber: number, nextAttemptSeconds?: number): MatchState {
-  if (pendingHintNumber < 1 || pendingHintNumber > 5) throw new Error('لا يوجد تلميح زيادة متاح.');
-  return {
-    ...state,
-    phase: 'hintLoading',
-    round: {
-      ...state.round,
-      pendingHintNumber,
-      hintLoadStatus: 'loading',
-      hintLockRemaining: 0,
-      nextAttemptSeconds,
-      priorityProtectedHint: undefined,
-      cutLockedForClue: undefined,
-    },
-  };
-}
-
-function completeHintLoading(state: MatchState, status: 'ready' | 'fallback'): MatchState {
+function completeHintLoading(state: MatchState, status: 'ready' | 'fallback', reason = 'manual'): MatchState {
   ensure(state, ['hintLoading'], status === 'ready' ? 'HINT_READY' : 'HINT_FAILED');
   const hint = state.round.pendingHintNumber;
   if (!hint || hint !== state.round.revealedClues + 1) throw new Error('ترتيب التلميحات غير صالح.');
-  return {
-    ...state,
-    phase: 'hintReadingLock',
-    round: {
-      ...state.round,
-      revealedClues: hint,
-      pendingHintNumber: undefined,
-      hintLoadStatus: status,
-      hintLockRemaining: state.rules.hintReadingLockSeconds,
-    },
-  };
+  const fallbackLog = status === 'fallback'
+    ? [...state.round.fallbackLog, {
+      targetId: state.round.schedule.targetId,
+      categoryId: state.round.schedule.categoryId,
+      hintPosition: hint,
+      reason,
+      contentVersion: String(contentBankV3.version),
+    }]
+    : state.round.fallbackLog;
+  return updateRound({ ...state, phase: 'mainAttempt' }, {
+    revealedClues: hint,
+    pendingHintNumber: undefined,
+    hintLoadStatus: status,
+    timerRemaining: state.rules.thinkingSeconds,
+    timerElapsed: 0,
+    fallbackLog,
+  });
 }
 
 export function transition(state: MatchState, action: Action): MatchState {
@@ -231,24 +171,19 @@ export function transition(state: MatchState, action: Action): MatchState {
   if (action.type === 'REDO') return redo(state);
   let next = reduceCore(state, action);
   if (action.eventId) next = { ...next, processedEventIds: [...next.processedEventIds, action.eventId].slice(-HISTORY_LIMIT) };
-  const resolvedTimeout = action.type === 'TICK'
-    && ((state.phase === 'mainAttempt' && next.phase === 'mainResult')
-      || ((state.phase === 'ajeebhaAttempt' || state.phase === 'cutAttempt') && next.phase === 'mainAttempt')
-      || ((state.phase === 'opponentOpportunity' || state.phase === 'steal') && next.phase === 'finalReveal'));
-  return action.type === 'TICK' && !resolvedTimeout ? next : pushHistory(state, next);
+  if ((action.type === 'TICK' && state.phase === next.phase) || action.type === 'MEDIA_BUFFERING' || action.type === 'MEDIA_PLAYABLE') return next;
+  return pushHistory(state, next);
 }
 
 function reduceCore(state: MatchState, action: Action): MatchState {
   switch (action.type) {
     case 'BEGIN_ROUND':
-      ensure(state, ['matchReady', 'roundIntro'], action.type);
-      return { ...state, phase: 'categoryReveal' };
     case 'REVEAL_CATEGORY':
-      ensure(state, ['categoryReveal'], action.type);
-      return { ...state, phase: 'preAuction', round: { ...state.round, revealedClues: 0, pendingHintNumber: undefined } };
+      ensure(state, ['matchReady', 'roundIntro', 'categoryReveal'], action.type);
+      return { ...state, phase: 'roundIntro', round: { ...state.round, revealedClues: 0, pendingHintNumber: undefined } };
     case 'OPEN_AUCTION':
     case 'REVEAL_FIRST_CLUE':
-      ensure(state, ['preAuction', 'firstClue'], action.type);
+      ensure(state, ['roundIntro', 'preAuction', 'categoryReveal', 'firstClue'], action.type);
       return { ...state, phase: 'auction', round: { ...state.round, revealedClues: 0, pendingHintNumber: undefined } };
     case 'PLACE_BID': {
       ensure(state, ['auction'], action.type);
@@ -270,93 +205,107 @@ function reduceCore(state: MatchState, action: Action): MatchState {
       }
       const bid = state.auction.currentBid;
       const value = scoreForBid(bid, state.rules);
-      return {
-        ...state,
-        phase: 'bidLocked',
-        round: { ...state.round, bid, value, attemptTeamId: state.auction.lastBidderId, scoreBreakdown: freshBreakdown(value) },
-      };
+      return updateRound({ ...state, phase: 'bidLocked' }, {
+        bid,
+        value,
+        attemptTeamId: state.auction.lastBidderId,
+        scoreBreakdown: freshBreakdown(value),
+      });
     }
     case 'REQUEST_FIRST_HINT':
     case 'REVEAL_EARNED_CLUES':
       ensure(state, ['bidLocked'], action.type);
       return beginHintLoading(state, 1);
+    case 'HINT_READY':
+      return completeHintLoading(state, 'ready');
+    case 'HINT_FAILED':
+      return completeHintLoading(state, 'fallback', action.reason);
+    case 'USE_BACKUP_TARGET':
+      return replaceWithBackupTarget(state, action.replacement, action.reason);
+    case 'MEDIA_BUFFERING':
+      return updateRound(state, { mediaPaused: true });
+    case 'MEDIA_PLAYABLE':
+      return updateRound(state, { mediaPaused: false });
     case 'REQUEST_NEXT_HINT':
-    case 'REVEAL_NEXT_CLUE': {
+    case 'REVEAL_NEXT_CLUE':
       ensure(state, ['mainAttempt'], action.type);
-      ensureTimerActive(state, 'main');
-      const purchased = state.round.bid ?? 1;
-      if (state.round.revealedClues >= purchased) throw new Error('استُنفدت التلميحات المشتراة.');
-      return beginHintLoading(state, state.round.revealedClues + 1);
-    }
-    case 'HINT_READY': return completeHintLoading(state, 'ready');
-    case 'HINT_FAILED': return completeHintLoading(state, 'fallback');
-    case 'START_ATTEMPT': {
-      ensure(state, ['hintReadingLock'], action.type);
-      if (state.round.hintLockRemaining > 0) throw new Error('انتظروا حتى تنتهي مهلة قراءة التلميح.');
-      return { ...state, phase: 'mainAttempt', round: { ...state.round, timerRemaining: state.rules.mainAttemptSeconds, timerElapsed: 0 } };
-    }
+      return requestNextHint(state);
+    case 'ALLOW_NEXT_HINT':
+      ensure(state, ['ajeebhaWindow'], action.type);
+      return beginHintLoading(state, state.round.nextHintNumber ?? state.round.revealedClues + 1);
+    case 'START_ATTEMPT':
+    case 'START_SPOKEN_ANSWER':
+      return startSpokenAnswer(state);
+    case 'LOCK_FIRST_ANSWER':
+      return lockAnswer(state, 'first', action.timedOut);
+    case 'LOCK_SECOND_ANSWER':
+      return lockAnswer(state, 'second', action.timedOut);
+    case 'MARK_ANSWER':
+      return markAnswer(state, action.slot, action.correct);
+    case 'CONFIRM_JUDGMENT':
+      return confirmJudgment(state);
     case 'TICK': {
       const seconds = action.seconds ?? 1;
       if (!Number.isInteger(seconds) || seconds <= 0) throw new Error('نبضة المؤقت يجب أن تكون عدد ثوانٍ صحيحًا وموجبًا.');
       return tick(state, seconds);
     }
     case 'ACTIVATE_AJEEBHA':
-    case 'ACTIVATE_CUT': return activateAjeebha(state, action.teamId);
+    case 'ACTIVATE_CUT':
+      return activateAjeebha(state, action.teamId);
     case 'SUBMIT_AJEEBHA':
-    case 'SUBMIT_CUT': return submitAjeebha(state, action.teamId, action.correct, action.answer);
-    case 'AJEEBHA_TIMEOUT': {
-      ensure(state, ['ajeebhaAttempt', 'cutAttempt'], action.type);
-      if (!state.round.ajeebhaTeamId) throw new Error('لا توجد محاولة أجيبها! نشطة.');
-      if ((state.round.cutTimerRemaining ?? state.rules.ajeebhaAnswerSeconds) > 0) throw new Error('وقت أجيبها! ما زال قائمًا.');
-      return resolveFailedAjeebha(state, state.round.ajeebhaTeamId);
-    }
-    case 'SUBMIT_MAIN': {
-      ensure(state, ['mainAttempt'], action.type);
-      ensureTimerActive(state, 'main');
-      if (!state.round.attemptTeamId) throw new Error('لا يوجد فريق يملك محاولة الإجابة.');
-      if (action.correct) return applyScoredResolution(state, state.round.attemptTeamId, state.round.value, 'main', action.answer);
-      return applyMainFailure(state, action.answer);
-    }
+    case 'SUBMIT_CUT':
+      return legacySubmitAjeebha(state, action.teamId, action.correct);
+    case 'AJEEBHA_TIMEOUT':
+      ensure(state, ['ajeebhaAttempt'], action.type);
+      return lockAnswer(state, 'first', true);
+    case 'SUBMIT_MAIN':
+      return legacySubmitMain(state, action.correct);
     case 'MAIN_TIMEOUT':
       ensure(state, ['mainAttempt'], action.type);
-      if (state.round.timerRemaining > 0) throw new Error('وقت الإجابة ما زال قائمًا.');
-      return applyMainFailure(state);
+      if (state.round.timerRemaining > 0) throw new Error('وقت التفكير ما زال قائمًا.');
+      return startSpokenAnswer(state);
     case 'BEGIN_OPPONENT_OPPORTUNITY':
-    case 'BEGIN_STEAL': return beginOpponentOpportunity(state);
-    case 'SUBMIT_OPPONENT': return submitOpponent(state, action.teamId, action.correct, action.answer);
+    case 'BEGIN_STEAL':
+      return startSpokenAnswer(state);
+    case 'SUBMIT_OPPONENT':
+      return legacySubmitOpponent(state, action.teamId, action.correct);
     case 'SUBMIT_STEAL': {
       const teamId = state.round.opponentOpportunityTeamId ?? state.round.stealTeamId;
       if (!teamId) throw new Error('لا توجد فرصة نشطة للفريق الآخر.');
-      return submitOpponent(state, teamId, action.correct, action.answer);
+      return legacySubmitOpponent(state, teamId, action.correct);
     }
     case 'OPPONENT_TIMEOUT':
     case 'STEAL_TIMEOUT':
-      ensure(state, ['opponentOpportunity', 'steal'], action.type);
-      if (state.round.timerRemaining > 0) throw new Error('وقت الفريق الآخر ما زال قائمًا.');
-      return { ...state, phase: 'finalReveal', round: { ...state.round, resolution: 'none' } };
+      ensure(state, ['opponentOpportunity', 'spokenAnswerSecond'], action.type);
+      return lockAnswer(state, 'second', true);
     case 'REVEAL_ANSWER':
-      ensure(state, ['finalReveal'], action.type);
-      return { ...state, phase: 'scoring' };
     case 'COMPLETE_SCORING':
-      ensure(state, ['scoring'], action.type);
-      return { ...state, phase: 'recap' };
-    case 'MANUAL_CORRECT': return manualCorrect(state, action.subject);
+      ensure(state, ['roundResult', 'finalReveal', 'scoring'], action.type);
+      return { ...state, phase: 'roundResult' };
+    case 'MANUAL_CORRECT':
+      return manualCorrect(state, action.subject);
     case 'COIN_TOSS_COMPLETE':
       ensure(state, ['tieBreakCoin'], action.type);
-      return { ...state, phase: 'categoryReveal' };
-    case 'NEXT_ROUND': return nextRound(state);
-    case 'PAUSE': {
-      ensure(state, ['preAuction', 'auction', 'bidLocked', 'hintLoading', 'hintReadingLock', 'mainAttempt', 'mainResult', 'ajeebhaAttempt', 'opponentOpportunity', 'answerReview', 'cutAttempt', 'steal'], action.type);
+      return { ...state, phase: 'roundIntro' };
+    case 'NEXT_ROUND':
+      return nextRound(state);
+    case 'PAUSE':
+      ensure(state, ['roundIntro', 'auction', 'bidLocked', 'hintLoading', 'mainAttempt', 'ajeebhaWindow', 'spokenAnswerFirst', 'spokenAnswerSecond', 'hostJudgment', 'roundResult', 'paused'], action.type);
       return { ...state, phaseBeforePause: state.phase, phase: 'paused' };
-    }
     case 'RESUME':
       ensure(state, ['paused'], action.type);
       return { ...state, phase: state.phaseBeforePause ?? 'roundIntro', phaseBeforePause: undefined };
-    case 'USE_ABILITY': return executeAbility(state, action);
-    case 'REQUEST_ANSWER_REVIEW': return requestAnswerReview(state, action);
-    case 'HOST_VERDICT': return resolveHostVerdict(state, action.verdict);
-    case 'HOST_ADJUST_SCORE': return hostAdjustScore(state, action.teamId, action.delta, action.reason);
-    case 'RESTART_ROUND': return restartRound(state);
+    case 'USE_ABILITY':
+      return executeAbility(state, action);
+    case 'REQUEST_ANSWER_REVIEW':
+      return startSpokenAnswer(state);
+    case 'HOST_VERDICT':
+      ensure(state, ['hostJudgment'], action.type);
+      return markAnswer(state, 'first', action.verdict === 'correct');
+    case 'HOST_ADJUST_SCORE':
+      return hostAdjustScore(state, action.teamId, action.delta, action.reason);
+    case 'RESTART_ROUND':
+      return restartRound(state);
     case 'HOST_REPLACE_TARGET':
       ensure(state, ['matchReady', 'roundIntro', 'categoryReveal', 'preAuction'], action.type);
       return replaceRoundTarget(state, action.replacement);
@@ -364,134 +313,177 @@ function reduceCore(state: MatchState, action: Action): MatchState {
       const abandoned = abandonRound(state);
       return { ...replaceRoundTarget(abandoned, action.replacement), phase: 'roundIntro', hostReview: undefined };
     }
+    case 'REPORT_QUESTION':
+      return reportQuestion(state, action.reason);
+    case 'SELECT_MIGRATION_ABILITY':
+      return selectMigrationAbility(state, action.teamId, action.abilityId);
     case 'UNDO':
     case 'REDO':
       return state;
   }
 }
 
+function requestNextHint(state: MatchState): MatchState {
+  if (!state.round.attemptTeamId) throw new Error('لا يوجد فريق مسيطر.');
+  const purchased = state.round.bid ?? 1;
+  const nextHint = state.round.revealedClues + 1;
+  if (nextHint > purchased) return startSpokenAnswer(state);
+  return openNextHintDecision(state, nextHint);
+}
+
+function openNextHintDecision(state: MatchState, nextHint: number): MatchState {
+  if (state.round.priorityProtectedHint === state.round.revealedClues) return beginHintLoading(state, nextHint);
+  if (state.round.ajeebhaUsed) return beginHintLoading(state, nextHint);
+  return updateRound({ ...state, phase: 'ajeebhaWindow' }, {
+    nextHintNumber: nextHint,
+    timerRemaining: state.rules.ajeebhaDecisionSeconds,
+    timerElapsed: 0,
+    ajeebhaWindowRemaining: state.rules.ajeebhaDecisionSeconds,
+  });
+}
+
 function tick(state: MatchState, seconds: number): MatchState {
-  if (state.phase === 'hintReadingLock') {
-    const remaining = Math.max(0, state.round.hintLockRemaining - seconds);
-    if (remaining > 0) return { ...state, round: { ...state.round, hintLockRemaining: remaining } };
-    const attemptSeconds = state.round.nextAttemptSeconds ?? state.rules.mainAttemptSeconds;
-    return {
-      ...state,
-      phase: 'mainAttempt',
-      round: { ...state.round, hintLockRemaining: 0, timerRemaining: attemptSeconds, timerElapsed: 0, nextAttemptSeconds: undefined },
-    };
-  }
+  if (!timerPhases.has(state.phase)) throw new Error(`المؤقت غير نشط في ${state.phase}.`);
+  if (state.round.mediaPaused) return state;
   if (state.phase === 'mainAttempt') {
     const elapsed = Math.min(seconds, state.round.timerRemaining);
-    const next = {
-      ...state,
-      round: { ...state.round, timerRemaining: state.round.timerRemaining - elapsed, timerElapsed: state.round.timerElapsed + elapsed },
-    };
-    return next.round.timerRemaining === 0 ? applyMainFailure(next) : next;
+    const next = updateRound(state, { timerRemaining: state.round.timerRemaining - elapsed, timerElapsed: state.round.timerElapsed + elapsed });
+    return next.round.timerRemaining === 0 ? requestNextHint(next) : next;
   }
-  if (state.phase === 'opponentOpportunity' || state.phase === 'steal') {
-    const elapsed = Math.min(seconds, state.round.timerRemaining);
-    const next = {
-      ...state,
-      round: { ...state.round, timerRemaining: state.round.timerRemaining - elapsed, timerElapsed: state.round.timerElapsed + elapsed },
-    };
-    return next.round.timerRemaining === 0
-      ? { ...next, phase: 'finalReveal', round: { ...next.round, resolution: 'none' as const } }
-      : next;
+  if (state.phase === 'ajeebhaWindow') {
+    const remaining = Math.max(0, (state.round.ajeebhaWindowRemaining ?? state.rules.ajeebhaDecisionSeconds) - seconds);
+    const next = updateRound(state, { timerRemaining: remaining, ajeebhaWindowRemaining: remaining, timerElapsed: state.round.timerElapsed + seconds });
+    return remaining === 0 ? beginHintLoading(next, next.round.nextHintNumber ?? next.round.revealedClues + 1) : next;
   }
-  if (state.phase === 'ajeebhaAttempt' || state.phase === 'cutAttempt') {
-    const next = { ...state, round: { ...state.round, cutTimerRemaining: Math.max(0, (state.round.cutTimerRemaining ?? state.rules.ajeebhaAnswerSeconds) - seconds) } };
-    if (next.round.cutTimerRemaining !== 0) return next;
-    const teamId = next.round.ajeebhaTeamId ?? next.round.failedCutTeamId;
-    if (!teamId) throw new Error('لا توجد محاولة أجيبها! نشطة.');
-    return resolveFailedAjeebha(next, teamId);
+  if (state.phase === 'ajeebhaAttempt' || state.phase === 'spokenAnswerFirst') {
+    const remaining = Math.max(0, (state.round.spokenTimerRemaining ?? state.rules.spokenAnswerSeconds) - seconds);
+    const next = updateRound(state, { timerRemaining: remaining, spokenTimerRemaining: remaining, timerElapsed: state.round.timerElapsed + seconds });
+    return remaining === 0 ? lockAnswer(next, 'first', true) : next;
   }
-  throw new Error(`المؤقت غير نشط في ${state.phase}.`);
+  const remaining = Math.max(0, (state.round.spokenTimerRemaining ?? state.rules.spokenAnswerSeconds) - seconds);
+  const next = updateRound(state, { timerRemaining: remaining, spokenTimerRemaining: remaining, timerElapsed: state.round.timerElapsed + seconds });
+  return remaining === 0 ? lockAnswer(next, 'second', true) : next;
+}
+
+function startSpokenAnswer(state: MatchState): MatchState {
+  ensure(state, ['mainAttempt', 'mainResult'], 'START_SPOKEN_ANSWER');
+  if (!state.round.attemptTeamId) throw new Error('لا يوجد فريق يملك الإجابة الأولى.');
+  const firstTeamId = state.round.attemptTeamId;
+  const secondTeamId = otherTeam(firstTeamId);
+  return updateRound({ ...state, phase: 'spokenAnswerFirst' }, {
+    answerFlow: { path: 'normal', firstTeamId, secondTeamId, firstLocked: false, secondLocked: false, riskTeamIds: state.round.activeAbilityId === 'riskBonus' ? [firstTeamId] : [] },
+    timerRemaining: state.rules.spokenAnswerSeconds,
+    spokenTimerRemaining: state.rules.spokenAnswerSeconds,
+    timerElapsed: 0,
+  });
 }
 
 function activateAjeebha(state: MatchState, teamId: TeamId): MatchState {
-  ensure(state, ['mainAttempt'], 'ACTIVATE_AJEEBHA');
-  ensureTimerActive(state, 'main');
-  if (!state.round.attemptTeamId || teamId === state.round.attemptTeamId) throw new Error('أجيبها! متاحة للفريق الآخر فقط.');
+  if (state.phase === 'mainAttempt') throw new Error('أجيبها! غير متاحة إلا في نافذة القرار.');
+  ensure(state, ['ajeebhaWindow'], 'ACTIVATE_AJEEBHA');
+  if (!state.round.attemptTeamId || teamId === state.round.attemptTeamId) throw new Error('أجيبها! للفريق الآخر فقط.');
   if (state.round.ajeebhaUsed) throw new Error('استخدمت أجيبها! في هذه الجولة.');
-  if (state.round.priorityProtectedHint === state.round.revealedClues) throw new Error('الأولوية لنا تحمي هذا التلميح.');
-  return {
-    ...state,
-    phase: 'ajeebhaAttempt',
-    round: {
-      ...state.round,
-      ajeebhaTeamId: teamId,
-      failedCutTeamId: teamId,
-      cutTimerRemaining: state.rules.ajeebhaAnswerSeconds,
-    },
-  };
+  const firstTeamId = teamId;
+  const secondTeamId = state.round.attemptTeamId;
+  return updateRound({ ...state, phase: 'spokenAnswerFirst' }, {
+    ajeebhaUsed: true,
+    ajeebhaTeamId: teamId,
+    failedCutTeamId: teamId,
+    answerFlow: { path: 'ajeebha', firstTeamId, secondTeamId, firstLocked: false, secondLocked: false, riskTeamIds: [] },
+    timerRemaining: state.rules.spokenAnswerSeconds,
+    spokenTimerRemaining: state.rules.spokenAnswerSeconds,
+    ajeebhaWindowRemaining: undefined,
+  });
 }
 
-function submitAjeebha(state: MatchState, teamId: TeamId, correct: boolean, answer?: string): MatchState {
-  ensure(state, ['ajeebhaAttempt', 'cutAttempt'], 'SUBMIT_AJEEBHA');
-  ensureTimerActive(state, 'ajeebha');
-  if (teamId !== state.round.ajeebhaTeamId && teamId !== state.round.failedCutTeamId) throw new Error('فريق أجيبها! غير صحيح.');
-  if (correct) {
-    return applyScoredResolution(state, teamId, Math.max(1, state.round.value - state.rules.opportunityRewardReduction), 'ajeebha', answer);
+function lockAnswer(state: MatchState, slot: 'first' | 'second', timedOut = false): MatchState {
+  const flow = state.round.answerFlow;
+  if (!flow) throw new Error('لا توجد إجابات منطوقة قيد التسجيل.');
+  if (slot === 'first') {
+    ensure(state, ['spokenAnswerFirst', 'ajeebhaAttempt'], 'LOCK_FIRST_ANSWER');
+    return updateRound({ ...state, phase: 'spokenAnswerSecond' }, {
+      answerFlow: { ...flow, firstLocked: true, firstTimedOut: timedOut },
+      opponentOpportunityTeamId: flow.secondTeamId,
+      stealTeamId: flow.secondTeamId,
+      timerRemaining: state.rules.spokenAnswerSeconds,
+      spokenTimerRemaining: state.rules.spokenAnswerSeconds,
+      timerElapsed: 0,
+    });
   }
-  return resolveFailedAjeebha(state, teamId, answer);
+  ensure(state, ['spokenAnswerSecond', 'opponentOpportunity'], 'LOCK_SECOND_ANSWER');
+  return updateRound({ ...state, phase: 'hostJudgment' }, {
+    answerFlow: { ...flow, secondLocked: true, secondTimedOut: timedOut },
+    timerRemaining: 0,
+    spokenTimerRemaining: undefined,
+    activeAbilityId: undefined,
+  });
 }
 
-function resolveFailedAjeebha(state: MatchState, teamId: TeamId, answer?: string): MatchState {
-  const penalty = state.rules.ajeebhaPenalty;
-  const penalized = addRoundPoints(state, teamId, penalty, 'none');
+function markAnswer(state: MatchState, slot: 'first' | 'second', correct: boolean): MatchState {
+  ensure(state, ['hostJudgment'], 'MARK_ANSWER');
+  const flow = state.round.answerFlow;
+  if (!flow || !flow.firstLocked || !flow.secondLocked) throw new Error('ثبّتوا إجابات الفريقين قبل الحكم.');
+  return updateRound(state, { answerFlow: { ...flow, [slot === 'first' ? 'firstCorrect' : 'secondCorrect']: correct } });
+}
+
+function confirmJudgment(state: MatchState): MatchState {
+  ensure(state, ['hostJudgment'], 'CONFIRM_JUDGMENT');
+  const flow = state.round.answerFlow;
+  if (!flow || flow.firstCorrect === undefined || flow.secondCorrect === undefined) throw new Error('حددوا صحة إجابة الفريقين.');
+  const risk = new Set(flow.riskTeamIds);
+  const firstDelta = scoreFirstAnswer(state, flow, risk);
+  const secondDelta = scoreSecondAnswer(state, flow, risk);
+  let next = state;
+  if (firstDelta !== 0) next = addRoundPoints(next, flow.firstTeamId, firstDelta, flow.path === 'ajeebha' ? 'ajeebha' : 'main');
+  if (secondDelta !== 0) next = addRoundPoints(next, flow.secondTeamId, secondDelta, flow.path === 'ajeebha' ? 'main' : 'opportunity');
+  const winner = firstDelta > 0 ? flow.firstTeamId : secondDelta > 0 ? flow.secondTeamId : undefined;
+  const resolution = winner === flow.firstTeamId
+    ? flow.path === 'ajeebha' ? 'ajeebha' : 'main'
+    : winner === flow.secondTeamId
+      ? flow.path === 'ajeebha' ? 'main' : 'opportunity'
+      : 'none';
   return {
-    ...penalized,
-    phase: 'mainAttempt',
+    ...next,
+    phase: 'roundResult',
     round: {
-      ...penalized.round,
-      ajeebhaUsed: true,
-      failedAjeebhaTeamId: teamId,
-      answeredText: answer,
-      cutTimerRemaining: undefined,
+      ...next.round,
+      resolution,
       scoreBreakdown: {
-        ...state.round.scoreBreakdown,
-        interruptionPenalty: penalty,
-        cutPenalty: penalty,
-        total: penalty,
+        ...freshBreakdown(state.round.value),
+        base: firstDelta > 0 || secondDelta > 0 ? state.round.value : 0,
+        abilityBonus: [...risk].some((teamId) => (teamId === flow.firstTeamId ? firstDelta : secondDelta) > state.round.value) ? state.rules.riskBonusCorrect : 0,
+        abilityPenalty: firstDelta < 0 && risk.has(flow.firstTeamId) ? state.rules.riskBonusWrong : secondDelta < 0 && risk.has(flow.secondTeamId) ? state.rules.riskBonusWrong : 0,
+        interruptionPenalty: flow.path === 'ajeebha' && firstDelta < 0 ? state.rules.ajeebhaPenalty : 0,
+        cutPenalty: flow.path === 'ajeebha' && firstDelta < 0 ? state.rules.ajeebhaPenalty : 0,
+        total: firstDelta + secondDelta,
+        abilityIds: [...state.round.usedAbilityIds],
       },
     },
     metrics: {
-      ...penalized.metrics,
-      failedAjeebha: bumpTeamMetric(penalized.metrics.failedAjeebha, teamId),
-      failedCuts: bumpTeamMetric(penalized.metrics.failedCuts, teamId),
+      ...next.metrics,
+      correct: winner ? bumpTeamMetric(next.metrics.correct, winner) : next.metrics.correct,
+      ajeebha: resolution === 'ajeebha' ? bumpTeamMetric(next.metrics.ajeebha, flow.firstTeamId) : next.metrics.ajeebha,
+      opportunities: resolution === 'opportunity' ? bumpTeamMetric(next.metrics.opportunities, flow.secondTeamId) : next.metrics.opportunities,
+      failedAjeebha: flow.path === 'ajeebha' && firstDelta < 0 ? bumpTeamMetric(next.metrics.failedAjeebha, flow.firstTeamId) : next.metrics.failedAjeebha,
     },
   };
 }
 
-function beginOpponentOpportunity(state: MatchState): MatchState {
-  ensure(state, ['mainResult'], 'BEGIN_OPPONENT_OPPORTUNITY');
-  if (!state.round.attemptTeamId) throw new Error('لا يوجد فريق أساسي في الجولة.');
-  const teamId = otherTeam(state.round.attemptTeamId);
-  if (state.round.failedAjeebhaTeamId === teamId) {
-    return { ...state, phase: 'finalReveal', round: { ...state.round, resolution: 'none' } };
+function scoreFirstAnswer(state: MatchState, flow: AnswerFlowState, risk: Set<TeamId>): number {
+  if (flow.path === 'normal') {
+    if (flow.firstCorrect) return state.round.value + (risk.has(flow.firstTeamId) ? state.rules.riskBonusCorrect : 0);
+    if (risk.has(flow.firstTeamId)) return state.rules.riskBonusWrong;
+    return flow.secondCorrect ? 0 : -1;
   }
-  return {
-    ...state,
-    phase: 'opponentOpportunity',
-    round: {
-      ...state.round,
-      opponentOpportunityTeamId: teamId,
-      stealTeamId: teamId,
-      timerRemaining: state.rules.opportunitySeconds,
-      timerElapsed: 0,
-    },
-  };
+  if (flow.firstCorrect) return state.round.value + (risk.has(flow.firstTeamId) ? state.rules.riskBonusCorrect : 0);
+  return state.rules.ajeebhaPenalty;
 }
 
-function submitOpponent(state: MatchState, teamId: TeamId, correct: boolean, answer?: string): MatchState {
-  ensure(state, ['opponentOpportunity', 'steal'], 'SUBMIT_OPPONENT');
-  ensureTimerActive(state, 'opportunity');
-  const expected = state.round.opponentOpportunityTeamId ?? state.round.stealTeamId;
-  if (!expected || teamId !== expected) throw new Error('هذه الفرصة مخصصة للفريق الآخر.');
-  if (!correct) return { ...state, phase: 'finalReveal', round: { ...state.round, resolution: 'none', answeredText: answer } };
-  const reward = Math.max(1, state.round.value - state.rules.opportunityRewardReduction);
-  return applyScoredResolution(state, teamId, reward, 'opportunity', answer);
+function scoreSecondAnswer(state: MatchState, flow: AnswerFlowState, risk: Set<TeamId>): number {
+  if (!flow.secondCorrect && risk.has(flow.secondTeamId)) return state.rules.riskBonusWrong;
+  if (flow.firstCorrect) return 0;
+  if (!flow.secondCorrect) return 0;
+  return state.round.value + (risk.has(flow.secondTeamId) ? state.rules.riskBonusCorrect : 0);
 }
 
 function executeAbility(state: MatchState, action: Extract<ActionPayload, { type: 'USE_ABILITY' }>): MatchState {
@@ -499,69 +491,66 @@ function executeAbility(state: MatchState, action: Extract<ActionPayload, { type
   if (!ability?.available || ability.used) throw new Error('القدرة غير متاحة.');
   switch (action.abilityId) {
     case 'riskBonus':
-      ensure(state, ['mainAttempt'], action.type);
-      ensureTimerActive(state, 'main');
-      ensureControllingTeam(state, action.teamId);
-      return consumeAbility({ ...state, round: { ...state.round, activeAbilityId: 'riskBonus' } }, action.teamId, action.abilityId);
-    case 'secondChance': {
-      ensure(state, ['mainResult'], action.type);
-      ensureControllingTeam(state, action.teamId);
-      if (state.round.secondChanceUsed) throw new Error('راجع جوابك استُخدمت من قبل.');
-      if (state.round.revealedClues >= 5) throw new Error('لا يوجد تلميح زيادة لمراجعة الإجابة.');
-      const value = Math.max(1, state.round.value - state.rules.secondChancePenalty);
-      const actualPenalty = value - state.round.value;
-      const prepared = beginHintLoading({
-        ...state,
-        round: {
-          ...state.round,
-          value,
-          secondChanceUsed: true,
-          answeredText: undefined,
-          scoreBreakdown: {
-            ...state.round.scoreBreakdown,
-            abilityPenalty: state.round.scoreBreakdown.abilityPenalty + actualPenalty,
-            total: value,
-          },
-        },
-      }, state.round.revealedClues + 1, state.rules.opportunitySeconds);
-      return consumeAbility(prepared, action.teamId, action.abilityId);
-    }
+      return armRiskBonus(state, action.teamId, action.abilityId);
     case 'lockCut':
       ensure(state, ['mainAttempt'], action.type);
-      ensureTimerActive(state, 'main');
       ensureControllingTeam(state, action.teamId);
-      return consumeAbility({
-        ...state,
-        round: { ...state.round, priorityProtectedHint: state.round.revealedClues, cutLockedForClue: state.round.revealedClues },
-      }, action.teamId, action.abilityId);
+      return consumeAbility(updateRound(state, {
+        priorityProtectedHint: state.round.revealedClues,
+        cutLockedForClue: state.round.revealedClues,
+      }), action.teamId, action.abilityId);
     case 'revealNext': {
       ensure(state, ['mainAttempt'], action.type);
-      ensureTimerActive(state, 'main');
       ensureControllingTeam(state, action.teamId);
       if (state.round.revealedClues < (state.round.bid ?? 1)) throw new Error('اكشفوا التلميحات المشتراة أولًا.');
       if (state.round.revealedClues >= 5) throw new Error('لا يوجد تلميح زيادة متاح.');
       const value = Math.max(1, state.round.value - state.rules.revealNextPenalty);
-      const actualPenalty = value - state.round.value;
-      const prepared = beginHintLoading({
-        ...state,
-        round: {
-          ...state.round,
-          value,
-          scoreBreakdown: {
-            ...state.round.scoreBreakdown,
-            abilityPenalty: state.round.scoreBreakdown.abilityPenalty + actualPenalty,
-            total: value,
-          },
-        },
-      }, state.round.revealedClues + 1);
-      return consumeAbility(prepared, action.teamId, action.abilityId);
+      const consumed = consumeAbility(updateRound(state, { value }), action.teamId, action.abilityId);
+      return openNextHintDecision(consumed, state.round.revealedClues + 1);
     }
     case 'replaceTarget':
-      ensure(state, ['preAuction'], action.type);
+      ensure(state, ['roundIntro', 'preAuction'], action.type);
       if (action.teamId !== state.round.schedule.ownerTeamId) throw new Error('غيّر الهدف متاحة لمالك الفئة فقط.');
       if (!action.replacement) throw new Error('لا يوجد هدف بديل.');
       return consumeAbility(replaceRoundTarget(state, action.replacement), action.teamId, action.abilityId);
+    case 'secondChance':
+      throw new Error('راجع جوابك غير متاحة في V4.');
   }
+}
+
+function armRiskBonus(state: MatchState, teamId: TeamId, abilityId: AbilityId): MatchState {
+  const flow = state.round.answerFlow;
+  if (flow) {
+    const speaker = state.phase === 'spokenAnswerFirst' || state.phase === 'ajeebhaAttempt' ? flow.firstTeamId : state.phase === 'spokenAnswerSecond' ? flow.secondTeamId : undefined;
+    if (speaker !== teamId) throw new Error('دبل النقاط للفريق الذي يثبت إجابته الآن.');
+    return consumeAbility(updateRound(state, { answerFlow: { ...flow, riskTeamIds: [...new Set([...flow.riskTeamIds, teamId])] } }), teamId, abilityId);
+  }
+  throw new Error('دبل النقاط تستخدم قبل تثبيت الإجابة المنطوقة مباشرة.');
+}
+
+function replaceWithBackupTarget(state: MatchState, replacement: ScheduleRound, reason = 'host-backup-target'): MatchState {
+  ensure(state, ['hintLoading'], 'USE_BACKUP_TARGET');
+  if (state.round.revealedClues !== 0 || state.round.pendingHintNumber !== 1) throw new Error('بعد كشف أول تلميح استخدموا البديل في الموضع نفسه.');
+  const replaced = replaceRoundTarget(state, replacement);
+  return {
+    ...replaced,
+    phase: 'hintLoading',
+    round: {
+      ...replaced.round,
+      bid: state.round.bid,
+      value: state.round.value,
+      attemptTeamId: state.round.attemptTeamId,
+      pendingHintNumber: 1,
+      hintLoadStatus: 'loading',
+      fallbackLog: [...state.round.fallbackLog, {
+        targetId: state.round.schedule.targetId,
+        categoryId: state.round.schedule.categoryId,
+        hintPosition: 1,
+        reason,
+        contentVersion: String(contentBankV3.version),
+      }],
+    },
+  };
 }
 
 function consumeAbility(state: MatchState, teamId: TeamId, abilityId: AbilityId): MatchState {
@@ -596,69 +585,48 @@ function ensureControllingTeam(state: MatchState, teamId: TeamId): void {
   if (!state.round.attemptTeamId || teamId !== state.round.attemptTeamId) throw new Error('هذه القدرة للفريق المسيطر فقط.');
 }
 
-function ensureTimerActive(state: MatchState, subject: 'main' | 'ajeebha' | 'opportunity'): void {
-  const remaining = subject === 'ajeebha'
-    ? state.round.cutTimerRemaining ?? state.rules.ajeebhaAnswerSeconds
-    : state.round.timerRemaining;
-  if (remaining <= 0) throw new Error('انتهى وقت هذه المحاولة.');
+function legacySubmitMain(state: MatchState, correct: boolean): MatchState {
+  let next = state.phase === 'mainAttempt' ? startSpokenAnswer(state) : state;
+  next = lockAnswer(next, 'first');
+  next = lockAnswer(next, 'second', true);
+  next = markAnswer(next, 'first', correct);
+  next = markAnswer(next, 'second', false);
+  return confirmJudgment(next);
 }
 
-function requestAnswerReview(state: MatchState, action: Extract<ActionPayload, { type: 'REQUEST_ANSWER_REVIEW' }>): MatchState {
-  const subject = normalizeSubject(action.subject);
-  const expectedPhase = subject === 'main' ? 'mainAttempt' : subject === 'ajeebha' ? 'ajeebhaAttempt' : 'opponentOpportunity';
-  const allowedPhases: readonly Phase[] = subject === 'main'
-    ? [expectedPhase]
-    : subject === 'ajeebha'
-      ? [expectedPhase, 'cutAttempt']
-      : [expectedPhase, 'steal'];
-  ensure(state, allowedPhases, action.type);
-  ensureTimerActive(state, subject);
-  const expectedTeam = subject === 'main'
-    ? state.round.attemptTeamId
-    : subject === 'ajeebha'
-      ? state.round.ajeebhaTeamId ?? state.round.failedCutTeamId
-      : state.round.opponentOpportunityTeamId ?? state.round.stealTeamId;
-  if (!expectedTeam || action.teamId !== expectedTeam) throw new Error('ملكية الإجابة غير صحيحة.');
-  return {
-    ...state,
-    phase: 'answerReview',
-    hostReview: { verdict: 'review', answer: action.answer, subject, teamId: action.teamId, previousPhase: expectedPhase },
-  };
+function legacySubmitAjeebha(state: MatchState, teamId: TeamId, correct: boolean): MatchState {
+  let next = state.phase === 'ajeebhaWindow' ? activateAjeebha(state, teamId) : state;
+  next = lockAnswer(next, 'first');
+  next = lockAnswer(next, 'second', true);
+  next = markAnswer(next, 'first', correct);
+  next = markAnswer(next, 'second', false);
+  return confirmJudgment(next);
 }
 
-function resolveHostVerdict(state: MatchState, verdict: 'correct' | 'incorrect'): MatchState {
-  ensure(state, ['answerReview'], 'HOST_VERDICT');
-  if (!state.hostReview) throw new Error('لا توجد إجابة للمراجعة.');
-  const review = state.hostReview;
-  const restored = { ...state, phase: review.previousPhase, hostReview: undefined } as MatchState;
-  const subject = normalizeSubject(review.subject);
-  if (subject === 'main') return reduceCore(restored, { type: 'SUBMIT_MAIN', correct: verdict === 'correct', answer: review.answer });
-  if (subject === 'ajeebha') return submitAjeebha(restored, review.teamId, verdict === 'correct', review.answer);
-  return submitOpponent(restored, review.teamId, verdict === 'correct', review.answer);
-}
-
-function normalizeSubject(subject: AnswerSubject): 'main' | 'ajeebha' | 'opportunity' {
-  if (subject === 'cut') return 'ajeebha';
-  if (subject === 'steal') return 'opportunity';
-  return subject;
+function legacySubmitOpponent(state: MatchState, teamId: TeamId, correct: boolean): MatchState {
+  const flow = state.round.answerFlow;
+  if (!flow || flow.secondTeamId !== teamId) throw new Error('هذه الفرصة مخصصة للفريق الآخر.');
+  let next = state.phase === 'spokenAnswerSecond' ? lockAnswer(state, 'second') : state;
+  next = markAnswer(next, 'second', correct);
+  if (next.round.answerFlow?.firstCorrect === undefined) next = markAnswer(next, 'first', false);
+  return confirmJudgment(next);
 }
 
 function manualCorrect(state: MatchState, rawSubject: AnswerSubject): MatchState {
-  ensure(state, ['finalReveal', 'scoring', 'recap'], 'MANUAL_CORRECT');
-  const subject = normalizeSubject(rawSubject);
+  ensure(state, ['roundResult', 'finalReveal', 'scoring', 'recap'], 'MANUAL_CORRECT');
+  const subject = rawSubject === 'cut' ? 'ajeebha' : rawSubject === 'steal' ? 'opportunity' : rawSubject;
   const reset = clearRoundScoreAndMetrics(state);
-  const teamId = subject === 'main'
-    ? reset.round.attemptTeamId
-    : subject === 'ajeebha'
-      ? reset.round.ajeebhaTeamId ?? reset.round.failedCutTeamId
-      : reset.round.opponentOpportunityTeamId ?? reset.round.stealTeamId;
-  if (!teamId) throw new Error('لا توجد إجابة قابلة للتصحيح.');
-  const reward = subject === 'main' ? reset.round.value : Math.max(1, reset.round.value - reset.rules.opportunityRewardReduction);
-  return { ...applyScoredResolution(reset, teamId, reward, subject, reset.round.answeredText, subject === 'main'), phase: state.phase };
+  const flow = reset.round.answerFlow;
+  if (!flow) throw new Error('لا توجد إجابة قابلة للتصحيح.');
+  const slot = subject === 'main' ? (flow.path === 'normal' ? 'first' : 'second') : subject === 'ajeebha' ? 'first' : 'second';
+  let next: MatchState = { ...reset, phase: 'hostJudgment' };
+  next = markAnswer(next, 'first', slot === 'first');
+  next = markAnswer(next, 'second', slot === 'second');
+  return { ...confirmJudgment(next), phase: state.phase };
 }
 
 function nextRound(state: MatchState): MatchState {
-  ensure(state, ['recap', 'finalReveal'], 'NEXT_ROUND');
+  ensure(state, ['roundResult', 'recap', 'finalReveal'], 'NEXT_ROUND');
   if (state.roundIndex + 1 < state.schedule.length) {
     const roundIndex = state.roundIndex + 1;
     const schedule = state.schedule[roundIndex];
@@ -668,10 +636,6 @@ function nextRound(state: MatchState): MatchState {
       round: freshRound(schedule),
       auction: { turnTeamId: otherTeam(schedule.ownerTeamId) },
       phase: 'roundIntro',
-      teams: {
-        blue: { ...state.teams.blue, cutAvailable: true },
-        amber: { ...state.teams.amber, cutAvailable: true },
-      },
     };
   }
   if (state.teams.blue.score === state.teams.amber.score) {
@@ -682,39 +646,14 @@ function nextRound(state: MatchState): MatchState {
       schedule: [...state.schedule, tieRound],
       roundIndex: state.schedule.length,
       round: freshRound(tieRound),
-      auction: { turnTeamId: tieRound.ownerTeamId },
-      phase: 'tieBreakCoin',
+      auction: { turnTeamId: otherTeam(tieRound.ownerTeamId) },
+      phase: 'roundIntro',
     };
   }
   return { ...state, phase: 'results' };
 }
 
 function clearRoundScoreAndMetrics(state: MatchState): MatchState {
-  const resolutionTeam = state.round.resolution === 'main'
-    ? state.round.attemptTeamId
-    : state.round.resolution === 'ajeebha' || state.round.resolution === 'cut'
-      ? state.round.ajeebhaTeamId ?? state.round.failedCutTeamId
-      : state.round.resolution === 'opportunity' || state.round.resolution === 'steal'
-        ? state.round.opponentOpportunityTeamId ?? state.round.stealTeamId
-        : undefined;
-  let metrics = state.metrics;
-  if (resolutionTeam) {
-    metrics = {
-      ...metrics,
-      correct: bumpTeamMetric(metrics.correct, resolutionTeam, -1),
-      ajeebha: state.round.resolution === 'ajeebha' || state.round.resolution === 'cut' ? bumpTeamMetric(metrics.ajeebha, resolutionTeam, -1) : metrics.ajeebha,
-      cuts: state.round.resolution === 'ajeebha' || state.round.resolution === 'cut' ? bumpTeamMetric(metrics.cuts, resolutionTeam, -1) : metrics.cuts,
-      opportunities: state.round.resolution === 'opportunity' || state.round.resolution === 'steal' ? bumpTeamMetric(metrics.opportunities, resolutionTeam, -1) : metrics.opportunities,
-      steals: state.round.resolution === 'opportunity' || state.round.resolution === 'steal' ? bumpTeamMetric(metrics.steals, resolutionTeam, -1) : metrics.steals,
-    };
-  }
-  if (state.round.failedAjeebhaTeamId) {
-    metrics = {
-      ...metrics,
-      failedAjeebha: bumpTeamMetric(metrics.failedAjeebha, state.round.failedAjeebhaTeamId, -1),
-      failedCuts: bumpTeamMetric(metrics.failedCuts, state.round.failedAjeebhaTeamId, -1),
-    };
-  }
   return {
     ...state,
     teams: {
@@ -722,7 +661,6 @@ function clearRoundScoreAndMetrics(state: MatchState): MatchState {
       amber: { ...state.teams.amber, score: state.teams.amber.score - state.round.scoreDelta.amber },
     },
     round: { ...state.round, scoreDelta: { blue: 0, amber: 0 }, resolution: 'none' },
-    metrics,
   };
 }
 
@@ -748,7 +686,7 @@ function abandonRound(state: MatchState): MatchState {
   }
   return {
     ...cleared,
-    teams: { blue: { ...teams.blue, cutAvailable: true }, amber: { ...teams.amber, cutAvailable: true } },
+    teams,
     metrics: { ...cleared.metrics, abilities },
     hostReview: undefined,
   };
@@ -791,5 +729,50 @@ function hostAdjustScore(state: MatchState, teamId: TeamId, delta: number, reaso
     ...state,
     teams: { ...state.teams, [teamId]: { ...state.teams[teamId], score: state.teams[teamId].score + delta } },
     metrics: { ...state.metrics, hostAdjustments: [...state.metrics.hostAdjustments, { teamId, delta, reason: reason.trim().slice(0, 80) }] },
+  };
+}
+
+function reportQuestion(state: MatchState, reason: QuestionReport['reason']): MatchState {
+  const target = targetById.get(state.round.schedule.targetId);
+  const hintPosition = Math.max(1, state.round.revealedClues || state.round.pendingHintNumber || 1);
+  const mediaType = target?.hints?.[hintPosition - 1]?.type ?? 'text';
+  const report: QuestionReport = {
+    id: `${state.id}-${state.round.schedule.targetId}-${state.round.revealedClues}-${state.round.questionReports.length + 1}`,
+    targetId: state.round.schedule.targetId,
+    categoryId: state.round.schedule.categoryId,
+    hintPosition,
+    mediaType,
+    contentVersion: String(contentBankV3.version),
+    reason,
+    createdAt: new Date().toISOString(),
+    queued: true,
+  };
+  return {
+    ...state,
+    round: { ...state.round, questionReports: [...state.round.questionReports, report] },
+    metrics: { ...state.metrics, reports: [...state.metrics.reports, report] },
+  };
+}
+
+function selectMigrationAbility(state: MatchState, teamId: TeamId, abilityId: AbilityId): MatchState {
+  ensure(state, ['paused', 'roundIntro'], 'SELECT_MIGRATION_ABILITY');
+  if (!state.abilityReselection?.[teamId]) throw new Error('لا يحتاج هذا الفريق قدرة بديلة.');
+  if (!isSelectableAbility(abilityId) || state.teams[teamId].abilities[abilityId]) throw new Error('اختاروا قدرة قانونية غير مستخدمة.');
+  const abilityReselection = { ...state.abilityReselection, [teamId]: false };
+  const pending = Object.values(abilityReselection).some(Boolean);
+  return {
+    ...state,
+    recoveryNotice: pending ? state.recoveryNotice : undefined,
+    abilityReselection,
+    teams: {
+      ...state.teams,
+      [teamId]: {
+        ...state.teams[teamId],
+        abilities: {
+          ...state.teams[teamId].abilities,
+          [abilityId]: { id: abilityId, label: abilityCatalog[abilityId].label, available: true, used: false },
+        },
+      },
+    },
   };
 }

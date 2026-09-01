@@ -1,26 +1,19 @@
-# Render Deployment Notes
+# Ajeebha V4 Render Deployment
 
-The release must use the existing Render service. Do not create a replacement service while publishing V3.
+## Existing service
 
-## Evidence Found Locally
+- Git remote: `https://github.com/yazeedsaleh09-lang/BACKFIRE.git`.
+- Current public URL/canonical: `https://backfire-uo3j.onrender.com/`.
+- Runtime: `node server.mjs`; production assets are built with `npm run build`.
+- The root route serves the production app shell, and static-history fallback is provided by the existing server/Docker configuration.
 
-- `git remote -v` returned no configured remotes during this verification pass.
-- No `render.yaml` or `.render` directory was present in the repository at inspection time.
-- The rollback capture identifies the previous public deployment as `https://backfire-uo3j.onrender.com/`.
-- `server.mjs` serves the built `dist` directory and reads `PORT`, which is compatible with Render Web Service runtime injection.
+## Release procedure
 
-## Safe Existing-Service Path
+1. Run every local engineering gate and review the diff.
+2. Commit the V4 branch, fetch origin, and verify `main` remains the tested ancestor.
+3. Push the V4 branch normally, fast-forward local `main`, then push `main` without force.
+4. Wait for the existing Render service; verify the deployed SHA and health response.
+5. Run production route/PWA/media smoke tests and one synthetic full match.
+6. Keep rollback refs and the prior GitHub redirect intact.
 
-1. Identify the existing Render service that owns `https://backfire-uo3j.onrender.com/` from Render dashboard or an authenticated Render CLI/API session.
-2. Confirm whether that service deploys from Git or from a manual deploy flow.
-3. If Git-based, configure the repository remote locally before release and push the tested V3 branch without force push.
-4. Set the existing Render service build command to `npm ci && npm run build`.
-5. Set the existing Render service start command to `npm start`.
-6. Keep the same service name, environment, domain, and production URL unless the owner explicitly approves a service change.
-7. Trigger a deploy only after every local gate in `RELEASE_CHECKLIST.md` passes.
-8. Verify the deployed commit SHA in Render matches the tested SHA.
-9. Smoke test production at the live URL: landing, setup, category selection, auction, hint reveal, answer, interruption, opponent opportunity, final result, refresh recovery, media loading, font loading, sound, PWA shell, and offline navigation.
-
-## Current Blocker For Automated Deployment
-
-This workspace currently has no Git remote configured, and no Render credentials or service manifest are available to this verification lane. Deployment should remain blocked until the parent agent has a verified remote and an authenticated path to the existing Render service.
+Do not create a replacement paid service. Repository/service rename occurs only after stable deployment and credential/name availability. If unavailable, preserve current URLs and record the manual step. Commercial promotion remains blocked by the licensing and human-validation items in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).

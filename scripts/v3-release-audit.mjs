@@ -58,6 +58,11 @@ function isTextFile(file) {
   return textExtensions.has(extname(file));
 }
 
+function shouldScanLegacyTerms(file) {
+  const relativePath = relative(root, file).replaceAll('\\', '/');
+  return isTextFile(file) && !relativePath.startsWith('scripts/') && !relativePath.endsWith('-release-audit.mjs');
+}
+
 async function exists(path) {
   try {
     await access(join(root, path));
@@ -82,7 +87,7 @@ async function checkDocs() {
 }
 
 async function checkLegacyTerms(files) {
-  for (const file of files.filter(isTextFile)) {
+  for (const file of files.filter(shouldScanLegacyTerms)) {
     const text = await readFile(file, 'utf8');
     for (const term of legacyTerms) {
       const index = text.indexOf(term);

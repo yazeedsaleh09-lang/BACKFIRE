@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://backfire-uo3j.onrender.com/sitemap.xml

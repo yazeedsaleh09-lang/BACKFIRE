@@ -12,7 +12,7 @@ const input = {
   teams: [{ id: 'blue' as const, name: 'الصقور' }, { id: 'amber' as const, name: 'النشامى' }] as const,
   length: 'quick' as const,
   selections: { blue: ['saudi', 'football', 'general'], amber: ['games', 'food', 'brands'] } as const,
-  abilities: { blue: ['riskBonus', 'lockCut'], amber: ['secondChance', 'revealNext'] } as const,
+  abilities: { blue: ['riskBonus', 'lockCut'], amber: ['replaceTarget', 'revealNext'] } as const,
   seed: 81,
 };
 
@@ -156,7 +156,7 @@ describe('media hint loading stage', () => {
     expect(readyButton(container).disabled).toBe(true);
   });
 
-  it('uses the answer-safe fallback and enters the reading lock when media fails', async () => {
+  it('replaces the whole target with a text-safe backup before the first hint', async () => {
     const hint = {
       order: 1,
       type: 'image',
@@ -165,14 +165,14 @@ describe('media hint loading stage', () => {
       media: { type: 'image', assetPath: '/v3-media/broken-preflight.webp', alt: 'صورة تكشف الإجابة', fallback: 'بديل آمن بدون اسم الإجابة' },
     };
     const container = await renderMatch(prepareMatch(hint, 'hintLoading'));
-    const fallback = Array.from(container.querySelectorAll('button')).find((item) => item.textContent?.includes('استخدم النص البديل'));
+    const fallback = Array.from(container.querySelectorAll('button')).find((item) => item.textContent?.includes('استخدم تلميح احتياطي'));
 
     await act(async () => {
       fallback?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
-    expect(container.textContent).toContain('مهلة القراءة');
-    expect(container.textContent).toContain('وش يظهر في الصورة؟');
+    expect(container.textContent).not.toContain('مهلة القراءة');
+    expect(container.textContent).not.toContain('وش يظهر في الصورة؟');
     expect(container.textContent).not.toContain('بديل آمن بدون اسم الإجابة');
     expect(container.querySelector('img[src="/v3-media/broken-preflight.webp"]')).toBeNull();
   });

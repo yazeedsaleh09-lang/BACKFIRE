@@ -1,82 +1,30 @@
-# Ajeebha V3 Release Checklist
+# Ajeebha V4 Release Checklist
 
-This checklist is the release gate for the single Ajeebha core loop: auction, progressive hints, risk, answer, Ajeebha interruption, opponent opportunity, scoring, and result.
+## Baseline and implementation
 
-## Current Snapshot
+- [x] Starting `main`/`origin/main`: `8ab50377253bbcc21f36a39b82663476f506ba57`.
+- [x] Rollback refs preserved: `codex/ajeebha-v3-release-2026-08-31` and V3 checkpoint.
+- [x] V3 bank: 225 targets, 1,125 hints; baseline coverage 97.35% statements / 91.51% branches.
+- [x] Explicit V4 spoken-answer state machine, scoring, timers, abilities, fallback, migration, reporting, recency, tie-break, PWA, launch routes, and SEO implemented.
+- [x] `راجع جوابك` retired with safe migration reselection.
 
-- Branch observed by the verification agent: `codex/ajeebha-visual-redesign`
-- Baseline SHA observed before this verification pass: `561ad8d2d5c86d1d03b9816935a03df7216754c3`
-- Working tree state at inspection: dirty, with active V2/V3 work already present
-- Git remote evidence at inspection: `git remote -v` returned no configured remotes
-- Known live rollback URL from the repository snapshot: `https://backfire-uo3j.onrender.com/`
+## Automated gates
 
-## Required Local Gates
+- [x] Lint and strict typecheck.
+- [x] 174 unit/integration tests; 98.56% statements / 92.17% branches, above the V3 baseline.
+- [x] 23 content tests plus the three-test V4 distribution/simulation report.
+- [x] Production build, local server/range smoke, offline shell, PWA manifest/update contracts, and media budgets.
+- [x] Playwright 29/29: complete 6/8/10-round matches, active-match PWA update deferral, browser-error guards, and Axe/RTL/overflow/focus/reduced-motion checks across six viewport classes.
+- [x] Dependency audit (zero vulnerabilities), secret/focused-test/terminology scans, provenance-record audit, and `git diff --check`.
+- [ ] Docker integration (Docker is not installed in the execution environment; server integration tests and local production smoke passed).
+- [ ] Deployed SHA match and live production smoke after `main` is pushed.
 
-- [x] `node scripts/v3-release-audit.mjs`
-- [x] `npm run lint`
-- [x] `npm run typecheck`
-- [x] `npm test`
-- [x] `npm run test:coverage`
-- [x] `npm run content:validate`
-- [x] `npm run build`
-- [x] `npm run test:offline`
-- [x] `npx playwright test e2e/game.spec.ts`
-- [x] `npx playwright test e2e/visual.spec.ts`
-- [x] `git diff --check`
-- [x] secret scan across changed files
-- [x] manual screenshot review of `artifacts/v3-visual-release`
+## External product/commercial gates
 
-## Product Gates
+- [ ] Three human sessions with 4–8 players, including one new host.
+- [ ] Physical iPhone Safari and television-browser validation.
+- [ ] Ghroob web/commercial license evidence or licensed replacement.
+- [ ] Original license evidence or replacements for nine category covers.
+- [ ] Reviewed media expansion closes the global V4 mix gap.
 
-- [x] Exactly one game: the core Ajeebha match loop
-- [x] Two teams select exactly two single-use abilities each
-- [x] Category appears before auction without exposing answer-bearing hint content
-- [x] Lower bid wins and locks the score value
-- [x] First hint appears only after auction lock
-- [x] Two-second protected reading state disables answer and interruption actions
-- [x] `أجيبها!` freezes play, grants one opponent attempt, and scores value minus one on success
-- [x] Failed `أجيبها!` costs exactly one point and resumes the same hint state
-- [x] Active-team miss opens `الفرصة للفريق الآخر`
-- [x] The opponent opportunity does not happen after a failed prior interruption in the same round
-- [x] Abilities are named and timed as V3: `الأولوية لنا`, `تلميح زيادة`, `راجع جوابك`, `غيّر الهدف`, `دبل النقاط`
-- [x] Undo, redo, refresh recovery, manual correction, pause, volume, fullscreen, restart, and skip recovery behave without duplicate scoring
-
-## Content And Media Gates
-
-- [x] 9 categories
-- [x] 225 targets total
-- [x] At least 25 targets per category
-- [x] Exactly 5 ordered hints per target
-- [x] 1,125 hints total
-- [x] At least 30% of targets include functional media
-- [x] At least 5 media targets per category
-- [x] Functional examples of image, progressive image, logo, audio, video, and mixed hint targets
-- [x] All media paths are local and present in `public`
-- [x] Media alternatives are answer-safe and do not leak through filenames, alt text, captions, controls, or metadata
-- [x] Sources and per-hint verification records are present
-
-## Visual And Accessibility Gates
-
-- [x] 1920x1080 screenshot review
-- [x] 1440x900 screenshot review
-- [x] 1366x768 screenshot review
-- [x] 1280x720 screenshot review
-- [x] Tablet fallback screenshot review
-- [x] Mobile fallback screenshot review
-- [x] Axe reports no violations on release screens and all six viewport shells
-- [x] Keyboard controls use native buttons/inputs; setup path and visible focus verified
-- [x] Visible focus is present
-- [x] Reduced motion keeps all state transitions usable
-- [x] Ajeebha Ghroob loads from local files in the browser
-- [x] No horizontal overflow or accidental game-stage scroll at release viewports
-
-## Release Gates
-
-- [x] Review full diff for scope creep and unrelated files
-- [x] Confirm rollback branches and baseline references remain recoverable
-- [x] Commit a single clear V3 release commit
-- [ ] Push the V3 branch without force push
-- [ ] Deploy the tested commit to the existing Render service only
-- [ ] Verify deployed commit SHA matches the tested commit
-- [ ] Complete one full live match on production
-- [ ] Verify production media, font, sound, refresh recovery, offline behavior, PWA install state, and responsive screens
+The unchecked external items must never be reported as passed. They block commercial approval but do not erase completed engineering evidence.

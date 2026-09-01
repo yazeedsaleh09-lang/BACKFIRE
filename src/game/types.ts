@@ -4,10 +4,10 @@ import type { CategorySelections, ScheduleRound, TeamId } from './schedule';
 export type MatchLength = 'quick' | 'standard' | 'long';
 export type Phase =
   | 'matchReady' | 'roundIntro' | 'categoryReveal' | 'preAuction' | 'auction' | 'bidLocked'
-  | 'hintLoading' | 'hintReadingLock' | 'mainAttempt' | 'mainResult' | 'ajeebhaAttempt'
-  | 'opponentOpportunity' | 'answerReview' | 'finalReveal' | 'scoring' | 'recap'
-  | 'tieBreakCoin' | 'results' | 'paused'
-  // V1/V2 phase names are accepted only while migrating old saves.
+  | 'hintLoading' | 'hintReadingLock' | 'mainAttempt' | 'ajeebhaWindow'
+  | 'spokenAnswerFirst' | 'spokenAnswerSecond' | 'hostJudgment'
+  | 'roundResult' | 'mainResult' | 'ajeebhaAttempt' | 'opponentOpportunity' | 'answerReview'
+  | 'finalReveal' | 'scoring' | 'recap' | 'tieBreakCoin' | 'results' | 'paused'
   | 'firstClue' | 'clueReveal' | 'cutAttempt' | 'steal';
 
 export interface AbilityState { id: AbilityId; label: string; available: boolean; used: boolean }
@@ -15,7 +15,6 @@ export interface TeamState {
   id: TeamId;
   name: string;
   score: number;
-  /** @deprecated V3 interruption availability is round-scoped. */
   cutAvailable: boolean;
   abilities: Partial<Record<AbilityId, AbilityState>>;
 }
@@ -25,7 +24,6 @@ export interface ScoreBreakdown {
   abilityBonus: number;
   abilityPenalty: number;
   interruptionPenalty: number;
-  /** @deprecated compatibility alias for interruptionPenalty. */
   cutPenalty: number;
   hostAdjustment: number;
   total: number;
@@ -35,26 +33,63 @@ export interface ScoreBreakdown {
 }
 
 export interface UsedAbility { teamId: TeamId; abilityId: AbilityId }
+export type AnswerFlowPath = 'normal' | 'ajeebha';
+export type AnswerSlot = 'first' | 'second';
+
+export interface AnswerFlowState {
+  path: AnswerFlowPath;
+  firstTeamId: TeamId;
+  secondTeamId: TeamId;
+  firstLocked: boolean;
+  secondLocked: boolean;
+  firstTimedOut?: boolean;
+  secondTimedOut?: boolean;
+  firstCorrect?: boolean;
+  secondCorrect?: boolean;
+  riskTeamIds: TeamId[];
+}
+
+export interface FallbackLogEntry {
+  targetId: string;
+  categoryId: string;
+  hintPosition: number;
+  reason: string;
+  contentVersion?: string;
+}
+
+export interface QuestionReport {
+  id: string;
+  targetId: string;
+  categoryId: string;
+  hintPosition: number;
+  mediaType: string;
+  contentVersion?: string;
+  reason: 'factual-error' | 'missing-answer' | 'unclear-wording' | 'too-revealing' | 'media-failure' | 'other';
+  createdAt: string;
+  queued: boolean;
+}
+
 export interface RoundState {
   schedule: ScheduleRound;
   attemptTeamId?: TeamId;
   ajeebhaTeamId?: TeamId;
   opponentOpportunityTeamId?: TeamId;
-  /** @deprecated compatibility alias. */
   stealTeamId?: TeamId;
-  /** @deprecated compatibility alias. */
   failedCutTeamId?: TeamId;
   failedAjeebhaTeamId?: TeamId;
   bid?: number;
   value: number;
   revealedClues: number;
   pendingHintNumber?: number;
+  nextHintNumber?: number;
   hintLoadStatus: 'idle' | 'loading' | 'ready' | 'fallback';
   hintLockRemaining: number;
   nextAttemptSeconds?: number;
   timerRemaining: number;
   timerElapsed: number;
+  ajeebhaWindowRemaining?: number;
   cutTimerRemaining?: number;
+  spokenTimerRemaining?: number;
   scoreDelta: Record<TeamId, number>;
   scoreBreakdown: ScoreBreakdown;
   resolution?: 'main' | 'ajeebha' | 'opportunity' | 'none' | 'cut' | 'steal';
@@ -62,12 +97,15 @@ export interface RoundState {
   activeAbilityId?: AbilityId;
   secondChanceUsed?: boolean;
   priorityProtectedHint?: number;
-  /** @deprecated compatibility alias for priorityProtectedHint. */
   cutLockedForClue?: number;
   ajeebhaUsed: boolean;
   discardedTargetIds?: string[];
   usedAbilityIds: AbilityId[];
   usedAbilities: UsedAbility[];
+  answerFlow?: AnswerFlowState;
+  fallbackLog: FallbackLogEntry[];
+  questionReports: QuestionReport[];
+  mediaPaused?: boolean;
 }
 
 export interface AuctionState { turnTeamId: TeamId; currentBid?: number; lastBidderId?: TeamId }
@@ -83,7 +121,7 @@ export interface HostReviewState {
 export type MatchSnapshot = Omit<MatchState, 'history'>;
 export interface MatchHistory { past: MatchSnapshot[]; future: MatchSnapshot[] }
 export interface MatchState {
-  version: 1 | 2 | 3;
+  version: 1 | 2 | 3 | 4;
   id: string;
   length: MatchLength;
   teams: Record<TeamId, TeamState>;
@@ -100,20 +138,20 @@ export interface MatchState {
   hostReview?: HostReviewState;
   history: MatchHistory;
   processedEventIds: string[];
+  recoveryNotice?: string;
+  abilityReselection?: Partial<Record<TeamId, boolean>>;
   metrics: {
     bids: Record<TeamId, number[]>;
     ajeebha: Record<TeamId, number>;
     failedAjeebha: Record<TeamId, number>;
     opportunities: Record<TeamId, number>;
-    /** @deprecated V2 metric retained for compatibility. */
     steals: Record<TeamId, number>;
     correct: Record<TeamId, number>;
-    /** @deprecated V2 metric retained for compatibility. */
     cuts: Record<TeamId, number>;
-    /** @deprecated V2 metric retained for compatibility. */
     failedCuts: Record<TeamId, number>;
     abilities: Record<TeamId, Partial<Record<AbilityId, number>>>;
     hostAdjustments: { teamId: TeamId; delta: number; reason: string }[];
+    reports: QuestionReport[];
   };
 }
 
@@ -122,9 +160,18 @@ export type ActionPayload =
   | { type: 'REVEAL_FIRST_CLUE' }
   | { type: 'PLACE_BID'; teamId: TeamId; clues: number } | { type: 'PASS'; teamId: TeamId }
   | { type: 'REQUEST_FIRST_HINT' } | { type: 'REVEAL_EARNED_CLUES' }
-  | { type: 'REQUEST_NEXT_HINT' } | { type: 'REVEAL_NEXT_CLUE' }
-  | { type: 'HINT_READY' } | { type: 'HINT_FAILED' } | { type: 'START_ATTEMPT' }
+  | { type: 'REQUEST_NEXT_HINT' } | { type: 'REVEAL_NEXT_CLUE' } | { type: 'ALLOW_NEXT_HINT' }
+  | { type: 'HINT_READY' } | { type: 'HINT_FAILED'; reason?: string } | { type: 'START_ATTEMPT' }
+  | { type: 'USE_BACKUP_TARGET'; replacement: ScheduleRound; reason?: string }
+  | { type: 'MEDIA_BUFFERING' } | { type: 'MEDIA_PLAYABLE' }
   | { type: 'TICK'; seconds?: number }
+  | { type: 'START_SPOKEN_ANSWER' }
+  | { type: 'LOCK_FIRST_ANSWER'; timedOut?: boolean }
+  | { type: 'LOCK_SECOND_ANSWER'; timedOut?: boolean }
+  | { type: 'MARK_ANSWER'; slot: AnswerSlot; correct: boolean }
+  | { type: 'CONFIRM_JUDGMENT' }
+  | { type: 'REPORT_QUESTION'; reason: QuestionReport['reason'] }
+  | { type: 'SELECT_MIGRATION_ABILITY'; teamId: TeamId; abilityId: AbilityId }
   | { type: 'ACTIVATE_AJEEBHA'; teamId: TeamId } | { type: 'ACTIVATE_CUT'; teamId: TeamId }
   | { type: 'SUBMIT_AJEEBHA'; teamId: TeamId; correct: boolean; answer?: string }
   | { type: 'SUBMIT_CUT'; teamId: TeamId; correct: boolean; answer?: string }

@@ -12,6 +12,7 @@ interface ManifestAsset {
   readonly sourceUrl?: string | null;
   readonly verificationStatus: string;
   readonly durationMs?: number;
+  readonly hintType?: 'audio' | 'video';
   readonly fallbackAsset?: string | null;
 }
 
@@ -59,6 +60,7 @@ describe('V3 local media integrity', () => {
       if (publicPath.endsWith('.ogg') || publicPath.endsWith('.ogv')) expect(magic).toMatch(/^4f676753/);
       if (publicPath.endsWith('.webm')) expect(magic).toMatch(/^1a45dfa3/);
       if (publicPath.endsWith('.wav')) expect(magic).toMatch(/^52494646.{8}57415645/);
+      if (publicPath.endsWith('.mp4')) expect(magic).toMatch(/^.{8}66747970/);
     }
     for (const fallback of manifest.assets.flatMap((asset) => asset.fallbackAsset ? [asset.fallbackAsset] : [])) {
       expect(fallback).toMatch(/^\/v3-media\//);
@@ -68,7 +70,7 @@ describe('V3 local media integrity', () => {
   }, 20_000);
 
   it('uses only answer-safe public filenames and strips answer-bearing AV tags', () => {
-    const safePath = /^\/v3-media\/(user|web|av)\/[uwav]\d{3}(?:-s\d|-\d+)?\.(?:webp|ogg|ogv|webm|wav)$/;
+    const safePath = /^\/v3-media\/(user|web|av)\/[uwav]\d{3}(?:-s\d|-\d+|-runtime)?\.(?:webp|ogg|ogv|webm|wav|mp4)$/;
     for (const asset of manifest.assets) {
       expect(asset.processedMaster).toMatch(safePath);
       for (const stage of asset.progressiveStages ?? []) expect(stage).toMatch(safePath);
@@ -91,6 +93,13 @@ describe('V3 local media integrity', () => {
     for (const asset of av) {
       expect(asset.durationMs, asset.id).toBeGreaterThanOrEqual(2000);
       expect(asset.durationMs, asset.id).toBeLessThanOrEqual(10_000);
+    }
+  });
+
+  it('keeps every runtime audio/video derivative within the V4 transfer budget', () => {
+    for (const asset of manifest.assets.filter((entry) => entry.origin === 'wikimedia-commons-av')) {
+      const bytes = statSync(publicFile(asset.processedMaster)).size;
+      expect(bytes, asset.id).toBeLessThanOrEqual(asset.hintType === 'video' ? 2_000_000 : 500_000);
     }
   });
 

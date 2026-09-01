@@ -1,4 +1,5 @@
-const CACHE = 'ajeebha-shell-v5';
+const CACHE = 'ajeebha-shell-v6';
+const MATCH_CACHE = 'ajeebha-match-v4';
 const CACHE_PREFIX = 'ajeebha-';
 const MANIFEST_URL = '/offline-assets.json';
 
@@ -29,13 +30,44 @@ async function installOfflinePackage() {
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(installOfflinePackage().then(() => self.skipWaiting()));
+  event.waitUntil(installOfflinePackage());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE).map((key) => caches.delete(key))))
-    .then(() => self.clients.claim()));
+  event.waitUntil(self.clients.claim());
+});
+
+async function cacheMatchAssets(urls) {
+  const cache = await caches.open(MATCH_CACHE);
+  const safeUrls = [...new Set(urls)]
+    .filter((url) => typeof url === 'string' && url.startsWith('/') && !url.startsWith('//'));
+  const existing = await cache.keys();
+  const keep = new Set(safeUrls);
+  await Promise.all(existing
+    .filter((request) => !keep.has(new URL(request.url).pathname))
+    .map((request) => cache.delete(request)));
+  await Promise.allSettled(safeUrls.map(async (url) => {
+    if (await cache.match(url)) return;
+    const response = await fetch(url);
+    if (response.ok) await cache.put(url, response);
+  }));
+}
+
+async function clearMatchCaches() {
+  await caches.delete(MATCH_CACHE);
+  const keys = await caches.keys();
+  await Promise.all(keys
+    .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+    .map((key) => caches.delete(key)));
+}
+
+self.addEventListener('message', (event) => {
+  const message = event.data ?? {};
+  if (message.type === 'SET_MATCH_ASSETS' && Array.isArray(message.urls)) {
+    event.waitUntil(cacheMatchAssets(message.urls));
+  }
+  if (message.type === 'MATCH_ENDED') event.waitUntil(clearMatchCaches());
+  if (message.type === 'ACTIVATE_UPDATE') self.skipWaiting();
 });
 
 function requestedRange(request, size) {
@@ -64,7 +96,8 @@ async function cacheFirst(request) {
   try {
     const response = await fetch(request);
     if (response.ok && new URL(request.url).origin === self.location.origin && !request.headers.has('range')) {
-      const cache = await caches.open(CACHE);
+      const path = new URL(request.url).pathname;
+      const cache = await caches.open(path.startsWith('/v3-media/') || path.startsWith('/category-photos/') ? MATCH_CACHE : CACHE);
       await cache.put(request, response.clone());
     }
     return response;

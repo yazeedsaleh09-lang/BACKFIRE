@@ -402,7 +402,7 @@ function lockAnswer(state: MatchState, slot: 'first' | 'second', timedOut = fals
   if (slot === 'first') {
     ensure(state, ['spokenAnswerFirst', 'ajeebhaAttempt'], 'LOCK_FIRST_ANSWER');
     return updateRound({ ...state, phase: 'spokenAnswerSecond' }, {
-      answerFlow: { ...flow, firstLocked: true, firstTimedOut: timedOut },
+      answerFlow: { ...flow, firstLocked: true, firstTimedOut: timedOut, firstCorrect: timedOut ? false : flow.firstCorrect },
       opponentOpportunityTeamId: flow.secondTeamId,
       stealTeamId: flow.secondTeamId,
       timerRemaining: state.rules.spokenAnswerSeconds,
@@ -412,7 +412,7 @@ function lockAnswer(state: MatchState, slot: 'first' | 'second', timedOut = fals
   }
   ensure(state, ['spokenAnswerSecond', 'opponentOpportunity'], 'LOCK_SECOND_ANSWER');
   return updateRound({ ...state, phase: 'hostJudgment' }, {
-    answerFlow: { ...flow, secondLocked: true, secondTimedOut: timedOut },
+    answerFlow: { ...flow, secondLocked: true, secondTimedOut: timedOut, secondCorrect: timedOut ? false : flow.secondCorrect },
     timerRemaining: 0,
     spokenTimerRemaining: undefined,
     activeAbilityId: undefined,
@@ -423,7 +423,8 @@ function markAnswer(state: MatchState, slot: 'first' | 'second', correct: boolea
   ensure(state, ['hostJudgment'], 'MARK_ANSWER');
   const flow = state.round.answerFlow;
   if (!flow || !flow.firstLocked || !flow.secondLocked) throw new Error('ثبّتوا إجابات الفريقين قبل الحكم.');
-  return updateRound(state, { answerFlow: { ...flow, [slot === 'first' ? 'firstCorrect' : 'secondCorrect']: correct } });
+  const timedOut = slot === 'first' ? flow.firstTimedOut : flow.secondTimedOut;
+  return updateRound(state, { answerFlow: { ...flow, [slot === 'first' ? 'firstCorrect' : 'secondCorrect']: timedOut ? false : correct } });
 }
 
 function confirmJudgment(state: MatchState): MatchState {
@@ -654,6 +655,49 @@ function nextRound(state: MatchState): MatchState {
 }
 
 function clearRoundScoreAndMetrics(state: MatchState): MatchState {
+  const flow = state.round.answerFlow;
+  const resolution = state.round.resolution;
+  const winner = resolution === 'ajeebha' || resolution === 'cut'
+    ? flow?.firstTeamId ?? state.round.ajeebhaTeamId
+    : resolution === 'opportunity' || resolution === 'steal'
+      ? flow?.secondTeamId ?? state.round.stealTeamId
+      : resolution === 'main'
+        ? flow?.path === 'ajeebha' ? flow.secondTeamId : flow?.firstTeamId ?? state.round.attemptTeamId
+        : undefined;
+  let metrics = state.metrics;
+  if (winner) metrics = { ...metrics, correct: bumpTeamMetric(metrics.correct, winner, -1) };
+  if ((resolution === 'ajeebha' || resolution === 'cut') && winner) {
+    metrics = {
+      ...metrics,
+      ajeebha: bumpTeamMetric(metrics.ajeebha, winner, -1),
+      cuts: resolution === 'cut' ? bumpTeamMetric(metrics.cuts, winner, -1) : metrics.cuts,
+    };
+  }
+  if ((resolution === 'opportunity' || resolution === 'steal') && winner) {
+    metrics = {
+      ...metrics,
+      opportunities: bumpTeamMetric(metrics.opportunities, winner, -1),
+      steals: resolution === 'steal' ? bumpTeamMetric(metrics.steals, winner, -1) : metrics.steals,
+    };
+  }
+  const legacyFailedAjeebhaTeamId = !flow && state.round.failedAjeebhaTeamId
+    && state.round.scoreDelta[state.round.failedAjeebhaTeamId] < 0
+    ? state.round.failedAjeebhaTeamId
+    : undefined;
+  const failedAjeebhaTeamId = flow?.path === 'ajeebha' && state.round.scoreDelta[flow.firstTeamId] < 0
+    ? flow.firstTeamId
+    : legacyFailedAjeebhaTeamId;
+  if (failedAjeebhaTeamId) {
+    metrics = {
+      ...metrics,
+      failedAjeebha: bumpTeamMetric(metrics.failedAjeebha, failedAjeebhaTeamId, -1),
+    };
+  }
+  const failedCutTeamId = !flow && state.round.failedCutTeamId
+    && state.round.scoreDelta[state.round.failedCutTeamId] < 0
+    ? state.round.failedCutTeamId
+    : undefined;
+  if (failedCutTeamId) metrics = { ...metrics, failedCuts: bumpTeamMetric(metrics.failedCuts, failedCutTeamId, -1) };
   return {
     ...state,
     teams: {
@@ -661,6 +705,7 @@ function clearRoundScoreAndMetrics(state: MatchState): MatchState {
       amber: { ...state.teams.amber, score: state.teams.amber.score - state.round.scoreDelta.amber },
     },
     round: { ...state.round, scoreDelta: { blue: 0, amber: 0 }, resolution: 'none' },
+    metrics,
   };
 }
 

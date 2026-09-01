@@ -11,7 +11,7 @@
 ## Automated gates
 
 - [x] Lint and strict typecheck.
-- [x] 174 unit/integration tests; 98.56% statements / 92.17% branches, above the V3 baseline.
+- [x] 175 unit/integration tests; 98.45% statements / 91.87% branches, above the V3 baseline.
 - [x] 23 content tests plus the three-test V4 distribution/simulation report.
 - [x] Production build, local server/range smoke, offline shell, PWA manifest/update contracts, and media budgets.
 - [x] Playwright 29/29: complete 6/8/10-round matches, active-match PWA update deferral, browser-error guards, and Axe/RTL/overflow/focus/reduced-motion checks across six viewport classes.

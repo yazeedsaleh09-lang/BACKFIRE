@@ -138,6 +138,67 @@ describe('V4 explicit game state machine', () => {
     expect(match.round.answerFlow?.firstTimedOut).toBe(true);
     match = transition(match, { type: 'TICK', seconds: 10 });
     expect(match).toMatchObject({ phase: 'hostJudgment', round: { answerFlow: { secondTimedOut: true } } });
+
+    match = transition(match, { type: 'MARK_ANSWER', slot: 'first', correct: true });
+    match = transition(match, { type: 'MARK_ANSWER', slot: 'second', correct: true });
+    expect(match.round.answerFlow).toMatchObject({ firstCorrect: false, secondCorrect: false });
+    const result = transition(match, { type: 'CONFIRM_JUDGMENT' });
+    expect(result.round.scoreDelta[result.round.answerFlow!.firstTeamId]).toBe(-1);
+    expect(result.round.scoreDelta[result.round.answerFlow!.secondTeamId]).toBe(0);
+  });
+
+  it('rolls outcome metrics back before host correction or round restart', () => {
+    const opportunityResult = judge(beginNormalJudgment(revealFirst()), false, true);
+    const oldWinner = opportunityResult.round.answerFlow!.secondTeamId;
+    const correctedWinner = opportunityResult.round.answerFlow!.firstTeamId;
+    expect(opportunityResult.metrics.correct[oldWinner]).toBe(1);
+    expect(opportunityResult.metrics.opportunities[oldWinner]).toBe(1);
+
+    const corrected = transition(opportunityResult, { type: 'MANUAL_CORRECT', subject: 'main' });
+    expect(corrected.metrics.correct[oldWinner]).toBe(0);
+    expect(corrected.metrics.opportunities[oldWinner]).toBe(0);
+    expect(corrected.metrics.correct[correctedWinner]).toBe(1);
+
+    const restarted = transition(corrected, { type: 'RESTART_ROUND' });
+    expect(restarted.metrics.correct).toEqual({ blue: 0, amber: 0 });
+    expect(restarted.metrics.opportunities).toEqual({ blue: 0, amber: 0 });
+
+    const ajeebhaJudgment = beginAjeebhaJudgment(revealFirst(makeMatch(), 3));
+    const failedAjeebha = judge(ajeebhaJudgment.state, false, true);
+    expect(failedAjeebha.metrics.failedAjeebha[ajeebhaJudgment.challenger]).toBe(1);
+    const correctedAjeebha = transition(failedAjeebha, { type: 'MANUAL_CORRECT', subject: 'ajeebha' });
+    expect(correctedAjeebha.metrics.failedAjeebha[ajeebhaJudgment.challenger]).toBe(0);
+    expect(correctedAjeebha.metrics.correct[ajeebhaJudgment.active]).toBe(0);
+    expect(correctedAjeebha.metrics.correct[ajeebhaJudgment.challenger]).toBe(1);
+    expect(correctedAjeebha.metrics.ajeebha[ajeebhaJudgment.challenger]).toBe(1);
+    const restartedAjeebha = transition(correctedAjeebha, { type: 'RESTART_ROUND' });
+    expect(restartedAjeebha.metrics.correct).toEqual({ blue: 0, amber: 0 });
+    expect(restartedAjeebha.metrics.ajeebha).toEqual({ blue: 0, amber: 0 });
+
+    const successfulAjeebhaJudgment = beginAjeebhaJudgment(revealFirst(makeMatch(), 3));
+    const successfulAjeebha = judge(successfulAjeebhaJudgment.state, true, false);
+    const priorFailures = {
+      ...successfulAjeebha,
+      metrics: {
+        ...successfulAjeebha.metrics,
+        failedAjeebha: { ...successfulAjeebha.metrics.failedAjeebha, [successfulAjeebhaJudgment.challenger]: 2 },
+        failedCuts: { ...successfulAjeebha.metrics.failedCuts, [successfulAjeebhaJudgment.challenger]: 2 },
+      },
+    };
+    const restartedSuccess = transition(priorFailures, { type: 'RESTART_ROUND' });
+    expect(restartedSuccess.metrics.failedAjeebha[successfulAjeebhaJudgment.challenger]).toBe(2);
+    expect(restartedSuccess.metrics.failedCuts[successfulAjeebhaJudgment.challenger]).toBe(2);
+
+    const legacyFailedAjeebha = {
+      ...failedAjeebha,
+      round: {
+        ...failedAjeebha.round,
+        answerFlow: undefined,
+        failedAjeebhaTeamId: ajeebhaJudgment.challenger,
+        failedCutTeamId: undefined,
+      },
+    };
+    expect(transition(legacyFailedAjeebha, { type: 'RESTART_ROUND' }).metrics.failedAjeebha[ajeebhaJudgment.challenger]).toBe(0);
   });
 
   it('applies a score event once when duplicate browser events repeat', () => {

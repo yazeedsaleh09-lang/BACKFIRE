@@ -8,7 +8,7 @@ const other = (teamId: TeamId): TeamId => teamId === 'blue' ? 'amber' : 'blue';
 
 function makeMatch(abilities: Record<TeamId, readonly [SelectableAbilityId, SelectableAbilityId]> = {
   blue: ['riskBonus', 'lockCut'],
-  amber: ['revealNext', 'replaceTarget'],
+  amber: ['revealNext', 'extraTime'],
 }) {
   return createMatch({
     teams: [{ id: 'blue', name: 'الصقور' }, { id: 'amber', name: 'النشامى' }],
@@ -75,7 +75,7 @@ describe('V4 explicit game state machine', () => {
   });
 
   it('opens a five-second Ajeebha decision only before another purchased hint', () => {
-    let match = revealFirst(makeMatch({ blue: ['lockCut', 'riskBonus'], amber: ['lockCut', 'replaceTarget'] }), 2);
+    let match = revealFirst(makeMatch({ blue: ['lockCut', 'riskBonus'], amber: ['lockCut', 'extraTime'] }), 2);
     match = transition(match, { type: 'REQUEST_NEXT_HINT' });
     expect(match).toMatchObject({ phase: 'ajeebhaWindow', round: { ajeebhaWindowRemaining: 5, nextHintNumber: 2 } });
     match = transition(match, { type: 'TICK', seconds: 5 });
@@ -211,7 +211,7 @@ describe('V4 explicit game state machine', () => {
   });
 
   it('الأولوية لنا skips exactly one decision window', () => {
-    let match = revealFirst(makeMatch({ blue: ['lockCut', 'riskBonus'], amber: ['lockCut', 'replaceTarget'] }), 2);
+    let match = revealFirst(makeMatch({ blue: ['lockCut', 'riskBonus'], amber: ['lockCut', 'extraTime'] }), 2);
     const active = match.round.attemptTeamId!;
     expect(match.teams[active].abilities.lockCut).toMatchObject({ available: true, used: false });
     match = transition(match, { type: 'USE_ABILITY', teamId: active, abilityId: 'lockCut' });
@@ -228,7 +228,7 @@ describe('V4 explicit game state machine', () => {
   });
 
   it('دبل النقاط works for a counteranswer and never stacks a wrong penalty', () => {
-    let match = transition(revealFirst(makeMatch({ blue: ['riskBonus', 'lockCut'], amber: ['riskBonus', 'replaceTarget'] })), { type: 'START_SPOKEN_ANSWER' });
+    let match = transition(revealFirst(makeMatch({ blue: ['riskBonus', 'lockCut'], amber: ['riskBonus', 'extraTime'] })), { type: 'START_SPOKEN_ANSWER' });
     match = transition(match, { type: 'LOCK_FIRST_ANSWER' });
     const second = match.round.answerFlow!.secondTeamId;
     match = transition(match, { type: 'USE_ABILITY', teamId: second, abilityId: 'riskBonus' });

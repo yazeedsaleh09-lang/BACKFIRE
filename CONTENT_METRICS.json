@@ -1,93 +1,75 @@
 {
-  "version": 3,
-  "generatedAt": "2026-08-26",
+  "version": 4.1,
+  "generatedAt": "2026-09-03",
   "validation": {
-    "ok": true,
-    "targetCountGate": true,
-    "categoryCountGate": true,
-    "mediaCoverageGate": true,
-    "categoryMediaGate": true,
-    "sourceCoverageGate": true,
-    "perHintCoverageGate": true,
-    "mediaIntegrityGate": true,
-    "answerLeakGate": true
+    "ok": true
   },
   "totals": {
     "categories": 9,
-    "targets": 225,
-    "hints": 1125,
-    "perHintVerificationRecords": 1125,
-    "sourceRecords": 247,
+    "targets": 405,
+    "hints": 2025,
     "mediaTargets": 78,
-    "mediaCoveragePercent": 34.67,
-    "manifestAssets": 79,
-    "userAssets": 9,
-    "commonsStillOrLogoAssets": 66,
-    "commonsAudioVideoAssets": 4
+    "mediaCoveragePercent": 19.26
   },
   "byCategory": {
     "football": {
-      "targets": 25,
-      "hints": 125,
+      "targets": 45,
+      "hints": 225,
       "mediaTargets": 8
     },
     "saudi": {
-      "targets": 25,
-      "hints": 125,
+      "targets": 45,
+      "hints": 225,
       "mediaTargets": 9
     },
     "screen": {
-      "targets": 25,
-      "hints": 125,
+      "targets": 45,
+      "hints": 225,
       "mediaTargets": 8
     },
     "games": {
-      "targets": 25,
-      "hints": 125,
+      "targets": 45,
+      "hints": 225,
       "mediaTargets": 9
     },
     "anime": {
-      "targets": 25,
-      "hints": 125,
+      "targets": 45,
+      "hints": 225,
       "mediaTargets": 8
     },
     "brands": {
-      "targets": 25,
-      "hints": 125,
+      "targets": 45,
+      "hints": 225,
       "mediaTargets": 9
     },
     "food": {
-      "targets": 25,
-      "hints": 125,
+      "targets": 45,
+      "hints": 225,
       "mediaTargets": 9
     },
     "general": {
-      "targets": 25,
-      "hints": 125,
+      "targets": 45,
+      "hints": 225,
       "mediaTargets": 10
     },
     "islamic": {
-      "targets": 25,
-      "hints": 125,
+      "targets": 45,
+      "hints": 225,
       "mediaTargets": 8
     }
   },
   "playableHintsByType": {
-    "text": 855,
-    "image": 8,
     "progressive-image": 240,
+    "text": 1755,
+    "image": 8,
+    "mixed": 7,
     "logo": 11,
-    "audio": 2,
     "video": 2,
-    "mixed": 7
+    "audio": 2
   },
   "integrity": {
-    "referencedFiles": 454,
     "allReferencedFilesExist": true,
-    "answerSafePublicFilenames": true,
-    "answerLeaksDetected": 0,
     "brokenMediaReferences": 0,
-    "allMediaOfflineLocal": true,
-    "visualContactSheetsInspected": 3
+    "answerLeaks": 0
   }
 }

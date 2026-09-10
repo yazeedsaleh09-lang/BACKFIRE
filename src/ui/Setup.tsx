@@ -1,192 +1,313 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { categories, type CategoryId } from '../content';
-import type { AbilityId, MatchLength } from '../game/engine';
-import { abilityCatalog, type SelectableAbilityId } from '../game/rules';
-import type { CategorySelections, TeamId } from '../game/schedule';
-import { arabicNumber } from '../copy';
-import { AjeebhaWordmark, CategoryPhoto } from './Brand';
-import './setup-v2.css';
+import { useRef, useState, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { categoryById, type CategoryId } from '../content';
+import type { MatchLength } from '../game/engine';
+import { abilityCatalog } from '../game/rules';
+import type { TeamId } from '../game/schedule';
+import { arabicNumber, fill, t } from '../copy';
+import { CategoryCover, HeroCollage, Icon, WordmarkLink } from './Brand';
+import { abilityMeta, abilityOrder, categoryDisplayOrder, draftTeamName, lengthOptions, sanitizeName, type SetupDraft } from './setupModel';
+import './setup.css';
 
-type TeamDrafts = readonly [{ id: 'blue'; name: string }, { id: 'amber'; name: string }];
-type AbilityPair = readonly [AbilityId, AbilityId];
-type AbilitySelections = Record<TeamId, AbilityPair>;
+type Step = 'teams' | 'categories' | 'abilities';
 
-export interface SetupDraft { teams: TeamDrafts; length: MatchLength; abilities: AbilitySelections }
+const order: Step[] = ['teams', 'categories', 'abilities'];
+const labels: Record<Step, string> = { teams: 'الفرق', categories: 'الفئات', abilities: 'القدرات' };
 
-const lengthOptions = {
-  quick: { label: 'سريعة', rounds: 6, picks: 3, hint: 'جلسة خفيفة' },
-  standard: { label: 'وسط', rounds: 8, picks: 4, hint: 'التوازن الأفضل' },
-  long: { label: 'طويلة', rounds: 10, picks: 5, hint: 'سهرة كاملة' },
-} as const;
-
-const abilityIds = Object.keys(abilityCatalog) as SelectableAbilityId[];
-const defaultAbilities: AbilitySelections = {
-  blue: ['riskBonus', 'lockCut'],
-  amber: ['revealNext', 'replaceTarget'],
-};
-const abilityCopy: Record<AbilityId, { short: string; detail: string }> = {
-  riskBonus: { short: '+٢ إذا صح، −١ إذا غلط', detail: 'استخدموها قبل تثبيت الإجابة لما تكونون واثقين.' },
-  secondChance: { short: 'قدرة سابقة', detail: 'لا تظهر ضمن اختيارات المباراة الحالية.' },
-  lockCut: { short: 'الأولوية لكم مؤقتًا', detail: 'يحمي التلميح الظاهر من أجيبها! حتى تجيبوا أو تطلبوا التلميح التالي.' },
-  revealNext: { short: 'بعد التلميحات المشتراة فقط', detail: 'يكشف تلميحًا واحدًا إضافيًا إن بقي تلميح، ويخفض قيمة الجولة نقطة واحدة.' },
-  replaceTarget: { short: 'غيّر الهدف قبل المزاد', detail: 'يستبدل الهدف بآخر غير مستخدم من الفئة والصعوبة نفسها قبل فتح المزاد.' },
-};
-
-const abilityLabels: Record<AbilityId, string> = {
-  riskBonus: 'دبل النقاط',
-  secondChance: 'قدرة سابقة',
-  lockCut: 'الأولوية لنا',
-  revealNext: 'تلميح زيادة',
-  replaceTarget: 'غيّر الهدف',
-};
-const abilityLabel = (id: AbilityId) => abilityLabels[id] ?? (id in abilityCatalog ? abilityCatalog[id as SelectableAbilityId].label : id);
-
-function sanitizeName(value: string): string { return value.replace(/[<>\p{Cc}]/gu, '').replace(/\s+/g, ' ').slice(0, 18); }
-function teamName(teams: TeamDrafts, id: TeamId): string { return teams.find((team) => team.id === id)?.name ?? ''; }
-
-function AbilityChip({ id }: { id: AbilityId }) {
-  return <span className={`ability-chip ability-${id}`}>{abilityLabel(id)}</span>;
+function SetupShell({ step, children }: { step?: Step; children: ReactNode }) {
+  const index = step ? order.indexOf(step) : -1;
+  /* مؤشر الخطوات يظهر في رأس شاشة الفرق وحدها (setup-teams.png)؛ شاشتا الفئات والقدرات
+     ترأسهما روابط التنقل كما في مرجعيهما، مع إعلان الخطوة لقارئ الشاشة. */
+  return <div className={`screen setup step-${step ?? 'ready'}`}>
+    <header className="app-head">
+      <WordmarkLink />
+      {step === 'teams'
+        ? <ol className="stepper" aria-label="خطوات تجهيز المباراة">
+          {order.map((item, itemIndex) => <li
+            key={item}
+            className={itemIndex === index ? 'active' : itemIndex < index ? 'done' : ''}
+            aria-current={itemIndex === index ? 'step' : undefined}
+          >
+            <span>{labels[item]}</span>
+            <i className="dot" aria-hidden="true" />
+          </li>)}
+        </ol>
+        : <span aria-hidden="true" />}
+      <nav className="head-nav" aria-label="تنقّل التجهيز">
+        {step && step !== 'teams' && <span className="sr-only">{`الخطوة ${arabicNumber(index + 1)} من ${arabicNumber(order.length)}: ${labels[step]}`}</span>}
+        <Link to="/categories-guide">{t.home.categories}</Link>
+        <Link to="/how-to-play">{t.home.how}</Link>
+      </nav>
+    </header>
+    <main className="stage" id="main">{children}</main>
+  </div>;
 }
 
-export function TeamSetup({ onContinue }: { onContinue: (draft: SetupDraft) => void }) {
-  const navigate = useNavigate();
-  const [blue, setBlue] = useState('الصقور');
-  const [amber, setAmber] = useState('النشامى');
-  const [length, setLength] = useState<MatchLength>('standard');
-  const [abilities, setAbilities] = useState<AbilitySelections>(defaultAbilities);
-  const [abilityTeam, setAbilityTeam] = useState<TeamId>('blue');
-  const [abilitySlot, setAbilitySlot] = useState<0 | 1>(0);
-  const teams: TeamDrafts = [{ id: 'blue', name: sanitizeName(blue) }, { id: 'amber', name: sanitizeName(amber) }];
-  const cleanBlue = sanitizeName(blue);
-  const cleanAmber = sanitizeName(amber);
-  const valid = cleanBlue.length >= 2 && cleanAmber.length >= 2 && cleanBlue !== cleanAmber && abilities.blue.length === 2 && abilities.amber.length === 2;
-  const activeAbility = abilities[abilityTeam][abilitySlot];
+/* ————————————————————————————— الفرق وعدد الجولات ————————————————————————————— */
 
-  const chooseAbility = (id: AbilityId) => {
-    const selectedIndex = abilities[abilityTeam].indexOf(id);
-    if (selectedIndex >= 0) {
-      setAbilitySlot(selectedIndex as 0 | 1);
+export function TeamSetup({ draft, onChange }: { draft: SetupDraft; onChange: (draft: SetupDraft) => void }) {
+  const navigate = useNavigate();
+  const [submitted, setSubmitted] = useState(false);
+  const firstRef = useRef<HTMLInputElement | null>(null);
+  const secondRef = useRef<HTMLInputElement | null>(null);
+
+  const team1 = draft.team1.trim();
+  const team2 = draft.team2.trim();
+  const missing1 = submitted && team1.length === 0;
+  const missing2 = submitted && team2.length === 0;
+  /* اسمان مختلفان: اسم واحد للفريقين يجعل شريط النتائج وبطاقات الحكم غير مميّزين. */
+  const sameName = submitted && team1.length > 0 && team1 === team2;
+  const valid = team1.length > 0 && team2.length > 0 && team1 !== team2;
+
+  const submit = () => {
+    setSubmitted(true);
+    if (!valid) {
+      (team1.length === 0 ? firstRef : secondRef).current?.focus();
       return;
     }
-    setAbilities((current) => {
-      const next = [...current[abilityTeam]] as [AbilityId, AbilityId];
-      next[abilitySlot] = id;
-      return { ...current, [abilityTeam]: next };
-    });
-    setAbilitySlot(abilitySlot === 0 ? 1 : 0);
+    navigate('/categories');
   };
 
-  return <main className="setup-shell setup-v2">
-    <header className="setup-header setup-v2-header"><AjeebhaWordmark compact /><span>تجهيز سريع · أقل من دقيقة</span></header>
-    <nav className="setup-progress" aria-label="خطوات تجهيز المباراة">
-      <span className="active"><b>١</b> الفرق</span>
-      <span><b>٢</b> المدة</span>
-      <span><b>٣</b> القدرات</span>
-    </nav>
-    <section className="setup-v2-grid" aria-label="تجهيز المباراة">
-      <div className="setup-v2-intro"><p className="setup-kicker">جهزوا المجلس</p><h1>ابدأوها بسرعة</h1><p>اسمين، مدة، وقدرتين لكل فريق. الإعدادات الثقيلة تبقى خارج الطريق.</p></div>
+  const setLength = (length: MatchLength) => {
+    const picks = lengthOptions[length].picks;
+    onChange({ ...draft, length, categories: draft.categories.slice(0, picks) });
+  };
 
-      <section className="setup-v2-card team-card" aria-labelledby="team-setup-title">
-        <h2 id="team-setup-title">الفرق</h2>
-        <div className="team-fields">
-          <label className="team-field blue"><span>الفريق الأول · أزرق</span><input name="blue-team-name" autoComplete="off" value={blue} onChange={(event) => setBlue(sanitizeName(event.target.value))} maxLength={18} /></label>
-          <label className="team-field amber"><span>الفريق الثاني · كهرماني</span><input name="amber-team-name" autoComplete="off" value={amber} onChange={(event) => setAmber(sanitizeName(event.target.value))} maxLength={18} /></label>
+  return <SetupShell step="teams">
+    <div className="setupSplit">
+      <div>
+        <h1 className="title brush">جهّزوا الفريقين</h1>
+        <div className="form">
+          <div className="grid">
+            <div>
+              <label htmlFor="team-one">{t.setup.team1}</label>
+              <input
+                id="team-one"
+                ref={firstRef}
+                name="team-one"
+                autoComplete="off"
+                maxLength={40}
+                value={draft.team1}
+                placeholder={t.setup.teamPrompt}
+                aria-invalid={missing1 || undefined}
+                aria-describedby={missing1 ? 'team-one-error' : undefined}
+                onChange={(event) => onChange({ ...draft, team1: sanitizeName(event.target.value) })}
+              />
+              {missing1 && <p className="error" id="team-one-error"><Icon name="warning" />{t.setup.emptyName}</p>}
+            </div>
+            <div>
+              <label htmlFor="team-two">{t.setup.team2}</label>
+              <input
+                id="team-two"
+                ref={secondRef}
+                name="team-two"
+                autoComplete="off"
+                maxLength={40}
+                value={draft.team2}
+                placeholder={t.setup.teamPrompt}
+                aria-invalid={missing2 || sameName || undefined}
+                aria-describedby={missing2 || sameName ? 'team-two-error' : undefined}
+                onChange={(event) => onChange({ ...draft, team2: sanitizeName(event.target.value) })}
+              />
+              {(missing2 || sameName) && <p className="error" id="team-two-error"><Icon name="warning" />{missing2 ? t.setup.emptyName : t.setup.sameName}</p>}
+            </div>
+          </div>
+
+          <div className="roundsBlock" role="radiogroup" aria-label={t.setup.rounds}>
+            <span>{t.setup.rounds}</span>
+            <div className="chips">
+              {(Object.keys(lengthOptions) as MatchLength[]).map((id) => <button
+                key={id}
+                type="button"
+                className="chip"
+                role="radio"
+                aria-checked={draft.length === id}
+                aria-label={fill(t.setup.roundsOption, { count: arabicNumber(lengthOptions[id].rounds) })}
+                onClick={() => setLength(id)}
+              >{arabicNumber(lengthOptions[id].rounds)}</button>)}
+            </div>
+          </div>
+
+          <div className="actions">
+            <button type="button" className="btn lg" onClick={submit}>
+              {t.setup.next}<span className="arrow" aria-hidden="true"><Icon name="arrow" /></span>
+            </button>
+          </div>
         </div>
-      </section>
-
-      <div className="setup-v2-card length-picker setup-v2-length" role="radiogroup" aria-labelledby="match-length-title">
-        <h2 id="match-length-title">كم تبون المباراة؟</h2>
-        {Object.entries(lengthOptions).map(([id, option]) => <label key={id} className={length === id ? 'selected' : ''}><input type="radio" name="length" checked={length === id} onChange={() => setLength(id as MatchLength)} /><b>{option.label}</b><span>{arabicNumber(option.rounds)} جولات · {arabicNumber(option.picks)} فئات لكل فريق</span><small>{option.hint}</small></label>)}
       </div>
 
-      <section className="setup-v2-card rules-preview" aria-labelledby="rules-preview-title">
-        <h2 id="rules-preview-title">الفكرة في ٢٠ ثانية</h2>
-        <ol>
-          <li>أصعب تلميح يظهر أولًا.</li>
-          <li>الفريقان يزايدان على أقل عدد تلميحات.</li>
-          <li>الأقل تلميحات يعني نقاط أكثر.</li>
-          <li>أجيبها! والقدرات تغيّر القرار، مو اللعبة.</li>
-        </ol>
-      </section>
-
-      <section className="setup-v2-card ability-draft" aria-labelledby="ability-draft-title">
-        <div className="ability-draft-heading"><div><h2 id="ability-draft-title">قدرات تكتيكية</h2><p>اختاروا قدرتين فقط لكل فريق. تظهر داخل المباراة وقت ما تصير قانونية.</p></div><div className="ability-team-toggle" role="group" aria-label="اختيار فريق القدرات">
-          {(['blue', 'amber'] as const).map((id) => <button key={id} type="button" className={abilityTeam === id ? `active ${id}` : id} onClick={() => { setAbilityTeam(id); setAbilitySlot(0); }}>{teamName(teams, id)}</button>)}
-        </div></div>
-
-        <div className="ability-slots" role="group" aria-label={`قدرات ${teamName(teams, abilityTeam)}`}>
-          {abilities[abilityTeam].map((id, index) => <button key={`${abilityTeam}-${index}`} type="button" className={abilitySlot === index ? 'active' : ''} onClick={() => setAbilitySlot(index as 0 | 1)} aria-label={`الخانة ${arabicNumber(index + 1)}: ${abilityLabel(id)}`}>
-            <small>الخانة {arabicNumber(index + 1)}</small><AbilityChip id={id} />
-          </button>)}
-        </div>
-
-        <fieldset className="ability-picker"><legend>غيّر الخانة النشطة</legend>{abilityIds.map((id) => {
-          const selected = abilities[abilityTeam].includes(id);
-          return <button key={id} type="button" className={selected ? 'selected' : ''} aria-pressed={selected} onClick={() => chooseAbility(id)}>
-            <b>{abilityLabel(id)}</b><span>{abilityCopy[id].short}</span>
-          </button>;
-        })}</fieldset>
-
-        <details className="ability-detail">
-          <summary>{abilityLabel(activeAbility)} · {activeAbility in abilityCatalog ? abilityCatalog[activeAbility as SelectableAbilityId].timing : 'غير متاحة'}</summary>
-          <p>{abilityCopy[activeAbility].detail}</p>
-        </details>
-      </section>
-
-      {!valid && <p className="form-error setup-v2-error" role="alert">كل فريق يحتاج اسم مختلف وقدرتين مختارتين.</p>}
-      <button className="button primary setup-v2-start" disabled={!valid} onClick={() => { onContinue({ teams, length, abilities }); navigate('/categories'); }}>اختاروا فئاتكم</button>
-    </section>
-  </main>;
+      <div className="setupAside" aria-hidden="true"><HeroCollage labels={false} /></div>
+    </div>
+  </SetupShell>;
 }
 
-export function CategorySetup({ draft, onStart, recentCategoryIds = [] }: { draft: SetupDraft; onStart: (selections: CategorySelections, abilities: AbilitySelections) => void; recentCategoryIds?: readonly CategoryId[] }) {
-  const navigate = useNavigate();
-  const picks = lengthOptions[draft.length].picks;
-  const [selections, setSelections] = useState<Record<TeamId, CategoryId[]>>({ blue: [], amber: [] });
-  const [lastSelected, setLastSelected] = useState<{ categoryId: CategoryId; teamId: TeamId }>();
-  const totalSelected = selections.blue.length + selections.amber.length;
-  const currentTeam: TeamId = totalSelected % 2 === 0 ? 'blue' : 'amber';
-  const complete = selections.blue.length === picks && selections.amber.length === picks;
-  const recentSet = useMemo(() => new Set(recentCategoryIds), [recentCategoryIds]);
-  const categoryCounts = useMemo(() => Object.fromEntries(categories.map((category) => [category.id, Number(selections.blue.includes(category.id)) + Number(selections.amber.includes(category.id))])), [selections]);
+/* ————————————————————————————— الفئات ————————————————————————————— */
 
-  const select = (categoryId: CategoryId) => {
-    if (selections[currentTeam].includes(categoryId) || selections[currentTeam].length >= picks) return;
-    setLastSelected({ categoryId, teamId: currentTeam });
-    setSelections((current) => ({ ...current, [currentTeam]: [...current[currentTeam], categoryId] }));
+export function CategorySetup({ draft, onChange }: { draft: SetupDraft; onChange: (draft: SetupDraft) => void }) {
+  const navigate = useNavigate();
+  const required = lengthOptions[draft.length].picks;
+  const complete = draft.categories.length === required;
+  const remaining = required - draft.categories.length;
+
+  const toggle = (id: CategoryId) => {
+    const chosen = draft.categories.includes(id);
+    if (chosen) onChange({ ...draft, categories: draft.categories.filter((item) => item !== id) });
+    else if (draft.categories.length < required) onChange({ ...draft, categories: [...draft.categories, id] });
   };
-  return <main className="category-page category-v2">
-    <header className="category-header"><AjeebhaWordmark compact /><div><span>اختيار الفئات</span><b>{arabicNumber(totalSelected)} من {arabicNumber(picks * 2)}</b></div><button className="text-button" onClick={() => navigate('/setup')}>رجوع</button></header>
-    <section className="category-studio">
-      <aside className={`pick-director ${currentTeam}`} data-testid="category-turn">
-        <span>{complete ? 'اكتملت الاختيارات' : 'الدور الآن'}</span>
-        <h1>{complete ? 'جاهزين' : teamName(draft.teams, currentTeam)}</h1>
-        <p>{complete ? <><b>{arabicNumber(picks)}</b> فئات لكل فريق</> : <>الاختيار <b>{arabicNumber(selections[currentTeam].length + 1)}</b> من {arabicNumber(picks)}</>}</p>
-        <div className="team-pick-score"><span className="blue"><i />{draft.teams[0].name}<b>{arabicNumber(selections.blue.length)}/{arabicNumber(picks)}</b></span><span className="amber"><i />{draft.teams[1].name}<b>{arabicNumber(selections.amber.length)}/{arabicNumber(picks)}</b></span></div>
-        <div className="category-ability-rail" aria-label="قدرات الفرق المختارة">
-          {(['blue', 'amber'] as const).map((id) => <section key={id} className={id}><small>{teamName(draft.teams, id)}</small><div>{draft.abilities[id].map((abilityId) => <AbilityChip key={abilityId} id={abilityId} />)}</div></section>)}
+
+  return <SetupShell step="categories">
+    <div className="center">
+      <h1 className="title brush center">{t.setup.chooseCategories}</h1>
+    </div>
+
+    <div className="categories">
+      {categoryDisplayOrder.flatMap((id) => categoryById.get(id) ?? []).map((category) => {
+        const selected = draft.categories.includes(category.id);
+        const blocked = !selected && draft.categories.length >= required;
+        return <button
+          key={category.id}
+          type="button"
+          className="category"
+          aria-pressed={selected}
+          disabled={blocked}
+          onClick={() => toggle(category.id)}
+        >
+          <span className="categoryArt"><CategoryCover id={category.id} decorative /></span>
+          <span className="categoryLabel">
+            <span className="marker" aria-hidden="true"><Icon name="check" /></span>
+            {category.name}
+          </span>
+        </button>;
+      })}
+    </div>
+
+    {/* ترتيب المرجع: زر المتابعة يمينًا، فاصل، ثم عدّاد الفئات المختارة (categories-locked.png). */}
+    <div className="selectionBar">
+      <button type="button" className="btn" disabled={!complete} onClick={() => navigate('/abilities')}>
+        {t.setup.next}<span className="arrow" aria-hidden="true"><Icon name="arrow" /></span>
+      </button>
+      <span className="count" aria-live="polite">
+        <b>{fill(t.setup.selectionCount, { count: arabicNumber(draft.categories.length) })}</b>
+        {!complete && <small>{fill(t.setup.selectionRemaining, { count: arabicNumber(remaining) })}</small>}
+      </span>
+      <button type="button" className="textlink" onClick={() => navigate('/setup')}>{t.setup.back}</button>
+    </div>
+  </SetupShell>;
+}
+
+/* ————————————————————————————— القدرات ————————————————————————————— */
+
+export function AbilitySetup({ draft, onChange }: { draft: SetupDraft; onChange: (draft: SetupDraft) => void }) {
+  const navigate = useNavigate();
+  const [team, setTeam] = useState<TeamId>('blue');
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const chosen = draft.abilities[team];
+  const complete = chosen.length === 2;
+  const teamName = draftTeamName(draft, team);
+
+  /* تبديل الفريق ينقل التركيز للعنوان كما تفرضه حركة التجهيز. */
+  const switchTeam = (next: TeamId) => {
+    setTeam(next);
+    requestAnimationFrame(() => headingRef.current?.focus());
+  };
+
+  const toggle = (id: typeof abilityOrder[number]) => {
+    const selected = chosen.includes(id);
+    const next = selected ? chosen.filter((item) => item !== id) : chosen.length < 2 ? [...chosen, id] : chosen;
+    onChange({ ...draft, abilities: { ...draft.abilities, [team]: next } });
+  };
+
+  const confirm = () => {
+    if (team === 'blue') {
+      switchTeam('amber');
+      return;
+    }
+    navigate('/ready');
+  };
+
+  return <SetupShell step="abilities">
+    <div className="center">
+      <h1 className="title brush center" tabIndex={-1} ref={headingRef}>{t.setup.chooseAbilities}</h1>
+      <p className="sub"><b>{fill(t.setup.currentTeam, { team: teamName })}</b><br />{t.abilities.onceEach}</p>
+    </div>
+
+    <div className="abilities">
+      {abilityOrder.map((id) => {
+        const meta = abilityMeta[id];
+        const selected = chosen.includes(id);
+        const blocked = !selected && chosen.length >= 2;
+        return <button
+          key={id}
+          type="button"
+          className="ability"
+          aria-pressed={selected}
+          disabled={blocked}
+          onClick={() => toggle(id)}
+        >
+          <span className="marker" aria-hidden="true"><Icon name="check" /></span>
+          <span>
+            <b className="abilityTitle">{meta.label}</b>
+            <span className="abilityDetail">{meta.detail}</span>
+          </span>
+          <span className="tile" aria-hidden="true"><Icon name={meta.icon} /></span>
+        </button>;
+      })}
+    </div>
+
+    <div className="actions">
+      <button type="button" className="btn lg" disabled={!complete} onClick={confirm}>
+        {t.abilities.lockSelection}<span className="arrow" aria-hidden="true"><Icon name="arrow" /></span>
+      </button>
+      <button type="button" className="textlink" onClick={() => team === 'amber' ? switchTeam('blue') : navigate('/categories')}>{t.setup.back}</button>
+    </div>
+  </SetupShell>;
+}
+
+/* ————————————————————————————— مراجعة التجهيز ————————————————————————————— */
+
+export function ReadySetup({ draft, onStart }: { draft: SetupDraft; onStart: () => void }) {
+  const navigate = useNavigate();
+  const rounds = lengthOptions[draft.length].rounds;
+  const categoryName = (id: CategoryId) => categoryById.get(id)?.name ?? id;
+
+  return <SetupShell>
+    <div className="center">
+      <h1 className="title brush center">{t.setup.ready}</h1>
+      <div className="readyTeams">
+        <div className="readyTeam">
+          <span>{t.setup.team1}</span>
+          <b>{draftTeamName(draft, 'blue')}</b>
         </div>
-        {complete ? <button className="button primary start-match" onClick={() => { onStart(selections, draft.abilities); navigate('/match'); }}>جهزت الفئات — ابدأوا</button> : <small>نفس الفئة مسموحة للفريقين، والتكرار القريب يظهر كتنبيه فقط.</small>}
-      </aside>
-      <div className="category-market"><div className="market-heading"><div><h2>اختاروا عالم الجولة</h2><span>كل غلاف يخبي ٢٥ تلميحًا متدرجًا.</span></div><p>الدور يتبدل تلقائيًا بين الفريقين.</p></div>
-        <div className="category-grid">{categories.map((category) => {
-          const bluePicked = selections.blue.includes(category.id);
-          const amberPicked = selections.amber.includes(category.id);
-          const owned = selections[currentTeam].includes(category.id);
-          const recent = recentSet.has(category.id);
-          const state = bluePicked && amberPicked ? 'picked-both' : bluePicked ? 'picked-blue' : amberPicked ? 'picked-amber' : '';
-          const justSelected = lastSelected?.categoryId === category.id ? `just-selected just-${lastSelected.teamId}` : '';
-          const availability = categoryCounts[category.id] === 2 ? 'اختارها الفريقان' : owned ? 'اختياركم' : categoryCounts[category.id] === 1 ? 'مختارة للخصم ومتاحة لكم' : 'متاحة';
-          return <button key={category.id} data-category={category.id} className={`category-cover ${state} ${owned ? 'owned' : ''} ${recent ? 'recent-category' : ''} ${justSelected}`} disabled={owned || complete} onClick={() => select(category.id)} aria-label={`${category.name} — ${availability}${recent ? ' — ظهرت قريبًا' : ''}`}>
-            <CategoryPhoto id={category.id} />
-            <span className="cover-index">{arabicNumber(categories.indexOf(category) + 1).padStart(2, '٠')}</span>
-            <b>{category.name}</b>
-            <small>{recent && !owned ? 'ظهرت قريبًا · ' : ''}{availability}</small>
-            {(bluePicked || amberPicked) && <span className="owner-flags" aria-label="الفرق التي اختارت الفئة">{bluePicked && <i className="blue">{draft.teams[0].name}</i>}{amberPicked && <i className="amber">{draft.teams[1].name}</i>}</span>}
-          </button>;
-        })}</div>
+        <span className="versus" aria-hidden="true">{t.setup.versus}</span>
+        <div className="readyTeam">
+          <span>{t.setup.team2}</span>
+          <b>{draftTeamName(draft, 'amber')}</b>
+        </div>
       </div>
-    </section>
-  </main>;
+
+      <div className="summary">
+        <div>{t.setup.rounds}<b>{fill(t.setup.roundsUnit, { count: arabicNumber(rounds) })}</b></div>
+        <div>{t.home.categories}<b>{draft.categories.map(categoryName).join('، ')}</b></div>
+        <div>{labels.abilities}<b>{t.abilities.onceEach}</b></div>
+      </div>
+
+      <div className="readyAbilities">
+        {(['blue', 'amber'] as const).map((id) => <div className="readyAbilityBox" key={id}>
+          <span>{draftTeamName(draft, id)}</span>
+          <ul>
+            {draft.abilities[id].map((abilityId) => <li key={abilityId}>
+              <Icon name={abilityMeta[abilityId].icon} />{abilityCatalog[abilityId].label}
+            </li>)}
+          </ul>
+        </div>)}
+      </div>
+
+      <div className="actions">
+        <button type="button" className="btn lg" onClick={() => { onStart(); navigate('/match'); }}>
+          {t.setup.startMatch}<span className="arrow" aria-hidden="true"><Icon name="arrow" /></span>
+        </button>
+        <button type="button" className="btn outline" onClick={() => navigate('/setup')}>{t.setup.edit}</button>
+      </div>
+    </div>
+  </SetupShell>;
 }

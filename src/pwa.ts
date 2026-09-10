@@ -25,8 +25,7 @@ export function matchAssetUrls(match: MatchState): string[] {
   const rounds = [match.schedule[match.roundIndex], match.schedule[match.roundIndex + 1]].filter(Boolean);
   const urls = new Set<string>();
   for (const round of rounds) {
-    urls.add(`/category-photos/${round.categoryId}-640.webp`);
-    urls.add(`/category-photos/${round.categoryId}-1280.webp`);
+    urls.add(`/category-covers/${round.categoryId}.webp`);
     const target = targetById.get(round.targetId);
     if (target) collectLocalUrls(target.hints, urls, new Set());
   }

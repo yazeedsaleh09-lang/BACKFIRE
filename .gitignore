@@ -2,9 +2,11 @@ node_modules/
 dist/
 coverage/
 test-results/
+test-results-*/
 playwright-report/
 artifacts/
 .checkpoints/
+.claude/
 public/offline-assets.json
 *.tsbuildinfo
 .env

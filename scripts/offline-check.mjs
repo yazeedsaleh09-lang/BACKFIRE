@@ -35,7 +35,7 @@ try {
     }));
   }
   await page.reload({ waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: 'كل تلميح يرفع الرهان.' }).waitFor();
+  await page.getByRole('heading', { name: 'كم تلميح تحتاجون؟' }).waitFor();
   const cacheSnapshot = await page.evaluate(async () => {
     const cacheName = (await globalThis.caches.keys()).find((name) => name.startsWith('ajeebha-shell-v'));
     if (!cacheName) return { cacheName: '', cachedPaths: [], manifestAssets: [] };
@@ -53,7 +53,7 @@ try {
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   let heading;
   try {
-    heading = await page.getByRole('heading', { name: 'كل تلميح يرفع الرهان.' }).textContent({ timeout: 10_000 });
+    heading = await page.getByRole('heading', { name: 'كم تلميح تحتاجون؟' }).textContent({ timeout: 10_000 });
   } catch (error) {
     const diagnostics = await page.evaluate(async () => ({
       body: globalThis.document.body.innerHTML.slice(0, 1_000),
@@ -66,8 +66,8 @@ try {
     throw new Error(`فشل فتح الواجهة دون اتصال. ${JSON.stringify({ browserErrors, diagnostics })}`, { cause: error });
   }
   if (!heading) throw new Error('لم تُفتح الواجهة من ذاكرة التخزين دون اتصال.');
-  const photosLoaded = await page.locator('.category-photo img').evaluateAll((images) => images.length === 3 && images.every((image) => image.complete && image.naturalWidth > 0));
-  if (!photosLoaded) throw new Error('صور الفئات الرئيسية لم تُفتح من ذاكرة التخزين دون اتصال.');
+  const heroLoaded = await page.locator('.hero-collage img').evaluateAll((images) => images.length >= 1 && images.every((image) => image.complete && image.naturalWidth > 0));
+  if (!heroLoaded) throw new Error('كولاج الرئيسية لم يُفتح من ذاكرة التخزين دون اتصال.');
   const mediaProbe = await page.evaluate(async (assets) => {
     const chosen = [
       assets.find((path) => /\.webp$/i.test(path)),

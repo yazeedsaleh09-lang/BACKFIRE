@@ -1,74 +1,110 @@
 import { expect, type Page } from '@playwright/test';
 import { categories, targets, type Target } from '../src/content';
-import { createMatch, type MatchLength, type MatchState } from '../src/game/engine';
+import { arabicNumber, fill, t } from '../src/copy';
+import { createMatch, transition, type Action, type MatchLength, type MatchState } from '../src/game/engine';
 import type { SelectableAbilityId } from '../src/game/rules';
 import type { TeamId } from '../src/game/schedule';
 
 export const storageKeys = ['ajeebha.match.v4', 'ajeebha.match.v3', 'ajeebha.match.v2', 'ajeebha.match.v1'] as const;
+
+/** النصوص المعتمدة في الواجهة (saudi-copy.json) التي تقودها الاختبارات. */
 export const labels = {
-  openAuction: 'افتحوا المزاد', auctionQuestion: 'كم تلميح يكفيكم؟',
-  firstHint: /حمّلوا أول تلميح|حملوا أول تلميح/, hintReady: 'التلميح جاهز',
-  fallbackHint: 'استخدم تلميح احتياطي', answerNow: 'نجيبها', requestHint: 'اكشفوا التلميح التالي',
-  allowHint: 'افتحوا التلميح التالي', ajeebha: 'أجيبها!', lockFirst: 'ثبّت إجابة الفريق الأول',
-  lockSecond: 'ثبّت إجابة الفريق الثاني', confirmJudgment: 'ثبّت الحكم واعرض النتيجة',
-  nextRound: /الجولة التالية|الجولة اللي بعدها/, finalResult: /شوفوا النتيجة|النتيجة النهائية/,
-  sameSetup: 'إعادة بنفس الإعداد', newMatch: 'مباراة جديدة',
+  start: 'ابدأوا اللعب',
+  next: 'متابعة',
+  lockAbilities: 'ثبّتوا الاختيار',
+  startMatch: 'ابدأوا المباراة',
+  openAuction: 'افتحوا المزاد',
+  lockOpeningBid: 'نثبت الرهان',
+  bidWith: /نراهن بـ/,
+  withdraw: 'ننسحب، المزاد لكم',
+  answerNow: 'نجيبها',
+  nextHint: 'التلميح التالي',
+  abilities: 'قدرات',
+  ajeebha: 'أجيبها',
+  keepGoing: 'كمّلوا',
+  commit: 'تمّت الإجابة',
+  nobody: 'محد',
+  nextRound: 'الجولة الجاية',
+  lastRound: 'شوفوا النتيجة',
+  undo: 'تراجع عن الحكم',
+  confirmUndo: 'نرجع للحكم',
+  hostOptions: 'خيارات المنظم',
+  backToPlay: 'رجوع للعب',
+  reviewAnswers: 'نراجع الإجابات',
+  replay: 'نلعب مرة ثانية',
 } as const;
 
+export const teamNames = { blue: 'فريق باسم عربي طويل جدًا للاختبار', amber: 'نجوم التحدي' } as const;
+
 export async function savedMatch(page: Page): Promise<MatchState> {
-  let navigationError: unknown;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      const match = await page.evaluate((keys) => {
-        for (const key of keys) {
-          const raw = localStorage.getItem(key);
-          if (!raw) continue;
-          try { return JSON.parse(raw); } catch { /* keep looking */ }
-        }
-        return undefined;
-      }, storageKeys);
-      expect(match, 'a persisted match is available').toBeTruthy();
-      return match as MatchState;
-    } catch (error) {
-      navigationError = error;
-      await page.waitForLoadState('domcontentloaded');
+  const match = await page.evaluate((keys) => {
+    for (const key of keys) {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      try { return JSON.parse(raw); } catch { /* keep looking */ }
     }
-  }
-  throw navigationError;
+    return undefined;
+  }, storageKeys);
+  expect(match, 'a persisted match is available').toBeTruthy();
+  return match as MatchState;
 }
 
 export async function expectPhase(page: Page, phase: MatchState['phase']) {
-  await expect.poll(async () => (await savedMatch(page)).phase).toBe(phase);
+  await expect.poll(async () => (await savedMatch(page)).phase, { timeout: 15_000 }).toBe(phase);
 }
 
-export async function currentTarget(page: Page): Promise<Target> {
-  const match = await savedMatch(page);
+export function targetOf(match: MatchState): Target {
   const target = targets.find((item) => item.id === match.round.schedule.targetId);
   expect(target, `target ${match.round.schedule.targetId} exists`).toBeTruthy();
   return target!;
 }
 
-export async function expectNoSecretsVisible(page: Page, target: Target) {
-  const secrets = [target.primaryAnswer, ...target.acceptedAnswers, ...target.hints.map((hint) => hint.text)]
-    .map((value) => value.trim()).filter((value) => value.length >= 6);
-  for (const secret of secrets) await expect(page.locator('body')).not.toContainText(secret);
+/** لا يظهر الجواب ولا نص تلميح غير مكشوف على الشاشة. */
+export async function expectNoAnswerLeak(page: Page, target: Target, revealed = 0) {
+  const secrets = [
+    target.primaryAnswer,
+    ...target.acceptedAnswers,
+    ...target.hints.slice(revealed).map((hint) => hint.text),
+  ].map((value) => value.trim()).filter((value) => value.length >= 6);
+  const html = await page.content();
+  for (const secret of secrets) expect(html, `leaked: ${secret}`).not.toContain(secret);
 }
 
-export function makeSeededMatch(options: {
-  length?: MatchLength; abilities?: Partial<Record<TeamId, readonly SelectableAbilityId[]>>;
-  targetId?: string; seed?: number;
+export function mediaTarget(type: string): Target {
+  const target = targets.find((item) => item.hints.some((hint) => hint.type === type && hint.media?.assetPath));
+  expect(target, `content contains a ${type} target`).toBeTruthy();
+  return target!;
+}
+
+export function textOnlyTarget(): Target {
+  const target = targets.find((item) => item.hints.every((hint) => hint.type === 'text'));
+  expect(target, 'content contains a text-only target').toBeTruthy();
+  return target!;
+}
+
+function apply(match: MatchState, actions: readonly Action[]): MatchState {
+  return actions.reduce((state, action) => transition(state, action), match);
+}
+
+export function baseMatch(options: {
+  length?: MatchLength;
+  abilities?: Partial<Record<TeamId, readonly SelectableAbilityId[]>>;
+  targetId?: string;
+  seed?: number;
 } = {}): MatchState {
   const length = options.length ?? 'quick';
-  const pickCount = length === 'quick' ? 3 : length === 'standard' ? 4 : 5;
-  const categoryIds = categories.slice(0, pickCount).map((category) => category.id);
+  const picks = length === 'quick' ? 3 : length === 'standard' ? 4 : 5;
+  const categoryIds = categories.slice(0, picks).map((category) => category.id);
   let match = createMatch({
-    teams: [{ id: 'blue', name: 'فريق باسم عربي طويل' }, { id: 'amber', name: 'نجوم التحدي' }],
-    length, selections: { blue: categoryIds, amber: categoryIds },
+    teams: [{ id: 'blue', name: teamNames.blue }, { id: 'amber', name: teamNames.amber }],
+    length,
+    selections: { blue: categoryIds, amber: categoryIds },
     abilities: {
       blue: options.abilities?.blue ?? ['riskBonus', 'lockCut'],
-      amber: options.abilities?.amber ?? ['revealNext', 'replaceTarget'],
+      amber: options.abilities?.amber ?? ['revealNext', 'extraTime'],
     },
-    seed: options.seed ?? 112358, recentTargetIds: [],
+    seed: options.seed ?? 112358,
+    recentTargetIds: [],
   });
   if (options.targetId) {
     const target = targets.find((item) => item.id === options.targetId);
@@ -81,105 +117,146 @@ export function makeSeededMatch(options: {
   return match;
 }
 
-export async function gotoSeededMatch(page: Page, match: MatchState) {
+/** يبني حالة المحرك عند مرحلة محددة بأفعال حقيقية، بلا تعديل يدوي على الحالة. */
+export function stateAt(phase: MatchState['phase'], options: Parameters<typeof baseMatch>[0] & { bid?: 1 | 2 | 3 | 4 | 5; reveal?: number } = {}): MatchState {
+  const bid = options.bid ?? 3;
+  let match = baseMatch(options);
+  if (phase === 'roundIntro') return match;
+
+  match = transition(match, { type: 'OPEN_AUCTION' });
+  if (phase === 'auction') return match;
+
+  const bidder = match.auction.turnTeamId;
+  match = apply(match, [
+    { type: 'PLACE_BID', teamId: bidder, clues: bid },
+    { type: 'PASS', teamId: bidder === 'blue' ? 'amber' : 'blue' },
+  ]);
+  if (phase === 'bidLocked') return match;
+
+  match = transition(match, { type: 'REQUEST_FIRST_HINT' });
+  if (phase === 'hintLoading') return match;
+
+  match = transition(match, { type: 'HINT_READY' });
+  while (match.round.revealedClues < (options.reveal ?? 1)) {
+    match = transition(match, { type: 'REQUEST_NEXT_HINT' });
+    if (match.phase === 'ajeebhaWindow') match = transition(match, { type: 'ALLOW_NEXT_HINT' });
+    match = transition(match, { type: 'HINT_READY' });
+  }
+  if (phase === 'mainAttempt') return match;
+
+  if (phase === 'ajeebhaWindow') return transition(match, { type: 'REQUEST_NEXT_HINT' });
+
+  match = transition(match, { type: 'START_SPOKEN_ANSWER' });
+  if (phase === 'spokenAnswerFirst') return match;
+
+  match = transition(match, { type: 'LOCK_FIRST_ANSWER' });
+  if (phase === 'spokenAnswerSecond') return match;
+
+  match = transition(match, { type: 'LOCK_SECOND_ANSWER' });
+  if (phase === 'hostJudgment') return match;
+
+  match = apply(match, [
+    { type: 'MARK_ANSWER', slot: 'first', correct: true },
+    { type: 'MARK_ANSWER', slot: 'second', correct: false },
+    { type: 'CONFIRM_JUDGMENT' },
+  ]);
+  if (phase === 'roundResult') return match;
+
+  throw new Error(`stateAt does not build ${phase}`);
+}
+
+/** نتيجة خاطئة: لا أحد أجاب صحيحًا. */
+export function failedRoundState(options: Parameters<typeof baseMatch>[0] = {}): MatchState {
+  const match = stateAt('hostJudgment', options);
+  return apply(match, [
+    { type: 'MARK_ANSWER', slot: 'first', correct: false },
+    { type: 'MARK_ANSWER', slot: 'second', correct: false },
+    { type: 'CONFIRM_JUDGMENT' },
+  ]);
+}
+
+/** انتهاء المهلة لكلا الفريقين: يصل التحكيم بحالة «خلص الوقت». */
+export function timedOutState(options: Parameters<typeof baseMatch>[0] & { bid?: 1 | 2 | 3 | 4 | 5 } = {}): MatchState {
+  const match = stateAt('spokenAnswerFirst', options);
+  return apply(match, [
+    { type: 'LOCK_FIRST_ANSWER', timedOut: true },
+    { type: 'LOCK_SECOND_ANSWER', timedOut: true },
+  ]);
+}
+
+/** يلعب المباراة كاملة عبر المحرك؛ يستخدم لبناء الختام وجولة الحسم. */
+export function playWholeMatch(options: { draw?: boolean } = {}): MatchState {
+  let match = baseMatch();
+  for (let round = 0; round < match.schedule.length; round += 1) {
+    const bidder = match.auction.turnTeamId;
+    match = apply(match, [
+      { type: 'OPEN_AUCTION' },
+      { type: 'PLACE_BID', teamId: bidder, clues: 3 },
+      { type: 'PASS', teamId: bidder === 'blue' ? 'amber' : 'blue' },
+      { type: 'REQUEST_FIRST_HINT' },
+      { type: 'HINT_READY' },
+      { type: 'START_SPOKEN_ANSWER' },
+      { type: 'LOCK_FIRST_ANSWER' },
+      { type: 'LOCK_SECOND_ANSWER' },
+      { type: 'MARK_ANSWER', slot: 'first', correct: !options.draw && round % 2 === 0 },
+      { type: 'MARK_ANSWER', slot: 'second', correct: false },
+      { type: 'CONFIRM_JUDGMENT' },
+      { type: 'NEXT_ROUND' },
+    ]);
+  }
+  return match;
+}
+
+export async function seedMatch(page: Page, match: MatchState, route: '/match' | '/results' = '/match', resume = true) {
   await page.goto('/');
   await page.evaluate(({ keys, seeded }) => {
     for (const key of keys) localStorage.removeItem(key);
+    sessionStorage.removeItem('ajeebha.demo.v1');
     localStorage.setItem('ajeebha.match.v4', JSON.stringify(seeded));
   }, { keys: storageKeys, seeded: match });
-  await page.goto('/match');
-  await expect(page).toHaveURL(match.phase === 'results' ? /\/(?:match|results)$/ : /\/match$/);
+  await page.goto(route);
+  await page.waitForSelector('.screen.match');
+  /* سياسة الحفظ توقف المباراة عند الاستعادة؛ نستأنف قبل قياس الحالة. */
+  if (resume) await resumeIfPaused(page);
+  await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
 }
 
-export async function setupMatchViaUi(page: Page, length: 'سريعة' | 'وسط' | 'طويلة') {
-  await page.goto('/setup');
-  await page.getByLabel(/الفريق الأول/).fill('فريق باسم عربي طويل');
-  await page.getByLabel(/الفريق الثاني/).fill('نجوم التحدي');
-  await page.getByRole('radio', { name: new RegExp(length) }).check();
-  await page.getByRole('button', { name: 'اختاروا فئاتكم' }).click();
-  const picks = length === 'سريعة' ? 6 : length === 'وسط' ? 8 : 10;
-  for (let index = 0; index < picks; index += 1) await page.getByRole('button', { name: /متاحة/ }).first().click();
-  await page.getByRole('button', { name: /جهزت الفئات/ }).click();
-  await expect(page).toHaveURL(/\/match$/);
-}
-
-export async function openAuction(page: Page) {
-  const target = await currentTarget(page);
-  await expectNoSecretsVisible(page, target);
-  await page.getByRole('button', { name: labels.openAuction }).click();
-  await expect(page.getByRole('heading', { name: labels.auctionQuestion })).toBeVisible();
-  await expectNoSecretsVisible(page, target);
-}
-
-export async function lockBid(page: Page, hints: 1 | 2 | 3 | 4 | 5) {
-  await page.locator(`[data-bid="${hints}"]`).click();
-  await page.getByRole('button', { name: 'ننسحب' }).click();
-  await expectPhase(page, 'bidLocked');
-}
-
-export async function prepareHint(page: Page, fallback = false) {
-  if ((await savedMatch(page)).phase === 'bidLocked') await page.getByRole('button', { name: labels.firstHint }).click();
-  await expectPhase(page, 'hintLoading');
-  await expect(page.getByRole('heading', { name: /التلميح(?: [٠-٩\d]+)? يتحضّر/ })).toBeVisible();
-  await page.getByRole('button', { name: fallback ? labels.fallbackHint : labels.hintReady }).click();
-  if (fallback && (await savedMatch(page)).phase === 'hintLoading') {
-    await page.getByRole('button', { name: labels.hintReady }).click();
+/** ينزل بالمزاد من ٥ إلى الرقم المطلوب عبر دوائر الأرقام وزر الرهان. */
+export async function lowerBidTo(page: Page, target: number) {
+  for (let value = 5; value >= target; value -= 1) {
+    await page.getByRole('radio', { name: fill(t.round.bidOption, { hints: arabicNumber(value) }), exact: true }).click();
+    const opening = value === 5;
+    await page.getByRole('button', { name: opening ? labels.lockOpeningBid : labels.bidWith }).click();
   }
-  await expectPhase(page, 'mainAttempt');
-  await expect(page.locator('input[name="captain-answer"]')).toHaveCount(0);
 }
 
-export async function startNormalAnswers(page: Page) {
-  await page.getByRole('button', { name: labels.answerNow }).click();
-  await expectPhase(page, 'spokenAnswerFirst');
+export async function resumeIfPaused(page: Page) {
+  const pauseDialog = page.getByRole('dialog').filter({ hasText: 'خذوا راحتكم' });
+  if (await pauseDialog.count() === 0) return;
+  await pauseDialog.getByRole('button', { name: labels.keepGoing, exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'خذوا راحتكم' })).toHaveCount(0);
 }
 
-export async function lockBothAnswers(page: Page) {
-  await page.getByRole('button', { name: labels.lockFirst }).click();
-  await expectPhase(page, 'spokenAnswerSecond');
-  await page.getByRole('button', { name: labels.lockSecond }).click();
-  await expectPhase(page, 'hostJudgment');
-}
+/** يمر بالتجهيز من الواجهة كما يفعل زائر جديد. */
+export async function setupViaUi(page: Page, rounds: '٦' | '٨' | '١٠' = '٦') {
+  await page.goto('/setup');
+  await page.getByRole('textbox').first().fill(teamNames.blue);
+  await page.getByRole('textbox').nth(1).fill(teamNames.amber);
+  await page.getByRole('radio', { name: fill(t.setup.roundsOption, { count: rounds }), exact: true }).click();
+  await page.getByRole('button', { name: labels.next }).click();
 
-export async function markJudgment(page: Page, firstCorrect: boolean, secondCorrect: boolean) {
-  const cards = page.locator('.judgment-teams article');
-  await cards.nth(0).getByRole('button', { name: firstCorrect ? 'صحيح' : 'خطأ', exact: true }).click();
-  await cards.nth(1).getByRole('button', { name: secondCorrect ? 'صحيح' : 'خطأ', exact: true }).click();
-  await page.getByRole('button', { name: labels.confirmJudgment }).click();
-  await expectPhase(page, 'roundResult');
-}
+  const picks = rounds === '٦' ? 3 : rounds === '٨' ? 4 : 5;
+  for (let index = 0; index < picks; index += 1) {
+    await page.locator('.category:not([aria-pressed="true"]):not(:disabled)').first().click();
+  }
+  await page.getByRole('button', { name: labels.next }).click();
 
-export async function resolveNormalRound(page: Page, firstCorrect = true, secondCorrect = false) {
-  await startNormalAnswers(page); await lockBothAnswers(page); await markJudgment(page, firstCorrect, secondCorrect);
-}
-
-export async function enterAjeebha(page: Page) {
-  await page.getByRole('button', { name: labels.requestHint }).click();
-  await expectPhase(page, 'ajeebhaWindow');
-  await page.locator('.cut-button').click();
-  await expectPhase(page, 'spokenAnswerFirst');
-}
-
-export async function resolveAjeebhaRound(page: Page, challengerCorrect: boolean, activeCorrect: boolean) {
-  await enterAjeebha(page); await lockBothAnswers(page); await markJudgment(page, challengerCorrect, activeCorrect);
-}
-
-export async function playRound(page: Page, options: {
-  bid?: 1 | 2 | 3 | 4 | 5; firstCorrect?: boolean; secondCorrect?: boolean; ajeebha?: boolean; fallback?: boolean;
-} = {}) {
-  await openAuction(page); await lockBid(page, options.bid ?? (options.ajeebha ? 2 : 1));
-  await prepareHint(page, options.fallback);
-  if (options.ajeebha) await resolveAjeebhaRound(page, options.firstCorrect ?? true, options.secondCorrect ?? false);
-  else await resolveNormalRound(page, options.firstCorrect ?? true, options.secondCorrect ?? false);
-}
-
-export async function scores(page: Page) {
-  const match = await savedMatch(page);
-  return { blue: match.teams.blue.score, amber: match.teams.amber.score };
-}
-
-export function mediaTarget(type: string): Target {
-  const target = targets.find((item) => item.hints.some((hint) => hint.type === type && hint.media?.assetPath));
-  expect(target, `content contains a ${type} target`).toBeTruthy();
-  return target!;
+  for (let team = 0; team < 2; team += 1) {
+    await page.locator('.ability').nth(0).click();
+    await page.locator('.ability').nth(1).click();
+    await page.getByRole('button', { name: labels.lockAbilities }).click();
+  }
+  await expect(page).toHaveURL(/\/ready$/);
+  await page.getByRole('button', { name: labels.startMatch }).click();
+  await expect(page).toHaveURL(/\/match$/);
 }

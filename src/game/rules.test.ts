@@ -7,11 +7,12 @@ describe('V4 rules', () => {
     expect(defaultRules).toMatchObject({ thinkingSeconds: 30, ajeebhaDecisionSeconds: 5, spokenAnswerSeconds: 10 });
   });
 
-  it('offers only the four answer-safe V4 abilities', () => {
+  it('offers only the four answer-safe V4.1 abilities with truthful names', () => {
     expect(Object.values(abilityCatalog).map((ability) => ability.label)).toEqual([
-      'دبل النقاط', 'الأولوية لنا', 'تلميح زيادة', 'غيّر الهدف',
+      'نزيدها +٢', 'الأولوية لنا', 'تلميح زيادة', 'وقت زيادة',
     ]);
     expect(abilityCatalog).not.toHaveProperty('secondChance');
+    expect(abilityCatalog).not.toHaveProperty('replaceTarget');
   });
 
   it('rejects invalid bids', () => {

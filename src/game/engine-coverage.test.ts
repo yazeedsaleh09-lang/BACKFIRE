@@ -8,7 +8,7 @@ const other = (teamId: TeamId): TeamId => teamId === 'blue' ? 'amber' : 'blue';
 
 function makeMatch(abilities: Record<TeamId, readonly [SelectableAbilityId, SelectableAbilityId]> = {
   blue: ['riskBonus', 'lockCut'],
-  amber: ['revealNext', 'replaceTarget'],
+  amber: ['revealNext', 'extraTime'],
 }) {
   return createMatch({
     teams: [{ id: 'blue', name: 'الصقور' }, { id: 'amber', name: 'النشامى' }],
@@ -178,13 +178,10 @@ describe('engine compatibility and defensive V4 paths', () => {
     expect(transition({ ...paused, phaseBeforePause: undefined }, { type: 'RESUME' }).phase).toBe('roundIntro');
   });
 
-  it('rejects ability misuse and supports target replacement ability', () => {
-    const match = makeMatch({ blue: ['replaceTarget', 'riskBonus'], amber: ['replaceTarget', 'lockCut'] });
+  it('rejects ability misuse and retires the player replaceTarget path', () => {
+    const match = makeMatch();
     const owner = match.round.schedule.ownerTeamId;
-    expect(() => transition(match, { type: 'USE_ABILITY', teamId: other(owner), abilityId: 'replaceTarget', replacement: replacementFor(match) })).toThrow(/لمالك/);
-    expect(() => transition(match, { type: 'USE_ABILITY', teamId: owner, abilityId: 'replaceTarget' })).toThrow(/بديل/);
-    const replaced = transition(match, { type: 'USE_ABILITY', teamId: owner, abilityId: 'replaceTarget', replacement: replacementFor(match) });
-    expect(replaced.teams[owner].abilities.replaceTarget?.used).toBe(true);
+    expect(() => transition(match, { type: 'USE_ABILITY', teamId: owner, abilityId: 'replaceTarget', replacement: replacementFor(match) })).toThrow(/غير متاحة/);
 
     const ready = revealFirst(makeMatch({ blue: ['revealNext', 'riskBonus'], amber: ['revealNext', 'lockCut'] }), 3);
     const active = ready.round.attemptTeamId!;
@@ -215,7 +212,7 @@ describe('engine compatibility and defensive V4 paths', () => {
   });
 
   it('covers risk bonus restrictions and wrong-first penalties', () => {
-    const ready = revealFirst(makeMatch({ blue: ['riskBonus', 'lockCut'], amber: ['riskBonus', 'replaceTarget'] }), 1);
+    const ready = revealFirst(makeMatch({ blue: ['riskBonus', 'lockCut'], amber: ['riskBonus', 'extraTime'] }), 1);
     expect(() => transition(ready, { type: 'USE_ABILITY', teamId: ready.round.attemptTeamId!, abilityId: 'riskBonus' })).toThrow(/قبل تثبيت/);
 
     let first = transition(ready, { type: 'START_SPOKEN_ANSWER' });
@@ -251,7 +248,7 @@ describe('engine compatibility and defensive V4 paths', () => {
   });
 
   it('restarts and skips rounds by abandoning used abilities and score', () => {
-    let match = revealFirst(makeMatch({ blue: ['lockCut', 'riskBonus'], amber: ['lockCut', 'replaceTarget'] }), 2);
+    let match = revealFirst(makeMatch({ blue: ['lockCut', 'riskBonus'], amber: ['lockCut', 'extraTime'] }), 2);
     const active = match.round.attemptTeamId!;
     match = transition(match, { type: 'USE_ABILITY', teamId: active, abilityId: 'lockCut' });
     const scored = markBoth(spokenJudgment(match), true, false);
@@ -293,7 +290,7 @@ describe('engine compatibility and defensive V4 paths', () => {
   });
 
   it('covers fallback defaults for recovered engine states', () => {
-    const ready = revealFirst(makeMatch({ blue: ['riskBonus', 'lockCut'], amber: ['riskBonus', 'replaceTarget'] }), 1);
+    const ready = revealFirst(makeMatch({ blue: ['riskBonus', 'lockCut'], amber: ['riskBonus', 'extraTime'] }), 1);
     const active = ready.round.attemptTeamId!;
 
     const armedPreFlow = { ...ready, round: { ...ready.round, activeAbilityId: 'riskBonus' as const } };
@@ -317,7 +314,7 @@ describe('engine compatibility and defensive V4 paths', () => {
   });
 
   it('covers compatibility scoring and correction fallback branches', () => {
-    const ready = revealFirst(makeMatch({ blue: ['riskBonus', 'lockCut'], amber: ['riskBonus', 'replaceTarget'] }), 2);
+    const ready = revealFirst(makeMatch({ blue: ['riskBonus', 'lockCut'], amber: ['riskBonus', 'extraTime'] }), 2);
     const window = transition(ready, { type: 'REQUEST_NEXT_HINT' });
     const challenger = other(window.round.attemptTeamId!);
     const activated = transition(window, { type: 'ACTIVATE_AJEEBHA', teamId: challenger });
@@ -378,7 +375,7 @@ describe('engine compatibility and defensive V4 paths', () => {
   });
 
   it('covers abandoned rounds with already-missing ability records', () => {
-    const ready = revealFirst(makeMatch({ blue: ['lockCut', 'riskBonus'], amber: ['lockCut', 'replaceTarget'] }), 2);
+    const ready = revealFirst(makeMatch({ blue: ['lockCut', 'riskBonus'], amber: ['lockCut', 'extraTime'] }), 2);
     const active = ready.round.attemptTeamId!;
     const used = transition(ready, { type: 'USE_ABILITY', teamId: active, abilityId: 'lockCut' });
     const missingAbility = {

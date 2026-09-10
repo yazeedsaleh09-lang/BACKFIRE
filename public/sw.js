@@ -97,7 +97,7 @@ async function cacheFirst(request) {
     const response = await fetch(request);
     if (response.ok && new URL(request.url).origin === self.location.origin && !request.headers.has('range')) {
       const path = new URL(request.url).pathname;
-      const cache = await caches.open(path.startsWith('/v3-media/') || path.startsWith('/category-photos/') ? MATCH_CACHE : CACHE);
+      const cache = await caches.open(path.startsWith('/v3-media/') || path.startsWith('/category-covers/') ? MATCH_CACHE : CACHE);
       await cache.put(request, response.clone());
     }
     return response;

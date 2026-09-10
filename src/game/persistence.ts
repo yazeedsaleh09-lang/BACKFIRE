@@ -129,12 +129,24 @@ function migrateToV4(match: MatchState): MatchState {
     return source.map((id) => migrateCategoryId(id) as typeof id);
   };
   const teams = { blue: migrateTeam('blue'), amber: migrateTeam('amber') };
-  const abilityReselection = sourceVersion < 4 ? {
-    blue: Object.keys(teams.blue.abilities).length < rules.maxAbilitiesPerTeam,
-    amber: Object.keys(teams.amber.abilities).length < rules.maxAbilitiesPerTeam,
-  } : match.abilityReselection;
+  // Retired abilities (secondChance in V4, replaceTarget in V4.1) are filtered by
+  // migrateTeam; any resulting shortage requires reselection regardless of the
+  // snapshot version, so V4 saves holding replaceTarget migrate safely too.
+  const abilityReselection = {
+    blue: Object.keys(teams.blue.abilities).length < rules.maxAbilitiesPerTeam || Boolean(match.abilityReselection?.blue),
+    amber: Object.keys(teams.amber.abilities).length < rules.maxAbilitiesPerTeam || Boolean(match.abilityReselection?.amber),
+  };
   const needsAbilityReselection = Boolean(abilityReselection && Object.values(abilityReselection).some(Boolean));
-  const unsafeRecovery = sourceVersion < 4 && unsafeLegacyPhases.has(match.phase);
+  const revealedClues = preAuctionSafetyReset ? 0 : match.round.revealedClues ?? 0;
+  const hintLoadingPhase = [migratedPhase, migratedPhaseBeforePause].includes('hintLoading');
+  /* تحميل تلميح سادس مستحيل: حفظ كهذا تالف ويُستعاد من مقدمة الجولة بدل رمي «ترتيب التلميحات غير صالح». */
+  const corruptHintLoading = hintLoadingPhase && revealedClues >= 5;
+  const unsafeRecovery = (sourceVersion < 4 && unsafeLegacyPhases.has(match.phase)) || corruptHintLoading;
+  const safeRestore = !unsafeRecovery && !needsAbilityReselection;
+  /* تحميل التلميح حالة قانونية قابلة للاستعادة: رقم التلميح المعلّق هو دائمًا المكشوف + ١ (القيمة المحفوظة
+     تُهمل إن خالفت ذلك) حتى لا يرمي HINT_READY/HINT_FAILED بعد إعادة التحميل. */
+  const hintLoadingRestore = safeRestore && hintLoadingPhase;
+  const pendingHintNumber = hintLoadingRestore ? revealedClues + 1 : undefined;
   return {
     ...match,
     version: 4,
@@ -156,9 +168,9 @@ function migrateToV4(match: MatchState): MatchState {
     round: {
       ...match.round,
       schedule: roundSchedule,
-      revealedClues: preAuctionSafetyReset ? 0 : match.round.revealedClues,
-      pendingHintNumber: undefined,
-      hintLoadStatus: match.round.hintLoadStatus ?? 'idle',
+      revealedClues,
+      pendingHintNumber,
+      hintLoadStatus: hintLoadingRestore ? 'loading' : match.round.hintLoadStatus ?? 'idle',
       hintLockRemaining: match.round.hintLockRemaining ?? 0,
       cutTimerRemaining: match.round.cutTimerRemaining ?? (interruptionActive ? rules.ajeebhaAnswerSeconds : undefined),
       ajeebhaUsed: match.round.ajeebhaUsed ?? Boolean(failedAjeebhaTeamId),

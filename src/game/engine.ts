@@ -509,11 +509,14 @@ function executeAbility(state: MatchState, action: Extract<ActionPayload, { type
       const consumed = consumeAbility(updateRound(state, { value }), action.teamId, action.abilityId);
       return openNextHintDecision(consumed, state.round.revealedClues + 1);
     }
+    case 'extraTime': {
+      ensure(state, ['mainAttempt'], action.type);
+      ensureControllingTeam(state, action.teamId);
+      const extended = updateRound(state, { timerRemaining: state.round.timerRemaining + state.rules.extraTimeSeconds });
+      return consumeAbility(extended, action.teamId, action.abilityId);
+    }
     case 'replaceTarget':
-      ensure(state, ['roundIntro', 'preAuction'], action.type);
-      if (action.teamId !== state.round.schedule.ownerTeamId) throw new Error('غيّر الهدف متاحة لمالك الفئة فقط.');
-      if (!action.replacement) throw new Error('لا يوجد هدف بديل.');
-      return consumeAbility(replaceRoundTarget(state, action.replacement), action.teamId, action.abilityId);
+      throw new Error('غيّر الهدف صارت من أدوات المنظّم في V4.1؛ استخدموا خيارات الجولة.');
     case 'secondChance':
       throw new Error('راجع جوابك غير متاحة في V4.');
   }
@@ -523,10 +526,10 @@ function armRiskBonus(state: MatchState, teamId: TeamId, abilityId: AbilityId): 
   const flow = state.round.answerFlow;
   if (flow) {
     const speaker = state.phase === 'spokenAnswerFirst' || state.phase === 'ajeebhaAttempt' ? flow.firstTeamId : state.phase === 'spokenAnswerSecond' ? flow.secondTeamId : undefined;
-    if (speaker !== teamId) throw new Error('دبل النقاط للفريق الذي يثبت إجابته الآن.');
+    if (speaker !== teamId) throw new Error('نزيدها +٢ للفريق الذي يثبت إجابته الآن.');
     return consumeAbility(updateRound(state, { answerFlow: { ...flow, riskTeamIds: [...new Set([...flow.riskTeamIds, teamId])] } }), teamId, abilityId);
   }
-  throw new Error('دبل النقاط تستخدم قبل تثبيت الإجابة المنطوقة مباشرة.');
+  throw new Error('نزيدها +٢ تستخدم قبل تثبيت الإجابة المنطوقة مباشرة.');
 }
 
 function replaceWithBackupTarget(state: MatchState, replacement: ScheduleRound, reason = 'host-backup-target'): MatchState {

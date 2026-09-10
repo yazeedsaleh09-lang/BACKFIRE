@@ -3,12 +3,19 @@ import { basename, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const excludedFiles = new Set(['offline-assets.json', 'sw.js']);
-const shellRootFiles = new Set(['index.html', 'icon.svg', 'manifest.webmanifest']);
+// أيقونات التطبيق المعلنة في manifest.webmanifest وindex.html جزء من الغلاف حتى تعمل التثبيت والتشغيل دون اتصال
+const shellRootFiles = new Set([
+  'index.html', 'icon.svg', 'manifest.webmanifest',
+  'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
+]);
 const shellDirectories = new Set(['audio', 'fonts']);
 const shellIdentityFiles = new Set([
-  'category-photos/anime-640.webp', 'category-photos/anime-1280.webp',
-  'category-photos/saudi-640.webp', 'category-photos/saudi-1280.webp',
-  'category-photos/football-640.webp', 'category-photos/football-1280.webp',
+  // كولاج الرئيسية هو هوية الشاشة الأولى في V5 ولازم يفتح دون اتصال
+  'brand/hero-collage.webp', 'brand/hero-collage-1000.webp',
+  // أغلفة الفئات التسعة مستخرجة من المرجع المقفل وتظهر في التجهيز والتيزر
+  'category-covers/saudi.webp', 'category-covers/football.webp', 'category-covers/screen.webp',
+  'category-covers/games.webp', 'category-covers/anime.webp', 'category-covers/brands.webp',
+  'category-covers/food.webp', 'category-covers/general.webp', 'category-covers/islamic.webp',
 ]);
 
 export async function listPublicAssets(publicRoot) {

@@ -6,7 +6,7 @@ const input = {
   teams: [{ id: 'blue' as const, name: 'الصقور' }, { id: 'amber' as const, name: 'النشامى' }] as const,
   length: 'quick' as const,
   selections: { blue: ['saudi', 'football', 'general'], amber: ['games', 'food', 'brands'] } as const,
-  abilities: { blue: ['riskBonus', 'lockCut'], amber: ['replaceTarget', 'revealNext'] } as const,
+  abilities: { blue: ['riskBonus', 'lockCut'], amber: ['extraTime', 'revealNext'] } as const,
   seed: 77,
 };
 

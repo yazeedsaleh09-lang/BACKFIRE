@@ -8,6 +8,9 @@ import { islamicTargets } from './categories/islamic';
 import { saudiTargets } from './categories/saudi';
 import { screenTargets } from './categories/screen';
 import { expandedSeeds } from './expanded';
+import { cultureSeeds } from './expanded-culture';
+import { playSeeds } from './expanded-play';
+import { dailySeeds } from './expanded-daily';
 import { mediaByTarget, type ClientMediaRecord } from './media-map.generated';
 import { researchedSourceByTarget } from './researched-sources.generated';
 import type { ContentBankV3, HintMediaV3, HintType, OrderedHintsV3, SourceReferenceV2 } from './schema';
@@ -56,7 +59,7 @@ const legacySeeds: readonly TargetSeed[] = [
   ...islamicTargets,
 ] as readonly TargetSeed[];
 
-const allSeeds = [...legacySeeds, ...expandedSeeds] as const;
+const allSeeds = [...legacySeeds, ...expandedSeeds, ...cultureSeeds, ...playSeeds, ...dailySeeds] as const;
 
 function sourceIdsFor(seed: TargetSeed): readonly string[] {
   return seed.sources.map((_, index) => `source-${seed.id}-${index + 1}`);
@@ -140,7 +143,7 @@ export const contentSources: readonly SourceReferenceV2[] = targets.flatMap((tar
 export const contentBankV3: ContentBankV3 = {
   version: 3,
   generatedAt: '2026-08-26',
-  categories: categories.map((category) => ({ ...category, expectedTargetCount: 25 })),
+  categories: categories.map((category) => ({ ...category, expectedTargetCount: 45 })),
   targets,
   sources: contentSources,
 };

@@ -11,7 +11,7 @@ function readyMatch(bid: Bid): MatchState {
     teams: [{ id: 'blue', name: 'الصقور' }, { id: 'amber', name: 'النشامى' }],
     length: 'quick',
     selections: { blue: ['saudi', 'football', 'general'], amber: ['games', 'food', 'brands'] },
-    abilities: { blue: ['riskBonus', 'lockCut'], amber: ['revealNext', 'replaceTarget'] },
+    abilities: { blue: ['riskBonus', 'lockCut'], amber: ['revealNext', 'extraTime'] },
     seed: 41,
   });
   state = transition(state, { type: 'OPEN_AUCTION' });

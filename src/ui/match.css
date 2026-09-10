@@ -1,0 +1,2102 @@
+/* أجيبها V5 — مسرح المباراة.
+   القياسات من Ajeebha-V5-Identity-Completion/design-source/style.css،
+   والتفاصيل البصرية (قص الورق، السهم، ترتيب المزاد) من screens/*.png.
+   لا شريط أزرق سفلي: النتائج في الرأس وحده.
+
+   مقاس المرجع 1672×941: كل حالة تُصمَّم لتملأ المسرح وتُقرأ من مسافة التلفاز. */
+
+
+/* ————————————————————————————— نص التلميح ————————————————————————————— */
+
+/* بلا وسيط: ٧٢px على ثلاثة أسطر في ~٨٠٠px (text-hint.png)؛ النص الطويل ينزل درجة ليبقى ضمن المسرح. */
+.clue {
+  font-size: 70px;
+  font-weight: 700;
+  line-height: 1.42;
+  max-width: 1040px;
+  margin: 8px auto;
+  letter-spacing: -1px;
+  text-wrap: balance;
+}
+
+.clue.long {
+  font-size: 54px;
+  line-height: 1.42;
+}
+
+/* هيكل التلميح أثناء تحضير الوسيط: ثلاثة أسطر عاجية بمقاس النص، لا نص بديل ولا صفحة. */
+.clue-skeleton {
+  display: grid;
+  gap: 22px;
+  width: min(100%, 700px);
+  margin: 30px auto 26px;
+}
+
+.clue-skeleton i {
+  display: block;
+  height: 44px;
+  border-radius: 8px;
+  background: #e9e5da;
+}
+
+.clue-skeleton i:nth-child(2) {
+  width: 86%;
+  justify-self: center;
+}
+
+.clue-skeleton i:nth-child(3) {
+  width: 58%;
+  justify-self: center;
+}
+
+.hintCopy.loading .playRow .btn,
+.hintCopy.loading .abilityChip {
+  pointer-events: none;
+}
+
+/* بلا وسيط: المسرح كله في المنتصف (text-hint.png). مع الوسيط: العمود الأيمن ٦٥٠px ومحتواه
+   في منتصفه أيضًا (image-hint.png: التلميح والدوائر متمركزان في العمود). */
+.hintCopy {
+  text-align: center;
+}
+
+.hintStage > .hintCopy {
+  text-align: center;
+}
+
+.hintStage .clue {
+  margin-inline: auto;
+  text-align: center;
+  font-size: 62px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.hintStage .clue.long {
+  font-size: 48px;
+}
+
+/* صف العدّاد والقيمة فوق التلميح */
+.hintMeta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+/* مع الوسيط: العدّاد يمينًا والشارة يسارًا يملآن العمود (image-hint.png). */
+.hintStage .hintMeta {
+  justify-content: space-between;
+}
+
+.hintMeta .count {
+  font-size: 24px;
+  color: var(--ink);
+  border-inline-end: 1px solid var(--line);
+  padding-inline-end: 26px;
+}
+
+.hintMeta .badge {
+  gap: 12px;
+  font-size: 23px;
+  padding: 7px 22px;
+}
+
+.hintMeta .badge .icon {
+  width: 28px;
+  height: 28px;
+  color: var(--gold);
+}
+
+/* ————————————————————————————— دوائر التلميحات ————————————————————————————— */
+
+.hintRow {
+  display: flex;
+  justify-content: center;
+  gap: 50px;
+  margin: 10px 0 8px;
+  padding: 0;
+}
+
+.hintCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hintCell small {
+  font-size: 19px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.hint {
+  border: 1.5px solid #a8b2ba;
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 32px;
+  font-weight: 700;
+  background: transparent;
+  transition: background-color var(--d-hint) var(--ease), color var(--d-hint) var(--ease), border-color var(--d-hint) var(--ease);
+}
+
+.hint.current {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.hint.revealed {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.hint.locked {
+  color: #77818a;
+  background: #ecebe6;
+  border-color: #d8d8d1;
+}
+
+.hint .icon {
+  width: 26px;
+  height: 26px;
+}
+
+/* ————————————————————————————— حلقة الوقت ————————————————————————————— */
+
+.clock {
+  position: relative;
+  height: 106px;
+  width: 106px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 18px auto;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.05;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* آخر خمس ثوانٍ (من المحرك): الحلقة تحمرّ والرقم ينبض مع كل نبضة؛ لا مؤقّت CSS ولا اهتزاز شامل. */
+.clock.urgent::before {
+  background: conic-gradient(var(--error) calc(var(--p, 1) * 360deg), #d9dad5 0);
+}
+
+.clock.urgent > span {
+  color: var(--error);
+  animation: pop var(--d-select) var(--ease);
+}
+
+/* الحلقة تُقاد بنسبة المحرك وحده عبر --p، لا بمؤقّت CSS مستقل. */
+.clock::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--gold) calc(var(--p, 1) * 360deg), #d9dad5 0);
+}
+
+.clock::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.clock > * {
+  position: relative;
+  z-index: 1;
+}
+
+.clock small {
+  font-size: 17px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.clock.flat::before {
+  background: #d9dad5;
+}
+
+/* ————————————————————————————— صف التحكم ————————————————————————————— */
+
+.playRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.hintStage .playRow {
+  justify-content: center;
+  gap: 22px;
+  flex-wrap: nowrap;
+}
+
+/* «نجيبها» ٢٦٥px و«التلميح التالي» ٣٠٠px بلا وسيط (text-hint)؛ مع الوسيط يجلس الصف كله في سطر واحد. */
+.playRow .btn.lg:not(.gold) {
+  min-width: 265px;
+}
+
+.playRow .btn.lg.gold {
+  min-width: 300px;
+}
+
+.hintStage .playRow .btn.lg {
+  min-width: 0;
+  padding-inline: 34px;
+}
+
+.hintStage .playRow .sep {
+  display: none;
+}
+
+.playRow .sep {
+  width: 1px;
+  align-self: stretch;
+  min-height: 62px;
+  background: var(--line);
+}
+
+.playRow .clock {
+  margin: 0;
+}
+
+/* أزرار القدرات: شبح بأيقونة داخل دائرة */
+.abilityRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.abilityRow .abilityChip + .abilityChip {
+  border-inline-start: 1px solid var(--line);
+  margin-inline-start: 22px;
+  padding-inline-start: 22px;
+  border-radius: 0;
+}
+
+.hintStage .abilityRow {
+  justify-content: center;
+}
+
+/* الأيقونة بعد التسمية (يسارها) وفاصل رأسي بين الرقاقتين كما في image-hint/text-hint. */
+.abilityChip {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 6px 8px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  border-radius: 30px;
+  transition: background-color var(--d-select) var(--ease);
+}
+
+.abilityChip:hover:not(:disabled) {
+  background: rgba(9, 44, 72, 0.06);
+}
+
+.abilityChip i {
+  width: 50px;
+  height: 50px;
+  border: 1.5px solid #a8b2ba;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: border-color var(--d-select) var(--ease), background-color var(--d-select) var(--ease);
+}
+
+.abilityChip .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.abilityChip:disabled {
+  color: var(--muted);
+}
+
+.abilityChip.on i {
+  border-color: var(--ink);
+}
+
+/* ————————————————————————————— مسرح التلميح المصوّر ————————————————————————————— */
+
+/* الوسيط ٥٧٥px (~٢٢٪ من الشاشة) يسارًا والعمود ٦٥٠px يمينًا بفاصل واسع (image-hint.png). */
+.hintStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 575px);
+  gap: clamp(40px, 8vw, 130px);
+  align-items: center;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.hintStage > .hintCopy {
+  min-width: 0;
+}
+
+.media-column {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.media-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ————————————————————————————— إطار الوسيط الممزق ————————————————————————————— */
+
+.stage-media {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 26px;
+  transform: rotate(-2deg);
+}
+
+/* ورقة زرقاء منقوشة خلف الصورة، مزاحة لأعلى اليمين ومائلة مع عقارب الساعة فتبرز أعلى اليمين وأسفل اليسار (image-hint.png) */
+.stage-media .paperBack {
+  position: absolute;
+  inset: -8px -40px 22px 6px;
+  z-index: 0;
+  background: var(--grain), linear-gradient(var(--blue-paper), var(--blue-paper));
+  background-blend-mode: soft-light, normal;
+  transform: rotate(5deg);
+  -webkit-mask: var(--torn-b) center / 100% 100% no-repeat;
+  mask: var(--torn-b) center / 100% 100% no-repeat;
+}
+
+/* ورقة عاجية ممزقة ليفية تحمل الصورة؛ الظل على الحاوية حتى يتبع شكل القناع. */
+.stage-media {
+  filter: drop-shadow(0 18px 30px rgba(9, 44, 72, 0.14));
+}
+
+.stage-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--sheet);
+  -webkit-mask: var(--torn-a) center / 100% 100% no-repeat;
+  mask: var(--torn-a) center / 100% 100% no-repeat;
+}
+
+/* الإطار يقصّ الوسيط بحافة ممزقة خفيفة؛ تكبير الصورة التدريجية يبقى داخله ولا يغمر الورقتين. */
+.media-frame {
+  position: relative;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  clip-path: polygon(
+    1% 2%, 12% 0, 27% 2%, 44% 0, 61% 2%, 78% 0, 99% 2%,
+    100% 97%, 84% 100%, 63% 97%, 43% 100%, 21% 97%, 0 99%
+  );
+}
+
+/* فتحة الوسيط ٥٢٠×٤٠٠ داخل الورقة (المرجع ٤٤٠×٤١٠ في ورقة ٥٧٥×٥١٠)؛ الصورة تملأ الفتحة بقص
+   مركزي خفيف كما تملأ صورة المرجع ورقتها، والشعارات تُحتوى بلا قص. الفيديو يحتفظ بنسبته. */
+.media-frame {
+  width: 520px;
+  height: 400px;
+  max-width: 100%;
+}
+
+.media-frame img,
+.media-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.media-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0d1f30;
+}
+
+.stage-media.contain .media-frame img,
+.stage-media.contain .media-frame video {
+  object-fit: contain;
+  background: var(--sheet);
+}
+
+.media-chip {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: 26px;
+  inset-inline-start: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 18px;
+  border-radius: 4px;
+  font-size: 19px;
+}
+
+.media-chip i {
+  width: 1px;
+  height: 16px;
+  background: rgba(247, 245, 239, 0.45);
+}
+
+.media-note {
+  font-size: 18px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.media-state {
+  background: #eae7de;
+  border: 1px solid #d4d0c6;
+  border-radius: 8px;
+  padding: 26px;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  min-width: 360px;
+}
+
+.media-state h2 {
+  font-size: 29px;
+  font-weight: 700;
+}
+
+.media-state .icon.big {
+  width: 54px;
+  height: 54px;
+  color: var(--blue);
+}
+
+.media-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* حالة التحضير تغطي الوسيط داخل الإطار ولا تُطيل المسرح تحته. */
+.stage-media > .media-cover {
+  position: absolute;
+  inset: 26px;
+  z-index: 3;
+  border: 0;
+  border-radius: 0;
+  align-content: center;
+  min-width: 0;
+}
+
+/* بطاقة الصوت تجلس على الورقة العاجية نفسها بعرض ثابت، والمشغّل ضمن التدفق لا فوق الصورة. */
+.stage-media > .media-audio {
+  position: relative;
+  z-index: 2;
+  width: 520px;
+  max-width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 28px 18px 14px;
+  gap: 18px;
+}
+
+.stage-media > .media-audio .icon.big {
+  width: 72px;
+  height: 72px;
+}
+
+.stage-media .player {
+  position: relative;
+  z-index: 3;
+  margin-top: 12px;
+}
+
+/* مشغّل الصوت والفيديو */
+.player {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #eae7de;
+  border: 1px solid #d4d0c6;
+  border-radius: 8px;
+  padding: 14px 20px;
+  margin-top: 14px;
+  width: 100%;
+}
+
+.player-button,
+.player-expand {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.player-expand {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid #b8c3ca;
+}
+
+.player-track {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* شريط التقدّم: مسار رمادي وجزء مقطوع كهرماني، والمقبض كحلي. */
+.player-track input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  appearance: none;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--gold) var(--progress, 0%), #c3c9cc 0);
+}
+
+.player-track input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--sheet);
+}
+
+.player-track input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--sheet);
+}
+
+.player-time {
+  font-size: 18px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.video-overlay-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(9, 44, 72, 0.28);
+  color: var(--paper);
+  z-index: 3;
+}
+
+.video-overlay-play .icon {
+  width: 72px;
+  height: 72px;
+}
+
+/* ————————————————————————————— المزاد ————————————————————————————— */
+
+.auctionHead .title {
+  font-size: 72px;
+}
+
+/* لا فرشاة تحت عنوان المزاد في auction.png. */
+.auctionHead .title::after {
+  display: none;
+}
+
+.auctionHead .title {
+  margin-bottom: 12px;
+}
+
+/* ورقتان متقابلتان؛ مواضع الفريقين ثابتة (الأول يسارًا كالرأس) وتتبادل الورقتان التأكيد والسهم فقط. */
+.auctionPapers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  direction: ltr;
+  gap: 70px;
+  max-width: 1060px;
+  width: 100%;
+  margin: 8px auto 0;
+  position: relative;
+}
+
+.bidPaper {
+  direction: rtl;
+  text-align: center;
+  padding: 24px 30px 16px;
+  min-height: 450px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+/* ورقة صاحب الرهان أقل محتوى، فتتوزع عناصرها على الارتفاع نفسه بدل أن تتكتل في الوسط. */
+.bidPaper.bluePaper {
+  justify-content: space-evenly;
+  padding-block: 34px;
+}
+
+/* عندH=1 لا رقم أقل: قفل ورسالة بدل شرطة بلا معنى. */
+.noLower {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 18px 0 10px;
+  color: var(--muted);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.noLower .icon {
+  width: 64px;
+  height: 64px;
+  color: var(--blue);
+}
+
+/* الورقة نفسها: قناع ممزق ليفي، والظل على القسم كله ليتبع القناع. */
+.bidPaper {
+  filter: drop-shadow(0 16px 26px rgba(9, 44, 72, 0.14));
+}
+
+.bidPaper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  -webkit-mask: var(--torn-a) center / 100% 100% no-repeat;
+  mask: var(--torn-a) center / 100% 100% no-repeat;
+  background: var(--soft);
+}
+
+/* الطبقة الخلفية: ورقة زرقاء ثانية خلف ورقة الرهان، وورقة كهرمانية خلف ورقة الرد (auction.png). */
+.bidPaper::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  -webkit-mask: var(--torn-b) center / 100% 100% no-repeat;
+  mask: var(--torn-b) center / 100% 100% no-repeat;
+}
+
+.bidPaper.bluePaper::before {
+  background: var(--grain), linear-gradient(var(--blue-paper), var(--blue-paper));
+  background-blend-mode: soft-light, normal;
+  transform: rotate(-2deg);
+}
+
+/* ورقة زرقاء ثانية أفتح تبرز عند الزاوية العليا اليمنى لورقة الرهان (auction.png). */
+.bidPaper.bluePaper::after {
+  inset: -6px -28px 44px 46px;
+  background: var(--grain), linear-gradient(#7fa0c4, #7fa0c4);
+  background-blend-mode: soft-light, normal;
+  transform: rotate(5deg);
+}
+
+.bluePaper {
+  color: var(--paper);
+}
+
+.bidPaper.whitePaper::before {
+  background: var(--sheet);
+  transform: rotate(1.2deg);
+}
+
+/* ورقة كهرمانية تبرز عند الزاوية العليا اليمنى لورقة الرد وتضيق نزولًا (auction.png). */
+.bidPaper.whitePaper::after {
+  inset: -10px -26px 46px 48px;
+  background: var(--grain), linear-gradient(var(--gold), var(--gold));
+  background-blend-mode: soft-light, normal;
+  transform: rotate(5deg);
+}
+
+.bidPaper h2 {
+  font-size: 44px;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* الاسم الطويل يلتف حتى سطرين بخط أصغر داخل الورقة ولا يُقصّ ولا يدفع المسرح خارج الشاشة. */
+.bidPaper h2.long {
+  font-size: 32px;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.bidPaper h2::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 2px;
+  margin: 8px auto 4px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.bidPaper p {
+  font-size: 28px;
+  margin: 4px;
+  font-weight: 700;
+}
+
+/* ارتفاع الرقم المطروح ١٤٠px والمختار ١٠٠px في المرجع؛ رقم غروب ≈ ٠٫٦ من مقاس الخط. */
+.bidPaper .amount {
+  font-size: 215px;
+  line-height: 0.8;
+  margin-top: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.whitePaper .amount {
+  font-size: 155px;
+  line-height: 0.92;
+}
+
+.bidPaper .worth {
+  font-size: 22px;
+  color: var(--muted);
+  margin-top: 0;
+  font-weight: 500;
+}
+
+.bluePaper .worth {
+  color: rgba(247, 245, 239, 0.82);
+}
+
+.bidPaper .chips {
+  margin-top: 14px;
+  gap: 18px;
+}
+
+.bidPaper .chip {
+  width: 70px;
+  height: 70px;
+  min-height: 70px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 32px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #a8b2ba;
+  transition: background-color var(--d-bid) var(--ease), border-color var(--d-bid) var(--ease), transform var(--d-bid) var(--ease);
+}
+
+.bidPaper .chip:hover:not([aria-checked='true']) {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.bidPaper .chip[aria-checked='true'] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+/* السهم الكهرماني المنحني بين الورقتين، من صاحب الرهان إلى صاحب الرد */
+.auctionArrow {
+  position: absolute;
+  inset-block-start: 47%;
+  inset-inline-start: calc(50% - 10px);
+  transform: translate(-50%, -50%);
+  width: 210px;
+  color: var(--gold);
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 6px 10px rgba(9, 44, 72, 0.12));
+}
+
+.auctionArrow svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.auctionArrow.reverse svg {
+  transform: scaleX(-1);
+}
+
+/* زر الرهان (٣٥٠×٧٠) يتراكب على قاع الورقتين كما في المرجع، ونص الانسحاب تحته مباشرة. */
+.auctionActions {
+  margin-top: -24px;
+  position: relative;
+  z-index: 2;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auctionActions .btn.lg {
+  min-width: 350px;
+  min-height: 70px;
+}
+
+.auctionActions .textlink {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* ————————————————————————————— الحكم ————————————————————————————— */
+
+.judgeHead .title {
+  font-size: 88px;
+  margin-bottom: 6px;
+}
+
+.judgeAnswer {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 6px;
+  letter-spacing: -1px;
+}
+
+/* فرشاة ٢٣٥×١٤ تحت الجواب (judgment.png). */
+.judgeAnswer::after {
+  content: '';
+  display: block;
+  background: var(--brush) no-repeat center / 100% 100%;
+  height: 14px;
+  width: 235px;
+  margin: 4px auto 0;
+}
+
+.judgeAlt {
+  font-size: 26px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+/* بلا زر تثبيت تحت البطاقات: تبقى البطاقات (٥٣٦←٦٤٠) وصف الصيغ (٨٥٥) في موضعيهما من المرجع. */
+.judgeHead {
+  padding-bottom: 0;
+}
+
+/* ثلاث بطاقات ٣٩٠×٩٦ في صف واحد بفاصل ٢٠ (judgment.png)؛ المختارة بحافة كهرمانية وعلامة في طرفها،
+   والمنتهي وقتها باهتة متقطعة. الاختيار يُطبَّق فورًا ولا زر تثبيت. */
+.judges {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+  max-width: 1210px;
+  margin: 44px auto 0;
+  width: 100%;
+}
+
+.judge {
+  position: relative;
+  background: #f4f2ec;
+  border: 2px solid #cfcabf;
+  border-radius: 10px;
+  padding: 18px 76px;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--ink);
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(9, 44, 72, 0.04);
+  transition: border-color var(--d-judgment) var(--ease), background-color var(--d-judgment) var(--ease), box-shadow var(--d-judgment) var(--ease), opacity var(--d-judgment) var(--ease);
+}
+
+.judge:hover:not(:disabled):not([aria-disabled='true']):not([aria-pressed='true']) {
+  border-color: #8f9ea7;
+  background: #fffaf0;
+}
+
+.judge:focus-visible {
+  outline-offset: 3px;
+}
+
+.judge[aria-pressed='true'] {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold), 0 8px 22px rgba(9, 44, 72, 0.06);
+  background: #f9efdf;
+}
+
+/* بعد الاختيار: البطاقة المختارة تنبض مرة والباقي يخفت حتى تظهر النتيجة. */
+.judgeHead.settled .judge[aria-pressed='true'] {
+  animation: pop var(--d-judgment) var(--ease);
+}
+
+.judge[aria-disabled='true']:not([aria-pressed='true']) {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.judge .mark {
+  position: absolute;
+  inset-inline-end: 24px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+  flex: none;
+  animation: pop var(--d-judgment) var(--ease);
+}
+
+.judge .mark .icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.6;
+}
+
+.judge small {
+  display: block;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.judge:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background: #efede6;
+  border-style: dashed;
+  border-color: #cfd2cc;
+  box-shadow: none;
+}
+
+
+/* الصيغ المقبولة: تفاصيل قابلة للطي بلا زخرفة، في موضعها من المرجع تحت البطاقات */
+.acceptedForms {
+  margin-top: 150px;
+}
+
+.acceptedForms summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 22px;
+  font-weight: 700;
+  min-height: 44px;
+  justify-content: center;
+}
+
+.acceptedForms summary::-webkit-details-marker {
+  display: none;
+}
+
+.acceptedForms summary::before,
+.acceptedForms summary::after {
+  content: '';
+  width: 26px;
+  height: 1.5px;
+  background: var(--line);
+}
+
+.acceptedForms summary .icon {
+  width: 20px;
+  height: 20px;
+  transform: rotate(-90deg);
+}
+
+.acceptedForms[open] summary .icon {
+  transform: rotate(90deg);
+}
+
+.acceptedForms .formsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.acceptedForms .formsList span {
+  background: var(--soft);
+  border-radius: 24px;
+  padding: 6px 18px;
+  font-size: 20px;
+}
+
+/* ————————————————————————————— النتيجة ————————————————————————————— */
+
+.resultHead .title {
+  font-size: 120px;
+  line-height: 1.15;
+  letter-spacing: -3px;
+}
+
+/* فرشاة ٤٦٥×٢٤ تحت العنوان تُرسم مرة من اليمين (result.png). */
+.resultHead .title.brush::after {
+  width: 465px;
+  height: 24px;
+  margin: -6px auto 14px;
+  transform-origin: right center;
+  animation: brushDraw var(--d-brush) var(--ease);
+}
+
+.resultTeam {
+  font-size: 44px;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+/* انتقال المجموع: «قبل» رقم أزرق أصغر ← سهم كهرماني ← «بعد» رقم كحلي كبير، ثم شارة الفرق.
+   الأرقام من حالة المحرك؛ لا يُحسب شيء هنا. dir=ltr يثبّت اتجاه القراءة القديم ← الجديد كما في result.png. */
+.resultRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  flex-wrap: wrap;
+  margin: 4px 0 6px;
+}
+
+.scoreShift {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreShift .was,
+.scoreShift .now {
+  display: inline-grid;
+  justify-items: center;
+  gap: 0;
+  line-height: 1;
+}
+
+.scoreShift .was {
+  padding-bottom: 22px;
+}
+
+
+/* القديم ١١٠px أزرق فولاذي، السهم رفيع طويل، الجديد ١٧٠px كحلي (result.png). */
+.scoreShift .was b {
+  font-size: 110px;
+  font-weight: 700;
+  color: #5b7a94;
+  line-height: 1.1;
+}
+
+.scoreShift .now b {
+  font-size: 170px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.05;
+  animation: scorePop calc(var(--d-score) * 1.6) var(--ease);
+}
+
+.scoreShift .to {
+  color: var(--gold);
+  display: inline-flex;
+  width: 96px;
+  height: 30px;
+  align-self: flex-end;
+  margin-bottom: 58px;
+}
+
+.scoreShift .to svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.resultRow .badge.delta {
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 28px;
+  padding: 10px 28px;
+  animation: riseIn var(--d-score) var(--ease);
+}
+
+.resultRow .badge.delta.down {
+  background: #e7d5d5;
+  color: var(--error);
+}
+
+.resultLine {
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 6px;
+}
+
+.resultHead .actions .btn.lg {
+  min-width: 410px;
+  min-height: 70px;
+}
+
+.resultPenalty {
+  font-size: 25px;
+  color: var(--muted);
+}
+
+.answerLine {
+  margin-top: 14px;
+  font-size: 26px;
+}
+
+.answerLine b {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* النتيجة بلا فائز: مجموعا الفريقين كما هما، بلا احتفال. */
+.resultSides {
+  margin: 10px 0 6px;
+}
+
+/* ملاحظة: قواعد النافذة الأساسية انتقلت إلى styles.css لأن الرئيسية تستعملها أيضًا. */
+
+.challenge-dialog {
+  width: min(700px, 100%);
+}
+
+.challenge-dialog > h2 {
+  font-size: 52px;
+}
+
+.challenge-dialog .clock {
+  margin: 22px auto 18px;
+  width: 160px;
+  height: 160px;
+  font-size: 60px;
+}
+
+.challenge-dialog .clock small {
+  font-size: 20px;
+}
+
+.challenge-dialog .clock::after {
+  inset: 9px;
+}
+
+.challenge-stakes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  background: #ece2d0;
+  border-radius: 30px;
+  padding: 14px 30px;
+  font-size: 25px;
+  margin-top: 6px;
+}
+
+.challenge-stakes i {
+  width: 1px;
+  height: 24px;
+  background: #c9b894;
+}
+
+/* قائمة القدرات داخل النافذة */
+.tray-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+  text-align: start;
+}
+
+.tray-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 18px;
+  border: 2px solid #d3d6d1;
+  border-radius: 12px;
+  padding: 16px 22px;
+  background: var(--sheet);
+}
+
+.tray-row.ready {
+  border-color: var(--gold);
+  background: #f7efe0;
+}
+
+.tray-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+/* أيقونة القدرة داخل بلاطة زرقاء صغيرة، امتدادًا لبلاطات التجهيز. */
+.tray-name .icon {
+  width: 48px;
+  height: 48px;
+  padding: 10px;
+  border-radius: 4px;
+  background: var(--grain), linear-gradient(var(--blue), var(--blue));
+  background-blend-mode: soft-light, normal;
+  color: var(--paper);
+  transform: rotate(-3deg);
+  flex: none;
+}
+
+.tray-status {
+  grid-column: 1 / -1;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+/* خيارات المنظّم */
+.settingsRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid #cdd0cc;
+  font-size: 23px;
+  text-align: start;
+}
+
+.settingsRow > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.settingsRow .icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.toggle {
+  min-width: 100px;
+  min-height: 46px;
+  font-size: 21px;
+  font-weight: 700;
+  background: var(--soft);
+  color: var(--ink);
+  padding: 8px 18px;
+  border-radius: 25px;
+  transition: background-color var(--d-select) var(--ease), color var(--d-select) var(--ease);
+}
+
+.toggle[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.report-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.host-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.recovery-summary {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin: 20px 0;
+}
+
+.recovery-summary > div {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.recovery-summary b {
+  font-size: 44px;
+  font-weight: 700;
+}
+
+.recovery-summary .icon {
+  width: 26px;
+  height: 26px;
+  color: var(--blue);
+}
+
+/* ————————————————————————————— الإجابة الشفهية ————————————————————————————— */
+
+.spokenNotice {
+  max-width: 980px;
+  margin: 10px auto 0;
+  padding: 16px 30px;
+  background: #ebe8df;
+  border-radius: 40px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.hintStage .spokenNotice {
+  margin-inline: 0;
+}
+
+
+/* ————————————————————————————— قفل الرهان ————————————————————————————— */
+
+.match .summary > div {
+  font-size: 25px;
+}
+
+.match .summary b {
+  font-size: 40px;
+}
+
+/* ————————————————————————————— أخطاء المسرح ————————————————————————————— */
+
+.stage-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--error);
+  font-size: 21px;
+  margin-top: 18px;
+  justify-content: center;
+}
+
+.stage-error .icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* ————————————————————————————— مقدمة الجولة ————————————————————————————— */
+
+.introHead .title {
+  font-size: 96px;
+  letter-spacing: -3px;
+}
+
+.introHead .sub {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ————————————————————————————— استجابة ————————————————————————————— */
+
+/* لابتوب قصير (1366×768): نقلّص الفواصل والدوائر قبل النص الحرج حتى يدخل المسرح بلا تمرير. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .clue {
+    font-size: 46px;
+    margin: 10px auto;
+  }
+
+  .hintStage .clue {
+    font-size: 40px;
+    line-height: 1.5;
+  }
+
+  .hint {
+    width: 54px;
+    height: 54px;
+    font-size: 26px;
+  }
+
+  .hintCell small {
+    font-size: 16px;
+  }
+
+  .hintRow {
+    margin: 8px 0 6px;
+  }
+
+  .clock {
+    width: 96px;
+    height: 96px;
+    font-size: 38px;
+  }
+
+  .playRow .btn.lg {
+    min-height: 62px;
+    font-size: 25px;
+    padding: 10px 36px;
+  }
+
+  .abilityRow {
+    margin-top: 8px;
+  }
+
+  .media-frame {
+    width: 420px;
+    height: 320px;
+  }
+
+  .bidPaper {
+    min-height: 330px;
+    padding-block: 18px 14px;
+  }
+
+  .bidPaper h2 {
+    font-size: 34px;
+  }
+
+  .bidPaper h2.long {
+    font-size: 26px;
+  }
+
+  .bidPaper p {
+    font-size: 22px;
+  }
+
+  .bidPaper .amount {
+    font-size: 132px;
+  }
+
+  .whitePaper .amount {
+    font-size: 104px;
+  }
+
+  .auctionArrow {
+    width: 160px;
+  }
+
+  .auctionHead .title.brush::after {
+    height: 12px;
+    width: 220px;
+  }
+
+  .auctionActions .btn.lg {
+    min-width: 0;
+    min-height: 60px;
+    font-size: 25px;
+  }
+
+  .judgeHead {
+    padding-bottom: 0;
+  }
+
+  .acceptedForms {
+    margin-top: 40px;
+  }
+
+  .playRow .btn.lg:not(.gold),
+  .hintStage .playRow .btn.lg:not(.gold),
+  .playRow .btn.lg.gold {
+    min-width: 0;
+  }
+
+  .bidPaper .chip {
+    width: 58px;
+    height: 58px;
+    min-height: 58px;
+  }
+
+  .auctionHead .title {
+    font-size: 48px;
+  }
+
+  .judgeHead .title {
+    font-size: 60px;
+  }
+
+  .judgeAnswer {
+    font-size: 52px;
+  }
+
+  .judge {
+    min-height: 90px;
+    padding: 18px 24px;
+  }
+
+  .resultHead .title {
+    font-size: 84px;
+  }
+
+  .resultHead .title.brush::after {
+    width: 320px;
+    height: 16px;
+  }
+
+  .scoreShift .now b {
+    font-size: 124px;
+  }
+
+  .scoreShift .was b {
+    font-size: 80px;
+  }
+
+  .scoreShift .to {
+    margin-bottom: 40px;
+  }
+
+  .resultHead .actions .btn.lg {
+    min-width: 0;
+  }
+
+  .clue-skeleton i {
+    height: 34px;
+  }
+
+  .introHead .title {
+    font-size: 72px;
+  }
+}
+
+@media (max-width: 1400px) {
+  .hintStage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    gap: 40px;
+  }
+
+  .hintRow {
+    gap: 30px;
+  }
+
+  .judge {
+    padding-inline: 60px;
+  }
+
+  .media-frame {
+    width: 440px;
+    height: 340px;
+  }
+
+  .hintStage .clue {
+    font-size: 46px;
+  }
+
+  .acceptedForms {
+    margin-top: 70px;
+  }
+
+  .clue {
+    font-size: 52px;
+  }
+}
+
+@media (max-width: 900px) {
+  .clue {
+    font-size: 34px;
+    line-height: 1.5;
+    margin: 12px auto;
+  }
+
+  .hintStage {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .hintStage .clue,
+  .hintStage > .hintCopy {
+    text-align: center;
+    font-size: 32px;
+  }
+
+  .hintStage .hintMeta,
+  .hintStage .hintRow,
+  .hintStage .playRow,
+  .hintStage .abilityRow,
+  .hintStage .eyebrow {
+    justify-content: center;
+  }
+
+  .clue.long,
+  .hintStage .clue.long {
+    font-size: 28px;
+  }
+
+  .clue-skeleton i {
+    height: 26px;
+  }
+
+  /* على الجوال: السؤال ثم الوسيط ثم التحكم (DESIGN-SYSTEM). عمود النص يذوب في الشبكة
+     حتى يجلس الوسيط بين نص التلميح وصف التحكم؛ ترتيب DOM وقارئ الشاشة لا يتغير. */
+  .hintStage > .hintCopy {
+    display: contents;
+  }
+
+  .hintStage .hintCopy > .eyebrow:first-child { order: 1; }
+  .hintStage .hintMeta { order: 2; }
+  .hintStage .clue { order: 3; }
+  .hintStage .stage-media,
+  .hintStage .media-state { order: 4; }
+  .hintStage .hintRow { order: 5; }
+  .hintStage .hintCopy > .eyebrow:not(:first-child),
+  .hintStage .spokenNotice { order: 6; }
+  .hintStage .playRow { order: 7; }
+  .hintStage .abilityRow { order: 8; }
+
+  .stage-media {
+    transform: none;
+    padding: 12px;
+    margin-block: 6px 10px;
+  }
+
+  .stage-media > .media-cover {
+    inset: 12px;
+  }
+
+  .stage-media .paperBack {
+    inset: -10px 8px 10px 8px;
+    transform: rotate(2deg);
+  }
+
+  .media-frame {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .acceptedForms {
+    margin-top: 24px;
+  }
+
+  .playRow .btn.lg:not(.gold),
+  .hintStage .playRow .btn.lg:not(.gold),
+  .playRow .btn.lg.gold {
+    min-width: 0;
+  }
+
+  .hintRow {
+    gap: 12px;
+    margin: 10px 0 8px;
+  }
+
+  .hint {
+    width: 46px;
+    height: 46px;
+    font-size: 24px;
+  }
+
+  .hintCell small {
+    font-size: 14px;
+  }
+
+  .hintMeta .count,
+  .hintMeta .badge {
+    font-size: 19px;
+  }
+
+  .clock {
+    height: 84px;
+    width: 84px;
+    font-size: 32px;
+  }
+
+  .clock small {
+    font-size: 14px;
+  }
+
+  .judgeHead .title {
+    font-size: 44px;
+  }
+
+  .judges {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .judge {
+    font-size: 25px;
+    min-height: 72px;
+    padding: 14px 56px;
+  }
+
+  .judge .mark {
+    width: 32px;
+    height: 32px;
+    inset-inline-end: 14px;
+  }
+
+  .judgeAnswer {
+    font-size: 42px;
+  }
+
+  .judgeAlt {
+    font-size: 21px;
+  }
+
+  .resultHead .title {
+    font-size: 56px;
+    letter-spacing: -1.5px;
+  }
+
+  .resultHead .title.brush::after {
+    width: 220px;
+    height: 12px;
+    margin: -2px auto 10px;
+  }
+
+  .resultTeam {
+    font-size: 28px;
+  }
+
+  .scoreShift .now b {
+    font-size: 96px;
+  }
+
+  .scoreShift .was b {
+    font-size: 56px;
+  }
+
+  .scoreShift .to {
+    width: 56px;
+    height: 20px;
+    margin-bottom: 28px;
+  }
+
+  .resultHead .actions .btn.lg {
+    min-width: 0;
+  }
+
+  .resultRow .badge.delta {
+    font-size: 22px;
+    padding: 8px 20px;
+  }
+
+  .resultLine {
+    font-size: 23px;
+  }
+
+  .answerLine {
+    font-size: 21px;
+  }
+
+  .auctionHead .title {
+    font-size: 38px;
+  }
+
+  .auctionPapers {
+    gap: 18px;
+    margin-top: 4px;
+  }
+
+  .auctionArrow {
+    display: none;
+  }
+
+  .bidPaper {
+    padding: 18px 10px 22px;
+    min-height: 0;
+  }
+
+  .bidPaper::after {
+    inset: 8px -6px -8px 6px;
+  }
+
+  .bidPaper.whitePaper::after {
+    inset: -8px -8px 10px 8px;
+  }
+
+  .bidPaper h2 {
+    font-size: 23px;
+  }
+
+  .bidPaper h2::after {
+    margin: 8px auto 4px;
+  }
+
+  .bidPaper p {
+    font-size: 17px;
+  }
+
+  .bidPaper .amount,
+  .whitePaper .amount {
+    font-size: 80px;
+  }
+
+  .auctionActions .btn.lg {
+    min-width: 0;
+  }
+
+  .bidPaper .worth {
+    font-size: 16px;
+  }
+
+  .bidPaper .chip {
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    font-size: 21px;
+  }
+
+  .bidPaper .chips {
+    gap: 8px;
+  }
+
+  .noLower {
+    font-size: 17px;
+  }
+
+  .noLower .icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .auctionActions {
+    margin-top: 12px;
+  }
+
+  .challenge-dialog {
+    width: 100%;
+  }
+
+  .challenge-dialog > h2 {
+    font-size: 34px;
+  }
+
+  .challenge-dialog .clock {
+    width: 110px;
+    height: 110px;
+    font-size: 42px;
+  }
+
+  .challenge-stakes {
+    font-size: 19px;
+    padding: 10px 18px;
+    gap: 14px;
+  }
+
+  .spokenNotice {
+    font-size: 21px;
+    padding: 12px 20px;
+  }
+
+  .tray-name {
+    font-size: 22px;
+  }
+
+  .match .summary b {
+    font-size: 32px;
+  }
+}
+
+@media (max-width: 430px) {
+  .clue {
+    font-size: 29px;
+    line-height: 1.55;
+    margin: 10px auto;
+  }
+
+  .hintStage .clue {
+    font-size: 28px;
+  }
+
+  /* الزر الرئيسي بعرض الشاشة أولًا، ثم التلميح التالي، ثم الحلقة (text-hint-mobile). */
+  .playRow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .playRow .sep {
+    display: none;
+  }
+
+  .playRow > .btn:not(.gold) {
+    grid-column: 1 / -1;
+    order: -2;
+    width: 100%;
+  }
+
+  .playRow > .btn.gold {
+    grid-column: 1 / -1;
+    order: -1;
+    width: 100%;
+  }
+
+  .playRow > .clock {
+    grid-column: 1 / -1;
+    justify-self: center;
+    order: 1;
+  }
+
+  .hintCell small {
+    display: none;
+  }
+
+  .hintMeta {
+    gap: 12px;
+  }
+
+  .hintMeta .count {
+    border: 0;
+    padding-inline-end: 0;
+  }
+
+  .abilityRow {
+    gap: 12px;
+  }
+
+  .abilityChip {
+    font-size: 18px;
+    gap: 8px;
+  }
+
+  .abilityChip i {
+    width: 42px;
+    height: 42px;
+  }
+
+  .auctionActions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .auctionActions .btn {
+    width: 100%;
+  }
+
+  /* ثلاث دوائر في صف واحد داخل ورقة عرضها ~١٧٠px، مع حد اللمس ٤٤px. */
+  .bidPaper {
+    padding: 16px 6px 20px;
+  }
+
+  .bidPaper .chip {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    font-size: 20px;
+  }
+
+  .bidPaper .chips {
+    gap: 6px;
+  }
+
+  /* الانسحاب على الجوال زر مؤطَّر بعرض الشاشة كما في auction-response-mobile. */
+  .auctionActions .textlink {
+    width: 100%;
+    min-height: 56px;
+    border: 1.5px solid var(--ink);
+    border-radius: 40px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 22px;
+  }
+
+  .resultRow {
+    gap: 14px;
+  }
+
+  .scoreShift {
+    gap: 16px;
+  }
+
+  /* سطر الإجابة كتلة عادية بلا شرطتين حتى لا تتقطع الأقواس حول الاسم البديل. */
+  .answerLine {
+    display: block;
+    line-height: 1.6;
+  }
+
+  .answerLine::before,
+  .answerLine::after {
+    display: none;
+  }
+}
+
+/* ————————————————————————————— الحركة ————————————————————————————— */
+
+/* رد المزاد: الرقم الجديد يظهر بسفر ٤px، والسهم يُرسم مرة. */
+.bidPaper .amount {
+  animation: riseIn var(--d-bid) var(--ease);
+}
+
+.auctionArrow path:first-child {
+  stroke-dasharray: 260;
+  animation: drawStroke var(--d-hero) var(--ease);
+}
+
+/* قفل الرهان: الشارة تثبت بلا سفر. */
+.match .summary b {
+  animation: fadeIn var(--d-lock) var(--ease);
+}
+
+/* التلميح: تبديل هادئ عند كل قرينة جديدة (المفتاح يتغير مع رقم التلميح). */
+.clue {
+  animation: riseIn var(--d-hint) var(--ease);
+}
+
+/* النتيجة: الشارة أولًا ثم الرقم الجديد ينبض بعدها؛ خطوة واحدة بلا تأخير يخفي المحتوى. */
+@keyframes scorePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+
+  40% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* نتيجة الخطأ أهدأ ولا احتفال فيها. */
+.resultHead.calm .title.brush::after {
+  animation: fadeIn var(--d-wrong) var(--ease);
+}
+
+.judge {
+  animation: fadeIn var(--d-judgment) var(--ease);
+}

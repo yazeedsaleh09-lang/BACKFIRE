@@ -1,8 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
-  currentTarget, enterAjeebha, expectNoSecretsVisible, expectPhase, gotoSeededMatch, labels, lockBid,
-  lockBothAnswers, makeSeededMatch, markJudgment, openAuction, playRound, prepareHint,
-  savedMatch, scores, setupMatchViaUi, startNormalAnswers,
+  expectNoAnswerLeak, expectPhase, labels, lowerBidTo, mediaTarget, playWholeMatch, resumeIfPaused, savedMatch, seedMatch,
+  setupViaUi, stateAt, storageKeys, targetOf, textOnlyTarget,
 } from './helpers';
 
 const browserErrors = new WeakMap<object, string[]>();
@@ -20,274 +19,250 @@ test.afterEach(async ({ page }) => {
   expect(browserErrors.get(page) ?? [], 'unexpected browser/runtime errors').toEqual([]);
 });
 
-test('V4 setup offers only answer-safe abilities and remains keyboard reachable', async ({ page }) => {
-  await page.goto('/setup');
-  const body = page.locator('body');
-  await expect(body).toContainText('الأولوية لنا');
-  await expect(body).toContainText('تلميح زيادة');
-  await expect(body).toContainText('غيّر الهدف');
-  await expect(body).toContainText('دبل النقاط');
-  await expect(body).not.toContainText('راجع جوابك');
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await page.getByLabel(/الفريق الأول/).focus();
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel(/الفريق الثاني/)).toBeFocused();
-  await page.getByRole('radio', { name: /سريعة/ }).check();
-  await expect(page.getByRole('radio', { name: /سريعة/ })).toBeChecked();
-});
-
-test('merged round intro and auction never expose answer-bearing content', async ({ page }) => {
-  await gotoSeededMatch(page, makeSeededMatch());
-  const target = await currentTarget(page);
-  await expect(page.getByRole('heading', { name: target.categoryId === 'saudi' ? /السعودية/ : /.*/ })).toBeVisible();
-  await expectNoSecretsVisible(page, target);
-  await openAuction(page);
-  await expectNoSecretsVisible(page, target);
-  await expect(page.getByText('تواصلون المزاد أم تنسحبون؟')).not.toBeVisible();
-  await page.locator('[data-bid="3"]').click();
-  await expect(page.getByText('تواصلون المزاد أم تنسحبون؟')).toBeVisible();
-});
-
-test('PWA update stays waiting during a match and activates only after results', async ({ page }) => {
-  await page.addInitScript(() => {
-    const messages: Array<{ channel: string; message: unknown }> = [];
-    const active = { postMessage: (message: unknown) => messages.push({ channel: 'active', message }) };
-    const waiting = { postMessage: (message: unknown) => messages.push({ channel: 'waiting', message }) };
-    Object.defineProperty(window, '__ajeebhaSwMessages', { configurable: true, value: messages });
-    Object.defineProperty(navigator, 'serviceWorker', {
-      configurable: true,
-      value: {
-        controller: active,
-        ready: Promise.resolve({ active }),
-        getRegistration: async () => ({ active, waiting }),
-        register: async () => ({ active, waiting }),
-      },
-    });
-  });
-  await page.goto('/');
-
-  const activeMatch = makeSeededMatch();
-  await gotoSeededMatch(page, activeMatch);
-  await expect.poll(() => page.evaluate(() => (
-    (window as unknown as { __ajeebhaSwMessages: Array<{ message: { type?: string } }> }).__ajeebhaSwMessages
-      .some((entry) => entry.message.type === 'SET_MATCH_ASSETS')
-  ))).toBe(true);
-  expect(await page.evaluate(() => (
-    (window as unknown as { __ajeebhaSwMessages: Array<{ message: { type?: string } }> }).__ajeebhaSwMessages
-      .some((entry) => entry.message.type === 'ACTIVATE_UPDATE')
-  ))).toBe(false);
-
-  await gotoSeededMatch(page, { ...activeMatch, phase: 'results' });
-  await expect.poll(() => page.evaluate(() => (
-    (window as unknown as { __ajeebhaSwMessages: Array<{ message: { type?: string } }> }).__ajeebhaSwMessages
-      .map((entry) => entry.message.type)
-  ))).toEqual(expect.arrayContaining(['MATCH_ENDED', 'ACTIVATE_UPDATE']));
-});
-
-test('hint preparation supports a manual fallback and enters 30-second spoken gameplay without an input', async ({ page }) => {
-  await gotoSeededMatch(page, makeSeededMatch());
-  await openAuction(page); await lockBid(page, 2);
-  const originalTarget = (await savedMatch(page)).round.schedule.targetId;
-  await prepareHint(page, true);
-  const recovered = await savedMatch(page);
-  expect(recovered.round.timerRemaining).toBe(30);
-  expect(recovered.round.revealedClues).toBe(1);
-  expect(recovered.round.schedule.targetId !== originalTarget || recovered.round.fallbackLog.length > 0).toBe(true);
-  await expect(page.getByRole('button', { name: labels.answerNow })).toBeVisible();
-  await expect(page.locator('input')).not.toHaveAttribute('name', 'captain-answer');
-});
-
-test.describe('normal spoken judgment matrix', () => {
-  const cases = [
-    { first: true, second: false, deltas: [3, 0] },
-    { first: false, second: true, deltas: [0, 3] },
-    { first: true, second: true, deltas: [3, 0] },
-    { first: false, second: false, deltas: [-1, 0] },
-  ] as const;
-  for (const scenario of cases) test(`first=${scenario.first} second=${scenario.second}`, async ({ page }) => {
-    await gotoSeededMatch(page, makeSeededMatch());
-    await playRound(page, { bid: 3, firstCorrect: scenario.first, secondCorrect: scenario.second });
-    const match = await savedMatch(page);
-    const flow = match.round.answerFlow!;
-    expect(match.round.scoreDelta[flow.firstTeamId]).toBe(scenario.deltas[0]);
-    expect(match.round.scoreDelta[flow.secondTeamId]).toBe(scenario.deltas[1]);
-    await expect(page.getByText('الإجابة الصحيحة')).toBeVisible();
-  });
-});
-
-test('Ajeebha success and failure use the full locked value and challenger risk matrix', async ({ page }) => {
-  await gotoSeededMatch(page, makeSeededMatch());
-  await openAuction(page); await lockBid(page, 3); await prepareHint(page);
-  await enterAjeebha(page); await lockBothAnswers(page); await markJudgment(page, true, false);
-  let match = await savedMatch(page);
-  let flow = match.round.answerFlow!;
-  expect(match.round.scoreDelta[flow.firstTeamId]).toBe(3);
-  expect(match.round.scoreDelta[flow.secondTeamId]).toBe(0);
-
-  await page.getByRole('button', { name: labels.nextRound }).click();
-  await openAuction(page); await lockBid(page, 3); await prepareHint(page);
-  await enterAjeebha(page); await lockBothAnswers(page); await markJudgment(page, false, true);
-  match = await savedMatch(page); flow = match.round.answerFlow!;
-  expect(match.round.scoreDelta[flow.firstTeamId]).toBe(-1);
-  expect(match.round.scoreDelta[flow.secondTeamId]).toBe(3);
-});
-
-test('Ajeebha both-correct preserves first-speaker priority and both-wrong penalizes only challenger', async ({ page }) => {
-  await gotoSeededMatch(page, makeSeededMatch());
-  await playRound(page, { bid: 2, ajeebha: true, firstCorrect: true, secondCorrect: true });
-  let match = await savedMatch(page); let flow = match.round.answerFlow!;
-  expect(match.round.scoreDelta[flow.firstTeamId]).toBe(4);
-  expect(match.round.scoreDelta[flow.secondTeamId]).toBe(0);
-  await page.getByRole('button', { name: labels.nextRound }).click();
-  await playRound(page, { bid: 2, ajeebha: true, firstCorrect: false, secondCorrect: false });
-  match = await savedMatch(page); flow = match.round.answerFlow!;
-  expect(match.round.scoreDelta[flow.firstTeamId]).toBe(-1);
-  expect(match.round.scoreDelta[flow.secondTeamId]).toBe(0);
-});
-
-test('دبل النقاط is legal immediately before either commitment and applies exact +2/-1 semantics', async ({ page }) => {
-  await gotoSeededMatch(page, makeSeededMatch({ abilities: {
-    blue: ['riskBonus', 'lockCut'], amber: ['riskBonus', 'lockCut'],
-  } }));
-  await openAuction(page); await lockBid(page, 2); await prepareHint(page); await startNormalAnswers(page);
-  const first = (await savedMatch(page)).round.answerFlow!.firstTeamId;
-  await page.getByRole('button', { name: /دبل النقاط/ }).click();
-  await lockBothAnswers(page); await markJudgment(page, true, false);
-  expect((await savedMatch(page)).round.scoreDelta[first]).toBe(6);
-
-  await gotoSeededMatch(page, makeSeededMatch({ abilities: {
-    blue: ['riskBonus', 'lockCut'], amber: ['riskBonus', 'lockCut'],
-  }, seed: 112359 }));
-  await openAuction(page); await lockBid(page, 2); await prepareHint(page); await startNormalAnswers(page);
-  await page.getByRole('button', { name: labels.lockFirst }).click();
-  const second = (await savedMatch(page)).round.answerFlow!.secondTeamId;
-  await page.getByRole('button', { name: /دبل النقاط/ }).click();
-  await page.getByRole('button', { name: labels.lockSecond }).click();
-  await markJudgment(page, false, false);
-  expect((await savedMatch(page)).round.scoreDelta[second]).toBe(-1);
-});
-
-test('الأولوية لنا skips one decision window and تلميح زيادة passes through the next one', async ({ page }) => {
-  await gotoSeededMatch(page, makeSeededMatch({ abilities: {
-    blue: ['lockCut', 'revealNext'], amber: ['lockCut', 'revealNext'],
-  } }));
-  await openAuction(page); await lockBid(page, 2); await prepareHint(page);
-  await page.getByRole('button', { name: /الأولوية لنا/ }).click();
-  await page.getByRole('button', { name: labels.requestHint }).click();
-  await expectPhase(page, 'mainAttempt');
-  expect((await savedMatch(page)).round.revealedClues).toBe(2);
-
-  const active = (await savedMatch(page)).round.attemptTeamId!;
-  await page.getByRole('button', { name: /تلميح زيادة/ }).click();
-  await expectPhase(page, 'ajeebhaWindow');
-  const before = (await savedMatch(page)).round.value;
-  await page.getByRole('button', { name: labels.allowHint }).click();
-  await expectPhase(page, 'mainAttempt');
-  const after = await savedMatch(page);
-  expect(after.round.value).toBe(Math.max(1, before));
-  expect(after.metrics.abilities[active].revealNext).toBe(1);
-});
-
-test('غيّر الهدف is available only on round intro and discards the original target', async ({ page }) => {
-  await gotoSeededMatch(page, makeSeededMatch({ abilities: {
-    blue: ['replaceTarget', 'lockCut'], amber: ['replaceTarget', 'lockCut'],
-  } }));
-  const original = (await savedMatch(page)).round.schedule.targetId;
-  await page.getByRole('button', { name: /غيّر الهدف/ }).click();
-  const replaced = await savedMatch(page);
-  expect(replaced.round.schedule.targetId).not.toBe(original);
-  expect(replaced.excludedTargetIds).toContain(original);
+/** يمر بجولة كاملة من المزاد إلى النتيجة عبر الواجهة. */
+async function playRoundViaUi(page: Page, options: { bid?: number; winner?: 'first' | 'nobody' } = {}) {
+  const bid = options.bid ?? 3;
   await page.getByRole('button', { name: labels.openAuction }).click();
-  await expect(page.getByRole('button', { name: /غيّر الهدف/ })).toHaveCount(0);
-});
+  await expectPhase(page, 'auction');
 
-test('refresh safely pauses and resumes both commitment and host-judgment boundaries', async ({ page }) => {
-  await gotoSeededMatch(page, makeSeededMatch());
-  await openAuction(page); await lockBid(page, 2); await prepareHint(page); await startNormalAnswers(page);
-  await page.getByRole('button', { name: labels.lockFirst }).click();
-  await page.reload();
-  await expectPhase(page, 'paused');
-  await page.getByRole('button', { name: 'نكمل', exact: true }).click();
-  await expectPhase(page, 'spokenAnswerSecond');
-  await page.getByRole('button', { name: labels.lockSecond }).click();
-  await page.reload();
-  await expectPhase(page, 'paused');
-  await page.getByRole('button', { name: 'نكمل', exact: true }).click();
-  await expectPhase(page, 'hostJudgment');
-  await expect(page.getByText('الحكم عند المنظّم')).toBeVisible();
-});
-
-test('pause, host correction, undo, redo, restart, and recovery remain deterministic', async ({ page }) => {
-  await gotoSeededMatch(page, makeSeededMatch());
-  await openAuction(page); await lockBid(page, 2); await prepareHint(page);
-  await page.locator('details.game-menu > summary').click();
-  await expectPhase(page, 'paused');
-  await page.locator('details.game-menu').getByRole('button', { name: 'نكمل', exact: true }).click();
+  await lowerBidTo(page, bid);
+  await page.getByRole('button', { name: labels.withdraw }).click();
+  /* بعد قفل الرهان يصل التلميح الأول وحده: لا صفحة تحضير ولا نقرة. */
   await expectPhase(page, 'mainAttempt');
+  await expect(page.getByRole('button', { name: 'نبدأ التلميح' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: /إضافة نقطة/ }).first().click();
-  const adjusted = await scores(page);
-  await page.getByRole('button', { name: 'تراجع', exact: true }).click();
-  expect(await scores(page)).not.toEqual(adjusted);
-  await page.getByRole('button', { name: 'إعادة', exact: true }).click();
-  expect(await scores(page)).toEqual(adjusted);
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'إعادة الجولة', exact: true }).click();
-  await expectPhase(page, 'roundIntro');
-});
+  await page.getByRole('button', { name: labels.answerNow }).click();
+  await expectPhase(page, 'spokenAnswerFirst');
+  await page.getByRole('button', { name: labels.commit }).click();
+  await expectPhase(page, 'spokenAnswerSecond');
+  await page.getByRole('button', { name: labels.commit }).click();
+  await expectPhase(page, 'hostJudgment');
 
-test('negative scoring and sudden-death tie-break complete through the visible flow', async ({ page }) => {
-  await gotoSeededMatch(page, makeSeededMatch());
-  await playRound(page, { bid: 3, firstCorrect: false, secondCorrect: false });
-  const negative = await savedMatch(page);
-  expect(Math.min(negative.teams.blue.score, negative.teams.amber.score)).toBe(-1);
-
-  const tiedEnd = {
-    ...negative, roundIndex: negative.schedule.length - 1,
-    teams: { blue: { ...negative.teams.blue, score: 0 }, amber: { ...negative.teams.amber, score: 0 } },
-  };
-  await gotoSeededMatch(page, tiedEnd);
-  await page.getByRole('button', { name: labels.finalResult }).click();
-  await expectPhase(page, 'roundIntro');
-  expect((await savedMatch(page)).tieBreak).toBe(true);
-  await playRound(page, { bid: 1, firstCorrect: true, secondCorrect: false });
-  await page.getByRole('button', { name: labels.finalResult }).click();
-  await expectPhase(page, 'results');
-});
-
-for (const [length, rounds] of [['quick', 6], ['standard', 8], ['long', 10]] as const) {
-  test(`complete V4 ${rounds}-round match`, async ({ page }) => {
-    await gotoSeededMatch(page, makeSeededMatch({ length, seed: 9000 + rounds }));
-    for (let index = 0; index < rounds; index += 1) {
-      await openAuction(page); await lockBid(page, 1); await prepareHint(page); await startNormalAnswers(page);
-      const flow = (await savedMatch(page)).round.answerFlow!;
-      await lockBothAnswers(page);
-      await markJudgment(page, flow.firstTeamId === 'blue', flow.secondTeamId === 'blue');
-      await page.getByRole('button', { name: index === rounds - 1 ? labels.finalResult : labels.nextRound }).click();
-    }
-    await expectPhase(page, 'results');
-    await expect(page.getByTestId('final-winner')).toBeVisible();
-  });
+  const match = await savedMatch(page);
+  const first = match.round.answerFlow!.firstTeamId;
+  const name = options.winner === 'nobody' ? labels.nobody : match.teams[first].name;
+  /* اختيار واحد يُطبَّق فورًا؛ لا زر «ثبّت الحكم». */
+  await page.getByRole('button', { name, exact: true }).click();
+  await expectPhase(page, 'roundResult');
+  await expect(page.getByRole('button', { name: 'ثبّت الحكم' })).toHaveCount(0);
 }
 
-test('results support replay with the same setup and starting a genuinely new match', async ({ page }) => {
-  const result = { ...makeSeededMatch(), phase: 'results' as const };
-  await gotoSeededMatch(page, result);
-  await page.getByRole('button', { name: labels.sameSetup }).click();
-  await expectPhase(page, 'roundIntro');
-  const replay = await savedMatch(page);
-  expect(replay.roundIndex).toBe(0);
+test('زائر جديد يجهز مباراة ٦ جولات ويكملها حتى النتيجة', async ({ page }) => {
+  test.setTimeout(180_000);
+  await setupViaUi(page, '٦');
 
-  const newResult = { ...replay, phase: 'results' as const };
-  await gotoSeededMatch(page, newResult);
-  await page.getByRole('button', { name: labels.newMatch }).click();
-  await expect(page).toHaveURL(/\/setup$/);
+  for (let round = 0; round < 6; round += 1) {
+    await playRoundViaUi(page, { bid: 3, winner: round % 2 === 0 ? 'first' : 'nobody' });
+    const label = round === 5 ? labels.lastRound : labels.nextRound;
+    await page.getByRole('button', { name: label }).click();
+  }
+
+  await expect(page).toHaveURL(/\/(results|match)$/);
+  await expect(page.locator('.sides')).toBeVisible();
 });
 
-test('UI setup still creates a playable six-round V4 match', async ({ page }) => {
-  await setupMatchViaUi(page, 'سريعة');
+test('٨ و١٠ جولات يبنيان جدولًا مكتملًا', async ({ page }) => {
+  for (const length of ['standard', 'long'] as const) {
+    const match = stateAt('roundIntro', { length });
+    await seedMatch(page, match);
+    const saved = await savedMatch(page);
+    expect(saved.schedule.length).toBe(length === 'standard' ? 8 : 10);
+    expect(new Set(saved.schedule.map((round) => round.targetId)).size).toBe(saved.schedule.length);
+  }
+});
+
+test('المزاد ينزل من ٥ إلى ١ ويقفل القيمة من المحرك', async ({ page }) => {
+  await seedMatch(page, stateAt('auction'));
+  await lowerBidTo(page, 1);
+  /* عندH=1 لا يوجد رقم أقل ولا زر رهان، والانسحاب هو المخرج الوحيد. */
+  await expect(page.locator('.bidPaper .chip')).toHaveCount(0);
+  await page.getByRole('button', { name: labels.withdraw }).click();
   const match = await savedMatch(page);
-  expect(match.version).toBe(4);
-  expect(match.schedule).toHaveLength(6);
-  await expect(page.getByRole('button', { name: labels.openAuction })).toBeVisible();
+  expect(match.round.bid).toBe(1);
+  expect(match.round.value).toBe(5);
+});
+
+test('أجيبها تفتح للفريق الآخر وتنتقل لإجابته أولًا', async ({ page }) => {
+  const challengeState = stateAt('ajeebhaWindow', { bid: 3 });
+  await seedMatch(page, challengeState);
+  const challenger = challengeState.round.attemptTeamId === 'blue' ? 'amber' : 'blue';
+  await page.getByRole('button', { name: labels.ajeebha, exact: true }).click();
+  await expectPhase(page, 'spokenAnswerFirst');
+  const match = await savedMatch(page);
+  expect(match.round.answerFlow?.firstTeamId).toBe(challenger);
+  expect(match.round.ajeebhaUsed).toBe(true);
+});
+
+test('التحكيم يعطي ثلاثة خيارات فقط ويحسب النقاط مرة واحدة عند الاختيار', async ({ page }) => {
+  const judgment = stateAt('hostJudgment', { bid: 3 });
+  await seedMatch(page, judgment);
+  await expect(page.locator('.judge')).toHaveCount(3);
+  await expect(page.getByText('الفريقين صح')).toHaveCount(0);
+  await expect(page.getByText('الفريقين غلط')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'ثبّت الحكم' })).toHaveCount(0);
+
+  const before = await savedMatch(page);
+  const first = before.round.answerFlow!.firstTeamId;
+  await page.getByRole('button', { name: before.teams[first].name, exact: true }).click();
+  await expectPhase(page, 'roundResult');
+  const after = await savedMatch(page);
+  expect(after.teams[first].score).toBe(before.round.value);
+  await expect(page.getByRole('heading', { name: 'جبتوها!' })).toBeVisible();
+});
+
+test('إعادة التحميل أثناء تحميل التلميح الأول لا تعلّق المنظّم', async ({ page }) => {
+  const loading = stateAt('hintLoading', { targetId: mediaTarget('progressive-image').id, bid: 3 });
+  expect(loading.round.pendingHintNumber).toBe(1);
+  await seedMatch(page, loading);
+  await expectPhase(page, 'mainAttempt');
+  await expect(page.locator('.stage-error')).toHaveCount(0);
+  await expect(page.locator('.clue')).toBeVisible();
+
+  await page.reload();
+  await page.waitForSelector('.screen.match');
+  await resumeIfPaused(page);
+  await expectPhase(page, 'mainAttempt');
+  await expect(page.locator('.stage-error')).toHaveCount(0);
+  expect((await savedMatch(page)).round.revealedClues).toBe(1);
+});
+
+test('قفل الرهان ينتقل للتلميح الأول بلا نقرة وبلا مؤقّت إضافي', async ({ page }) => {
+  await seedMatch(page, stateAt('auction', { targetId: textOnlyTarget().id, bid: 3 }));
+  await lowerBidTo(page, 3);
+  const started = Date.now();
+  await page.getByRole('button', { name: labels.withdraw }).click();
+  await expectPhase(page, 'mainAttempt');
+  expect(Date.now() - started, 'الانتقال أقل من ثانيتين').toBeLessThan(2000);
+  await expect(page.getByRole('heading', { name: 'نجهّز التلميح…' })).toHaveCount(0);
+  const match = await savedMatch(page);
+  expect(match.round.timerRemaining).toBe(match.rules.thinkingSeconds);
+});
+
+test('التراجع يعيد النقاط مرة واحدة داخل الجلسة', async ({ page }) => {
+  // سجل التراجع يُبنى داخل الجلسة، فنثبّت الحكم من الواجهة قبل التراجع عنه
+  const judgment = stateAt('hostJudgment', { bid: 3 });
+  await seedMatch(page, judgment);
+  const first = judgment.round.answerFlow!.firstTeamId;
+  await page.getByRole('button', { name: judgment.teams[first].name, exact: true }).click();
+  await expectPhase(page, 'roundResult');
+  expect((await savedMatch(page)).teams[first].score).toBe(judgment.round.value);
+
+  await page.getByRole('button', { name: labels.undo }).click();
+  await page.getByRole('button', { name: labels.confirmUndo }).click();
+  await expectPhase(page, 'hostJudgment');
+  expect((await savedMatch(page)).teams[first].score).toBe(0);
+});
+
+test('تحديث الصفحة يستعيد بأمان ولا يمنح النقاط مرتين', async ({ page }) => {
+  for (const phase of ['auction', 'mainAttempt', 'hostJudgment', 'roundResult'] as const) {
+    const state = stateAt(phase, { bid: 3 });
+    await seedMatch(page, state);
+    const before = await savedMatch(page);
+
+    await page.reload();
+    await page.waitForSelector('.screen.match');
+    const restored = await savedMatch(page);
+    expect(restored.teams.blue.score, `${phase}: النقاط ما تكررت`).toBe(before.teams.blue.score);
+    expect(restored.teams.amber.score, `${phase}: النقاط ما تكررت`).toBe(before.teams.amber.score);
+
+    // المراحل الحية توقَف عند الاستعادة حتى لا يضيع وقت على أحد
+    if (restored.phase === 'paused') {
+      expect(restored.phaseBeforePause, `${phase}: يرجع لنفس المرحلة`).toBe(before.phase);
+      await resumeIfPaused(page);
+      await expectPhase(page, before.phase);
+    } else {
+      expect(restored.phase, `${phase} survives reload`).toBe(before.phase);
+    }
+  }
+});
+
+test('الإيقاف يرجع لنفس الحالة', async ({ page }) => {
+  await seedMatch(page, stateAt('mainAttempt', { bid: 3 }));
+  await page.getByRole('button', { name: labels.hostOptions }).click();
+  await page.getByRole('button', { name: 'خذوا بريك' }).click();
+  await expectPhase(page, 'paused');
+  await page.getByRole('button', { name: labels.keepGoing, exact: true }).click();
+  await expectPhase(page, 'mainAttempt');
+});
+
+test('لا تسريب للإجابة قبل التحكيم', async ({ page }) => {
+  for (const phase of ['roundIntro', 'auction', 'bidLocked'] as const) {
+    const state = stateAt(phase, { bid: 3 });
+    await seedMatch(page, state);
+    await expectNoAnswerLeak(page, targetOf(state));
+  }
+  const attempt = stateAt('mainAttempt', { bid: 3 });
+  await seedMatch(page, attempt);
+  await expectNoAnswerLeak(page, targetOf(attempt), 1);
+});
+
+test('اسم الفريق يعامل كنص لا HTML', async ({ page }) => {
+  await page.goto('/setup');
+  await page.getByRole('textbox').first().fill('<img src=x onerror=alert(1)>');
+  await expect(page.getByRole('textbox').first()).toHaveValue('img src=x onerror=alert(1)');
+});
+
+test('الجولة التجريبية لا تمس المباراة المحفوظة', async ({ page }) => {
+  const saved = playWholeMatch();
+  await seedMatch(page, saved, saved.phase === 'results' ? '/results' : '/match');
+  const before = await savedMatch(page);
+
+  await page.goto('/how-to-play');
+  await page.getByRole('button', { name: 'نجرّب جولة' }).click();
+  await expect(page).toHaveURL(/\/match$/);
+  await expect(page.getByText('جولة تجريبية')).toBeVisible();
+
+  const after = await savedMatch(page);
+  expect(after.id, 'الحفظ الحقيقي ما تغيّر').toBe(before.id);
+  expect(after.phase).toBe(before.phase);
+});
+
+test('صفحة غير موجودة ترجع مسارًا مفيدًا', async ({ page }) => {
+  await page.goto('/no-such-page');
+  await expect(page.getByRole('link', { name: 'ارجعوا للرئيسية' })).toBeVisible();
+});
+
+test('النقر المزدوج السريع لا يكرر قفل الرهان ولا احتساب الحكم', async ({ page }) => {
+  // A03: قفل الرهان مرة واحدة مهما تكرر النقر
+  await seedMatch(page, stateAt('auction'));
+  await lowerBidTo(page, 3);
+  const withdraw = page.getByRole('button', { name: labels.withdraw });
+  await withdraw.dblclick();
+  await expectPhase(page, 'bidLocked');
+  const locked = await savedMatch(page);
+  expect(locked.round.bid).toBe(3);
+  expect(locked.round.value).toBe(3);
+
+  // J04: تثبيت الحكم مرة واحدة، والنقر المكرر لا يضاعف النقاط
+  const judgment = stateAt('hostJudgment', { bid: 3 });
+  await seedMatch(page, judgment);
+  const first = judgment.round.answerFlow!.firstTeamId;
+  await page.getByRole('button', { name: judgment.teams[first].name, exact: true }).dblclick();
+  await expectPhase(page, 'roundResult');
+  expect((await savedMatch(page)).teams[first].score).toBe(judgment.round.value);
+
+  // وإعادة التحميل بعد التثبيت لا تعيد الاحتساب
+  await page.reload();
+  await page.waitForSelector('.screen.match');
+  expect((await savedMatch(page)).teams[first].score).toBe(judgment.round.value);
+});
+
+test('استبدال المباراة المحفوظة يحتاج تأكيدًا صريحًا', async ({ page }) => {
+  const saved = stateAt('mainAttempt', { bid: 3 });
+  await seedMatch(page, saved);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'نبدأ من جديد' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  // الإلغاء يبقي الحفظ كما هو
+  await page.getByRole('button', { name: 'نحتفظ بمباراتنا' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect((await savedMatch(page)).id).toBe(saved.id);
+
+  // التأكيد وحده يمسح ويأخذ للتجهيز
+  await page.getByRole('button', { name: 'نبدأ من جديد' }).click();
+  await page.getByRole('button', { name: 'إيه، نبدأ' }).click();
+  await expect(page).toHaveURL(/\/setup$/);
+  const cleared = await page.evaluate((keys) => keys.every((key) => localStorage.getItem(key) === null), [...storageKeys]);
+  expect(cleared, 'الحفظ يُمسح بعد التأكيد وحده').toBe(true);
 });

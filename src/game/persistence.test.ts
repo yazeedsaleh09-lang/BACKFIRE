@@ -9,7 +9,7 @@ const input = {
   teams: [{ id: 'blue' as const, name: 'الأزرق' }, { id: 'amber' as const, name: 'الكهرماني' }] as const,
   length: 'quick' as const,
   selections: { blue: ['saudi', 'football', 'general'], amber: ['games', 'food', 'brands'] } as const,
-  abilities: { blue: ['riskBonus', 'lockCut'], amber: ['replaceTarget', 'revealNext'] } as const,
+  abilities: { blue: ['riskBonus', 'lockCut'], amber: ['extraTime', 'revealNext'] } as const,
   seed: 20,
 };
 
@@ -179,6 +179,114 @@ describe('V4 persistence and recovery', () => {
     expect(restored.metrics.abilities.blue).toEqual({ lockCut: 1 });
     expect(restored.metrics.hostAdjustments).toHaveLength(1);
     expect(restored.metrics.reports).toHaveLength(1);
+  });
+
+  /* الحالة P0: إعادة التحميل أثناء تحميل التلميح كانت تمسح pendingHintNumber فيرمي HINT_READY
+     «ترتيب التلميحات غير صالح». كل صف أدناه يعيد التحميل عبر saveMatch/loadSavedMatch الحقيقيين. */
+  describe('reload recovery keeps the round playable and idempotent', () => {
+    const other = (teamId: 'blue' | 'amber') => teamId === 'blue' ? 'amber' : 'blue';
+    const resume = (saved: MatchState | null): MatchState => {
+      expect(saved).not.toBeNull();
+      return saved!.phase === 'paused' ? transition(saved!, { type: 'RESUME' }) : saved!;
+    };
+    const loadingFirst = (): MatchState => {
+      let match = createMatch(input);
+      match = transition(match, { type: 'OPEN_AUCTION' });
+      const opener = match.auction.turnTeamId;
+      match = transition(match, { type: 'PLACE_BID', teamId: opener, clues: 3 });
+      match = transition(match, { type: 'PASS', teamId: other(opener) });
+      return transition(match, { type: 'REQUEST_FIRST_HINT' });
+    };
+
+    it('reload during the first hint loading resumes and HINT_READY reveals hint 1', () => {
+      const loading = loadingFirst();
+      expect(loading).toMatchObject({ phase: 'hintLoading', round: { pendingHintNumber: 1, revealedClues: 0 } });
+      saveMatch(loading);
+      const restored = loadSavedMatch();
+      expect(restored).toMatchObject({ phase: 'paused', phaseBeforePause: 'hintLoading', round: { pendingHintNumber: 1, hintLoadStatus: 'loading' } });
+      const ready = transition(resume(restored), { type: 'HINT_READY' });
+      expect(ready).toMatchObject({ phase: 'mainAttempt', round: { revealedClues: 1, pendingHintNumber: undefined, timerRemaining: 30 } });
+    });
+
+    it('reload during a later hint loading keeps the pending number', () => {
+      let match = transition(loadingFirst(), { type: 'HINT_READY' });
+      match = transition(match, { type: 'REQUEST_NEXT_HINT' });
+      expect(match.phase).toBe('ajeebhaWindow');
+      match = transition(match, { type: 'ALLOW_NEXT_HINT' });
+      expect(match).toMatchObject({ phase: 'hintLoading', round: { pendingHintNumber: 2, revealedClues: 1 } });
+      saveMatch(match);
+      const ready = transition(resume(loadSavedMatch()), { type: 'HINT_READY' });
+      expect(ready).toMatchObject({ phase: 'mainAttempt', round: { revealedClues: 2 } });
+    });
+
+    it('reload during media fallback still allows the text fallback (HINT_FAILED)', () => {
+      saveMatch(loadingFirst());
+      const failed = transition(resume(loadSavedMatch()), { type: 'HINT_FAILED', reason: 'media-error' });
+      expect(failed).toMatchObject({ phase: 'mainAttempt', round: { revealedClues: 1, hintLoadStatus: 'fallback' } });
+      expect(failed.round.fallbackLog).toHaveLength(1);
+      expect(failed.round.fallbackLog[0]).toMatchObject({ hintPosition: 1, reason: 'media-error' });
+    });
+
+    it('repairs a corrupt pending hint number instead of clearing it', () => {
+      const loading = loadingFirst();
+      saveMatch({ ...loading, round: { ...loading.round, pendingHintNumber: 4 } });
+      const restored = loadSavedMatch();
+      expect(restored?.round.pendingHintNumber).toBe(1);
+      expect(transition(resume(restored), { type: 'HINT_READY' }).phase).toBe('mainAttempt');
+    });
+
+    it('treats a hintLoading save with five revealed clues as a corrupt boundary instead of throwing', () => {
+      const loading = loadingFirst();
+      saveMatch({ ...loading, round: { ...loading.round, revealedClues: 5, pendingHintNumber: 6 } });
+      const restored = loadSavedMatch();
+      expect(restored).toMatchObject({ phase: 'paused', phaseBeforePause: 'roundIntro', round: { pendingHintNumber: undefined } });
+      expect(restored?.recoveryNotice).toMatch(/منتصف الجولة/);
+    });
+
+    it('reload during thinking keeps the remaining time and ticks once per second', () => {
+      let match = transition(loadingFirst(), { type: 'HINT_READY' });
+      match = transition(match, { type: 'TICK', seconds: 13 });
+      expect(match.round.timerRemaining).toBe(17);
+      saveMatch(match);
+      const resumed = resume(loadSavedMatch());
+      expect(resumed).toMatchObject({ phase: 'mainAttempt', round: { timerRemaining: 17, pendingHintNumber: undefined } });
+      expect(transition(resumed, { type: 'TICK' }).round.timerRemaining).toBe(16);
+    });
+
+    it('reload during judgment scores exactly once after resume', () => {
+      let match = transition(loadingFirst(), { type: 'HINT_READY' });
+      match = transition(match, { type: 'START_SPOKEN_ANSWER' });
+      match = transition(match, { type: 'LOCK_FIRST_ANSWER' });
+      match = transition(match, { type: 'LOCK_SECOND_ANSWER' });
+      saveMatch(match);
+      const resumed = resume(loadSavedMatch());
+      expect(resumed).toMatchObject({ phase: 'hostJudgment', round: { answerFlow: { firstLocked: true, secondLocked: true } } });
+      const first = resumed.round.answerFlow!.firstTeamId;
+      let judged = transition(resumed, { type: 'MARK_ANSWER', slot: 'first', correct: true });
+      judged = transition(judged, { type: 'MARK_ANSWER', slot: 'second', correct: false });
+      judged = transition(judged, { type: 'CONFIRM_JUDGMENT' });
+      expect(judged.teams[first].score).toBe(3);
+      expect(() => transition(judged, { type: 'CONFIRM_JUDGMENT' })).toThrow();
+      expect(judged.teams[first].score).toBe(3);
+    });
+
+    it('reload during the result restores the same totals without re-applying them', () => {
+      let match = transition(loadingFirst(), { type: 'HINT_READY' });
+      match = transition(match, { type: 'START_SPOKEN_ANSWER' });
+      match = transition(match, { type: 'LOCK_FIRST_ANSWER' });
+      match = transition(match, { type: 'LOCK_SECOND_ANSWER' });
+      const first = match.round.answerFlow!.firstTeamId;
+      match = transition(match, { type: 'MARK_ANSWER', slot: 'first', correct: true });
+      match = transition(match, { type: 'MARK_ANSWER', slot: 'second', correct: false });
+      match = transition(match, { type: 'CONFIRM_JUDGMENT' });
+      saveMatch(match);
+      const restored = loadSavedMatch()!;
+      expect(restored.phase).toBe('roundResult');
+      expect(restored.teams[first].score).toBe(3);
+      expect(restored.round.scoreDelta[first]).toBe(3);
+      expect(() => transition(restored, { type: 'CONFIRM_JUDGMENT' })).toThrow();
+      expect(transition(restored, { type: 'NEXT_ROUND' })).toMatchObject({ phase: 'roundIntro', roundIndex: 1 });
+    });
   });
 
   it('drops persisted undo snapshots during recovery', () => {

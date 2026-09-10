@@ -15,7 +15,9 @@ export function useAudio() {
     const sound = new Audio(cuePath(respectful && (cue === 'cut' || cue === 'wrong') ? 'lock' : cue));
     sound.volume = Math.min(1, prefs.volume * (respectful ? 0.72 : 1));
     sound.preload = 'auto';
-    void sound.play().catch(() => undefined);
+    /* بعض البيئات (jsdom ومتصفحات قديمة) تعيد undefined من play()؛ لا نفترض Promise. */
+    const playing: unknown = sound.play();
+    if (playing instanceof Promise) void playing.catch(() => undefined);
   }, [prefs]);
 
   const toggleMute = useCallback(() => {

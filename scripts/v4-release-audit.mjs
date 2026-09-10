@@ -46,10 +46,10 @@ for (const file of playerFiles.filter((path) => ['.ts', '.tsx'].includes(extname
 try {
   const metrics = JSON.parse(await readFile(join(root, 'CONTENT_METRICS.json'), 'utf8'));
   const report = JSON.parse(await readFile(join(root, 'V4_CONTENT_REPORT.json'), 'utf8'));
-  if (metrics.totals?.targets !== 225 || metrics.totals?.hints !== 1125) failures.push('content count gate failed');
-  if (Object.values(metrics.byCategory ?? {}).some((category) => category.targets < 25)) failures.push('category target floor failed');
+  if (metrics.totals?.targets !== 405 || metrics.totals?.hints !== 2025) failures.push('content count gate failed');
+  if (Object.values(metrics.byCategory ?? {}).some((category) => category.targets < 45)) failures.push('category target floor failed');
   if (metrics.integrity?.allReferencedFilesExist !== true || metrics.integrity?.brokenMediaReferences !== 0) failures.push('media integrity gate failed');
-  if (report.scope?.hints !== 1125) failures.push('V4 hint-level report is stale');
+  if (report.scope?.hints !== 2025) failures.push('V4.1 hint-level report is stale');
   if (!report.qualityGate?.withinRecommendedGlobalDistribution && report.qualityGate?.reviewedException !== 'V4_MEDIA_DISTRIBUTION_EXCEPTION') failures.push('out-of-range media mix lacks reviewed exception');
 } catch (error) {
   failures.push(`content report gate failed: ${error instanceof Error ? error.message : String(error)}`);

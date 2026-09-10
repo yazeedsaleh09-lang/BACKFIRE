@@ -167,9 +167,9 @@ describe('content V2 validator', () => {
   it('adapts the current V3 text fallbacks without pretending they are fully verified V2 content', () => {
     const result = validateContentBank(adaptLegacyContent({ categories, targets }));
 
-    expect(result.metrics.totalTargets).toBe(225);
-    expect(result.metrics.totalClues).toBe(1125);
-    expect(result.metrics.targetsWithExactFiveOrderedClues).toBe(225);
+    expect(result.metrics.totalTargets).toBe(405);
+    expect(result.metrics.totalClues).toBe(2025);
+    expect(result.metrics.targetsWithExactFiveOrderedClues).toBe(405);
     expect(result.metrics.targetsWithMediaClues).toBe(0);
     expect(result.metrics.mediaTargetPercent).toBe(0);
     expect(result.metrics.contentCompletionPercent).toBeLessThan(100);
@@ -181,21 +181,21 @@ describe('content V2 validator', () => {
 });
 
 describe('content V3 release validator', () => {
-  it('proves the full 225-target bank, 1,125 per-hint verification records, and media gates', () => {
+  it('proves the full 405-target bank, 2,025 per-hint verification records, and media gates', () => {
     const result = validateV3Content(contentBankV3);
 
     expect(result.ok, JSON.stringify(result.errors, null, 2)).toBe(true);
     expect(result.errors).toEqual([]);
     expect(result.metrics).toMatchObject({
-      totalTargets: 225,
-      totalHints: 1125,
-      verifiedHints: 1125,
+      totalTargets: 405,
+      totalHints: 2025,
+      verifiedHints: 2025,
       mediaTargets: 78,
-      mediaCoveragePercent: 34.67,
+      mediaCoveragePercent: 19.26,
       brokenMediaReferences: 0,
       answerLeaks: 0,
     });
-    expect(Object.values(result.metrics.byCategory).every((entry) => entry.targets === 25 && entry.mediaTargets >= 5)).toBe(true);
+    expect(Object.values(result.metrics.byCategory).every((entry) => entry.targets === 45 && entry.mediaTargets >= 5)).toBe(true);
   });
 
   it('fails closed on missing hints, provenance, offline media, media coverage, and answer-leaking metadata', () => {

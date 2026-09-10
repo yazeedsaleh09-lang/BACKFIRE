@@ -1,0 +1,972 @@
+/* أجيبها V5 — تجهيز المباراة.
+   المراجع: screens/setup-teams.png وcategories-locked.png وsetup-abilities.png (1672×941).
+   أغلفة الفئات هي بطاقات الكولاج المعتمدة المستخرجة من المرجع المقفل، لا صور بديلة. */
+
+/* ————————————————————————————— مؤشر الخطوات ————————————————————————————— */
+
+/* في رأس شاشة الفرق: تسميات فوق النقاط، والنقاط على خط واحد بتباعد ٣٢٠px (setup-teams.png). */
+.stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  align-self: end;
+}
+
+.stepper li {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  font-size: 22px;
+  color: var(--muted);
+  min-width: 320px;
+  position: relative;
+}
+
+.stepper li.active,
+.stepper li.done {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.stepper .dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  display: block;
+}
+
+.stepper li.active .dot,
+.stepper li.done .dot {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+/* خط الوصل بين النقاط */
+.stepper li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: -50%;
+  width: 100%;
+  border-top: 1.5px solid var(--line);
+  z-index: -1;
+}
+
+/* ————————————————————————————— التخطيط ————————————————————————————— */
+
+/* الفرق (setup-teams.png): النموذج عمود ٩٤١px ملاصق للهامش الأيمن (٦٥٤←١٥٩٥)، وقصّة الكولاج
+   ٧٦٠×٦٧٦ من الحافة اليسرى للصفحة خلفه؛ الحقل الأيسر يتراكب على طرف الورقة الزرقاء كما في المرجع. */
+.step-teams .stage {
+  max-width: 1672px;
+  padding-inline: 78px;
+  position: relative;
+}
+
+.setupSplit {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 700px;
+}
+
+.setupSplit > div:first-child {
+  position: relative;
+  z-index: 1;
+  width: 941px;
+  max-width: 100%;
+  margin-inline: 0 auto;
+  padding-top: 26px;
+}
+
+/* الكولاج المقفل نفسه بنسب المرجع (نسبة ١٤٨٢:١٠٠٠ كالهيرو)، مقصوص على الطرف الأيسر: التمثال والكرة
+   والكتب، والكرة الأرضية على يمين القصّة. لا أصل جديد ولا تعديل بايتات: العرض والإزاحة يختاران الجزء المرئي. */
+.setupAside {
+  position: absolute;
+  left: -78px;
+  top: 4px;
+  width: 780px;
+  height: 700px;
+  overflow: hidden;
+  z-index: 0;
+  /* حافة ممزقة يمينًا وأسفل بدل القص المستقيم؛ القناع أوسع من الصندوق يسارًا وأعلى فلا يُقصّ الطرف الأيسر. */
+  -webkit-mask: var(--torn-b) -20% -18% / 122% 120% no-repeat;
+  mask: var(--torn-b) -20% -18% / 122% 120% no-repeat;
+}
+
+.setupAside .hero-collage,
+.setupAside picture {
+  position: absolute;
+  display: block;
+}
+
+.setupAside .hero-collage {
+  width: 1204px;
+  aspect-ratio: 1131 / 763;
+  left: 8px;
+  top: -52px;
+}
+
+.setupAside picture,
+.setupAside img {
+  width: 100%;
+  height: 100%;
+}
+
+.setupAside img {
+  object-fit: fill;
+  max-width: none;
+}
+
+/* عناوين التجهيز: ١٣٠px بجانب القصّة (جهّزوا الفريقين) و١٢٠px فوق الشبكات (الفئات والقدرات). */
+.setup .title {
+  font-size: 120px;
+  line-height: 1.15;
+  letter-spacing: -3px;
+}
+
+.setup .title.brush::after {
+  width: 400px;
+  height: 22px;
+  margin: 0 auto 8px;
+}
+
+.setupSplit .title {
+  font-size: 130px;
+  white-space: nowrap;
+}
+
+/* فرشاة الفرق تحت الجزء الأيمن من العنوان: ٤٢١×٢٨ (setup-teams.png). */
+.setupSplit .title.brush::after {
+  width: 421px;
+  height: 26px;
+  margin: -6px 0 22px auto;
+}
+
+.step-abilities .title.brush::after {
+  width: 100%;
+  max-width: 714px;
+  height: 22px;
+  margin: -4px auto 10px;
+}
+
+.step-categories .title.brush::after {
+  width: 410px;
+  height: 22px;
+  margin: -8px auto 2px;
+}
+
+.setup .form {
+  max-width: none;
+  margin: 0;
+}
+
+.setup .form .grid {
+  gap: 80px;
+}
+
+.setup .form input {
+  text-align: center;
+  font-weight: 700;
+  font-size: 32px;
+  min-height: 86px;
+  border-radius: 12px;
+}
+
+.setup .form label {
+  text-align: center;
+  font-weight: 700;
+  font-size: 24px;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+
+.roundsBlock {
+  margin-top: 44px;
+  text-align: center;
+}
+
+.roundsBlock > span {
+  display: block;
+  font-size: 24px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+/* مجموعة مقسّمة على ورقة ناعمة ٤٤٥×٧٠، والخيار الحالي كهرماني. */
+.roundsBlock .chips {
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--soft);
+  border-radius: 44px;
+}
+
+/* الخيارات غير المختارة أقراص فاتحة على المسار الناعم (setup-teams.png). */
+.roundsBlock .chip {
+  min-width: 139px;
+  min-height: 58px;
+  border: 0;
+  border-radius: 36px;
+  font-size: 28px;
+  font-weight: 700;
+  background: var(--sheet);
+}
+
+.roundsBlock .chip[aria-checked='true'] {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.roundsBlock .chip:hover:not([aria-checked='true']) {
+  background: rgba(9, 44, 72, 0.06);
+}
+
+.setupSplit .actions {
+  margin-top: 38px;
+}
+
+.setupSplit .actions .btn.lg {
+  min-width: 357px;
+  min-height: 84px;
+}
+
+/* ————————————————————————————— الفئات ————————————————————————————— */
+
+/* الفئات والقدرات: العنوان يلتصق بأسفل الرأس (قمة الحروف عند ١٣٠px و١١٧px في المرجعين)،
+   والشبكة تمتد ١٥٠٠px على إطار الصفحة الكامل. */
+.step-categories .stage,
+.step-abilities .stage {
+  max-width: 1672px;
+  padding-inline: 86px;
+  padding-top: 0;
+  margin-top: -66px;
+}
+
+/* ثلاثة أعمدة ٤٨٤px وصفوف ١٥٤px بفواصل ٢٩/٢٨px، الشبكة ١٥٠٠px في المنتصف (categories-locked.png). */
+.categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 484px));
+  justify-content: center;
+  gap: 28px 29px;
+  width: 100%;
+  margin: 8px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  text-align: start;
+  position: relative;
+  isolation: isolate;
+  border-radius: 6px;
+  display: block;
+  width: 100%;
+  transition: transform var(--d-select) var(--ease);
+}
+
+.category:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+/* الغلاف المعتمد يحمل ورقه الأزرق الممزق وقصاصاته وشريطه العاجي في البكسلات نفسها. */
+.categoryArt {
+  position: relative;
+  display: block;
+  aspect-ratio: 484 / 156;
+  background: transparent;
+}
+
+.categoryArt .category-cover,
+.categoryArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* شريط التسمية الحي فوق الشريط العاجي المدمج في الغلاف: دائرة الاختيار في البداية ثم الاسم. */
+.categoryLabel {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  min-width: 53%;
+  min-height: 36.5%;
+  background: #f4f3ee;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 27px;
+  font-weight: 700;
+  padding: 6px 22px 6px 26px;
+  -webkit-mask: var(--torn-a) 0 0 / 104% 112% no-repeat;
+  mask: var(--torn-a) 0 0 / 104% 112% no-repeat;
+  transition: background-color var(--d-select) var(--ease);
+}
+
+.categoryLabel .marker {
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: transparent;
+  transition: background-color var(--d-select) var(--ease), border-color var(--d-select) var(--ease);
+}
+
+/* المختار: دائرة كهرمانية بعلامة فاتحة، والشريط يبقى عاجيًا كما في المرجع. */
+.category[aria-pressed='true'] .categoryLabel .marker {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--paper);
+}
+
+.categoryLabel .marker .icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.4;
+}
+
+/* الفئة الممنوعة بعد اكتمال العدد: باهتة بوضوح لكن مقروءة. */
+.category:disabled {
+  opacity: 0.5;
+  filter: saturate(0.6);
+}
+
+/* صف التحكم: زر المتابعة، فاصل، ثم العدّاد؛ ورابط الرجوع أقصى اليسار (مطلب S02). */
+.selectionBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+.selectionBar .btn {
+  min-height: 70px;
+  font-size: 27px;
+  padding: 10px 44px;
+}
+
+.selectionBar .btn .arrow {
+  width: 40px;
+  height: 40px;
+}
+
+.selectionBar .textlink {
+  margin-inline-start: 10px;
+}
+
+.selectionBar .count {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  font-size: 26px;
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 30px;
+}
+
+.selectionBar .count b {
+  font-weight: 700;
+}
+
+.selectionBar .count small {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+/* ————————————————————————————— القدرات ————————————————————————————— */
+
+.step-abilities .sub {
+  font-size: 24px;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+.step-abilities .sub b {
+  display: block;
+  font-size: 30px;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-bottom: 0;
+}
+
+.step-abilities .sub br {
+  display: none;
+}
+
+/* بطاقتان في الصف ٦٣٣×١٩٨ بفواصل ٢٧/٢٢، الشبكة ١٢٩٥px (setup-abilities.png). */
+.abilities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 27px;
+  max-width: 1295px;
+  width: 100%;
+  margin: 14px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ability {
+  padding: 22px 28px;
+  border: 2px solid #cfd4d3;
+  border-radius: 10px;
+  text-align: start;
+  background: var(--sheet);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  min-height: 198px;
+  transition: border-color var(--d-select) var(--ease), background-color var(--d-select) var(--ease), opacity var(--d-select) var(--ease);
+}
+
+/* بعد اكتمال القدرتين: البطاقات الباقية غير متاحة بوضوح لكن نصها يبقى مقروءًا. */
+.ability:disabled {
+  opacity: 0.6;
+  filter: grayscale(0.55);
+}
+
+.ability:hover:not(:disabled):not([aria-pressed='true']) {
+  border-color: #9aa8b0;
+}
+
+.ability[aria-pressed='true'] {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  background: #f9efdf;
+}
+
+.ability .marker {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #9aa8b0;
+  display: grid;
+  place-items: center;
+  color: transparent;
+  align-self: flex-start;
+  flex: none;
+  transition: background-color var(--d-select) var(--ease), border-color var(--d-select) var(--ease);
+}
+
+.ability[aria-pressed='true'] .marker {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--paper);
+}
+
+.ability .marker .icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.4;
+}
+
+.ability .abilityTitle {
+  display: block;
+  font-size: 36px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+
+.ability .abilityDetail {
+  display: block;
+  font-size: 24px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+/* بلاطة زرقاء مائلة ١٥٠×١٣٠ بملمس ورق وتحتها خربشة كهرمانية كما في setup-abilities.png */
+.ability .tile {
+  position: relative;
+  width: 150px;
+  height: 130px;
+  background: var(--grain), linear-gradient(#3f6688, #3f6688);
+  background-blend-mode: soft-light, normal;
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  transform: rotate(-4deg);
+  flex: none;
+  margin-inline-end: 6px;
+}
+
+.ability .tile .icon {
+  width: 62px;
+  height: 62px;
+}
+
+.ability .tile::after {
+  content: '';
+  position: absolute;
+  inset-block-end: -22px;
+  inset-inline-end: -18px;
+  width: 110px;
+  height: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 30' fill='none' stroke='%23c58d40' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 24 24 6 30 22 50 5 56 21 74 8'/%3E%3C/svg%3E") no-repeat center / contain;
+  transform: rotate(6deg);
+}
+
+.step-abilities .actions {
+  margin-top: 34px;
+}
+
+.step-abilities .actions .btn.lg {
+  min-width: 387px;
+  min-height: 84px;
+}
+
+/* ————————————————————————————— مراجعة التجهيز ————————————————————————————— */
+
+.step-ready .title {
+  font-size: 96px;
+}
+
+.readyTeams {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  margin: 26px 0;
+  flex-wrap: wrap;
+}
+
+.readyTeam {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: 260px;
+}
+
+.readyTeam span {
+  font-size: 21px;
+  color: var(--muted);
+}
+
+.readyTeam b {
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.versus {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+  flex: none;
+}
+
+.readyAbilities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.readyAbilityBox {
+  border: 1px solid #b8c3ca;
+  border-radius: 8px;
+  background: var(--sheet);
+  padding: 18px 22px;
+  text-align: start;
+}
+
+.readyAbilityBox > span {
+  font-size: 20px;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.readyAbilityBox ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.readyAbilityBox li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--soft);
+  border-radius: 24px;
+  padding: 6px 16px;
+  font-size: 19px;
+}
+
+.readyAbilityBox li .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* ————————————————————————————— استجابة ————————————————————————————— */
+
+/* لابتوب قصير: العناوين والبطاقات تنكمش حتى يدخل التجهيز شاشة ٧٦٨px بلا تمرير. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .setup .title,
+  .setupSplit .title {
+    font-size: 84px;
+  }
+
+  .setup .title.brush::after,
+  .setupSplit .title.brush::after,
+  .step-abilities .title.brush::after,
+  .step-categories .title.brush::after {
+    height: 16px;
+    max-width: 300px;
+    width: 300px;
+  }
+
+  .setupAside {
+    height: 520px;
+    width: 44%;
+  }
+
+  .setupAside .hero-collage {
+    width: 960px;
+    left: 10px;
+    top: -30px;
+  }
+
+  .setupSplit {
+    min-height: 0;
+  }
+
+  .step-categories .stage,
+  .step-abilities .stage {
+    margin-top: -30px;
+  }
+
+  .setup .form input {
+    min-height: 68px;
+    font-size: 26px;
+  }
+
+  .roundsBlock {
+    margin-top: 24px;
+  }
+
+  .roundsBlock .chip {
+    min-height: 50px;
+    min-width: 110px;
+    font-size: 24px;
+  }
+
+  .setupSplit .actions {
+    margin-top: 22px;
+  }
+
+  .setupSplit .actions .btn.lg,
+  .step-abilities .actions .btn.lg {
+    min-height: 64px;
+    min-width: 0;
+  }
+
+  .categories {
+    gap: 14px 18px;
+    grid-template-columns: repeat(3, minmax(0, 380px));
+  }
+
+  .categoryLabel {
+    font-size: 21px;
+    gap: 10px;
+    padding: 4px 14px 4px 18px;
+  }
+
+  .categoryLabel .marker {
+    width: 30px;
+    height: 30px;
+  }
+
+  .selectionBar {
+    margin-top: 16px;
+  }
+
+  .abilities {
+    gap: 12px 18px;
+  }
+
+  .ability {
+    min-height: 0;
+    padding: 12px 20px;
+  }
+
+  .ability .tile {
+    width: 100px;
+    height: 88px;
+  }
+
+  .ability .tile .icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ability .abilityTitle {
+    font-size: 27px;
+    margin-bottom: 4px;
+  }
+
+  .ability .abilityDetail {
+    font-size: 19px;
+  }
+
+  .step-abilities .sub b {
+    font-size: 24px;
+  }
+
+  .step-abilities .sub {
+    font-size: 19px;
+  }
+
+  .step-abilities .actions {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 1400px) {
+  .setup .title {
+    font-size: 96px;
+  }
+
+  .setupSplit .title {
+    font-size: 88px;
+  }
+
+  .setupSplit .title.brush::after {
+    width: 300px;
+    height: 18px;
+  }
+
+  .setupSplit > div:first-child {
+    width: 62%;
+  }
+
+  .setupAside {
+    width: 46%;
+    height: 560px;
+  }
+
+  .setupAside .hero-collage {
+    width: 1000px;
+    left: 20px;
+    top: -40px;
+  }
+
+  .setup .form .grid {
+    gap: 40px;
+  }
+
+  .step-categories .stage,
+  .step-abilities .stage {
+    margin-top: -40px;
+  }
+}
+
+@media (max-width: 900px) {
+  .setup .title,
+  .setupSplit .title,
+  .step-ready .title {
+    font-size: 46px;
+    letter-spacing: -1.5px;
+  }
+
+  .setup .title.brush::after,
+  .setupSplit .title.brush::after,
+  .step-abilities .title.brush::after,
+  .step-categories .title.brush::after {
+    width: 200px;
+    max-width: 200px;
+    height: 12px;
+    margin: 0 auto 10px;
+  }
+
+  .stepper li {
+    min-width: 0;
+    flex: 1;
+    font-size: 15px;
+    gap: 8px;
+  }
+
+  .stepper .dot {
+    width: 16px;
+    height: 16px;
+  }
+
+  .setupSplit {
+    min-height: 0;
+  }
+
+  .setupSplit > div:first-child {
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .setupSplit .title {
+    white-space: normal;
+  }
+
+  .setupAside {
+    display: none;
+  }
+
+  .step-teams .stage,
+  .step-categories .stage,
+  .step-abilities .stage {
+    margin-top: 0;
+    padding-top: 18px;
+    padding-inline: 20px;
+  }
+
+  .setup .form .grid {
+    gap: 18px;
+  }
+
+  .setup .form input {
+    font-size: 25px;
+    min-height: 68px;
+  }
+
+  .roundsBlock .chip {
+    min-width: 90px;
+    min-height: 52px;
+    font-size: 23px;
+  }
+
+  .setupSplit .actions .btn.lg,
+  .step-abilities .actions .btn.lg {
+    min-width: 0;
+    min-height: 60px;
+  }
+
+  .categories {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 14px;
+  }
+
+  .categoryLabel {
+    font-size: 17px;
+    padding: 4px 10px 4px 12px;
+    gap: 8px;
+  }
+
+  .categoryLabel .marker {
+    width: 24px;
+    height: 24px;
+  }
+
+  .categoryLabel .marker .icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .selectionBar .btn {
+    min-height: 58px;
+    font-size: 22px;
+    padding: 8px 28px;
+  }
+
+  .step-abilities .sub b {
+    font-size: 24px;
+  }
+
+  .abilities {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .ability {
+    grid-template-columns: auto 1fr auto;
+    gap: 14px;
+    padding: 16px 18px;
+    min-height: 0;
+  }
+
+  .ability .tile {
+    width: 84px;
+    height: 70px;
+  }
+
+  .ability .tile .icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .ability .tile::after {
+    width: 48px;
+    height: 20px;
+    inset-block-end: -12px;
+  }
+
+  .ability .abilityTitle {
+    font-size: 25px;
+  }
+
+  .ability .abilityDetail {
+    font-size: 19px;
+  }
+
+  .readyAbilities {
+    grid-template-columns: 1fr;
+  }
+
+  .readyTeam {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 430px) {
+  .categories {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .categoryLabel {
+    font-size: 19px;
+    min-height: 44px;
+  }
+
+  .categoryLabel .marker {
+    width: 28px;
+    height: 28px;
+  }
+
+  .selectionBar .count {
+    border: 0;
+    padding-inline-start: 0;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .selectionBar {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .roundsBlock .chip {
+    min-width: 76px;
+  }
+}

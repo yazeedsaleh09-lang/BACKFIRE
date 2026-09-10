@@ -11,7 +11,7 @@ test('lists only the install-time shell deterministically and leaves question me
     await mkdir(join(root, 'media'), { recursive: true });
     await mkdir(join(root, 'fonts'), { recursive: true });
     await mkdir(join(root, 'audio'), { recursive: true });
-    await mkdir(join(root, 'category-photos'), { recursive: true });
+    await mkdir(join(root, 'category-covers'), { recursive: true });
     await writeFile(join(root, 'index.html'), 'shell');
     await writeFile(join(root, 'sw.js'), 'worker');
     await writeFile(join(root, 'offline-assets.json'), 'old');
@@ -22,19 +22,16 @@ test('lists only the install-time shell deterministically and leaves question me
     await writeFile(join(root, 'manifest.webmanifest'), '{}');
     await writeFile(join(root, 'icon.svg'), '<svg/>');
     for (const category of ['anime', 'saudi', 'football']) {
-      await writeFile(join(root, 'category-photos', `${category}-640.webp`), category);
-      await writeFile(join(root, 'category-photos', `${category}-1280.webp`), category);
+      await writeFile(join(root, 'category-covers', `${category}.webp`), category);
+      await writeFile(join(root, 'category-covers', `${category}.png`), 'png-fallback-not-shell');
     }
-    await writeFile(join(root, 'category-photos', 'games-640.webp'), 'not-shell');
+    await writeFile(join(root, 'category-covers', 'stray.webp'), 'not-shell');
 
     assert.deepEqual(await listPublicAssets(root), [
       '/audio/bid.wav',
-      '/category-photos/anime-1280.webp',
-      '/category-photos/anime-640.webp',
-      '/category-photos/football-1280.webp',
-      '/category-photos/football-640.webp',
-      '/category-photos/saudi-1280.webp',
-      '/category-photos/saudi-640.webp',
+      '/category-covers/anime.webp',
+      '/category-covers/football.webp',
+      '/category-covers/saudi.webp',
       '/fonts/brand.woff2',
       '/icon.svg',
       '/index.html',

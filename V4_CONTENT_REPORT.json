@@ -1,21 +1,42 @@
 {
-  "version": 4,
-  "generatedAt": "2026-08-31",
+  "version": 4.1,
+  "generatedAt": "2026-09-03",
   "scope": {
     "categories": 9,
-    "targets": 225,
-    "hints": 1125,
+    "targets": 405,
+    "hints": 2025,
     "simulatedSchedules": 100,
     "simulatedRounds": 1000
   },
   "hintDistribution": {
-    "text": { "count": 855, "percent": 76 },
-    "image": { "count": 8, "percent": 0.71 },
-    "progressive-image": { "count": 240, "percent": 21.33 },
-    "logo": { "count": 11, "percent": 0.98 },
-    "audio": { "count": 2, "percent": 0.18 },
-    "video": { "count": 2, "percent": 0.18 },
-    "mixed": { "count": 7, "percent": 0.62 }
+    "text": {
+      "count": 1755,
+      "percent": 86.67
+    },
+    "image": {
+      "count": 8,
+      "percent": 0.4
+    },
+    "progressive-image": {
+      "count": 240,
+      "percent": 11.85
+    },
+    "logo": {
+      "count": 11,
+      "percent": 0.54
+    },
+    "audio": {
+      "count": 2,
+      "percent": 0.1
+    },
+    "video": {
+      "count": 2,
+      "percent": 0.1
+    },
+    "mixed": {
+      "count": 7,
+      "percent": 0.35
+    }
   },
   "simulation": {
     "roundsWithAtLeastTwoNonTextHints": 850,
@@ -26,7 +47,7 @@
     "withinRecommendedGlobalDistribution": false,
     "selectionQualityTargetMet": true,
     "reviewedException": "V4_MEDIA_DISTRIBUTION_EXCEPTION",
-    "decision": "Do not add irrelevant or unlicensed media only to inflate percentages. Preserve the verified local V3 bank, prefer media-rich targets in selection, and expand media only in separately sourced and editorially reviewed batches.",
+    "decision": "V4.1 expanded the reviewed text bank to 405 targets while preserving the verified 78-target local media bank. Media-rich targets stay preferred in scheduling. New media enters only in separately sourced, licensed, editorially reviewed batches.",
     "commercialApproval": "blocked-pending-media-and-license-closure"
   }
 }

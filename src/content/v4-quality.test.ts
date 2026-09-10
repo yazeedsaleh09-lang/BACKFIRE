@@ -9,7 +9,7 @@ const selections = {
 } as const;
 
 describe('V4 hint-level distribution and simulated selection report', () => {
-  it('matches the live 1,125-hint bank exactly', () => {
+  it('matches the live 2,025-hint bank exactly', () => {
     const counts = targets.flatMap((target) => target.hints).reduce<Record<string, number>>(
       (result, hint) => ({ ...result, [hint.type]: (result[hint.type] ?? 0) + 1 }),
       {},

@@ -1,0 +1,904 @@
+/* أجيبها V5 — الرئيسية وشرح اللعبة.
+   الهيرو والكولاج أصول مقفلة (ASSET-LOCK) ولا يُعاد رسمها.
+   الهندسة من screens/home-hero.png (1672×941)، والأقسام من home-below-hero.png، والشرح من how-to-play.jpeg. */
+
+.home main,
+.howto main {
+  width: 100%;
+  padding-bottom: 40px;
+}
+
+/* الأقسام تحت الهيرو تلتزم عرض المحتوى المعتاد؛ الهيرو وحده يمتد قرب حواف الشاشة كما في المرجع. */
+.home .home-section,
+.howto .stage {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding-inline: 56px;
+}
+
+/* ————————————————————————————— الهيرو ————————————————————————————— */
+
+/* إطار الهيرو = مرجع 1672×773 (ما تحت رأس 168px). كل موضع نسبة من هذا الإطار،
+   فتبقى العلاقة بين الكولاج والعنوان والزر كما في home-hero.png على كل عرض. */
+.hero {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1672 / 773;
+  width: 100%;
+  max-width: 1672px;
+  margin: 0 auto;
+}
+
+/* الكولاج المقفل يشغل ٦٧.٦٪ من العرض ويبدأ ٢٨px فوق حافة الهيرو ليلامس الرأس كما في المرجع.
+   نسبة الصندوق ١١٣١:٧٦٣ هي نسبة الكولاج في المرجع المعتمد (الكرة الأرضية مستديرة فيه)؛
+   الأصل نفسه لا يُعدَّل بايتًا، بل يُعرض داخل هذا الصندوق. أصل واحد مسطح: ظهور كامل ١٨٠ms بلا سفر. */
+.hero .hero-collage {
+  position: absolute;
+  left: 1.08%;
+  top: -3.6%;
+  width: 67.64%;
+  aspect-ratio: 1131 / 763;
+  container-type: inline-size;
+  animation: fadeIn var(--d-hero) var(--ease) both;
+}
+
+.hero .hero-collage picture,
+.hero .hero-collage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero .hero-collage img {
+  object-fit: fill;
+}
+
+/* عمود العنوان فوق الكولاج في الطبقات حتى لا يغطي هامش الكولاج طرف «تحتاجون؟». */
+.hero-copy {
+  position: absolute;
+  right: 4.7%;
+  top: 18%;
+  width: 27.5%;
+  text-align: end;
+  z-index: 1;
+}
+
+/* سطران: «كم تلميح» ثم «تحتاجون؟»، ١٣٠px عند مقاس المرجع، يدخلان بعد الكولاج مباشرة. */
+.hero-copy .title {
+  position: relative;
+  isolation: isolate;
+  font-size: 7cqi;
+  line-height: 1.12;
+  letter-spacing: -0.16cqi;
+  text-wrap: balance;
+  animation: riseIn var(--d-section) var(--ease) both;
+  animation-delay: calc(var(--d-hero) * 0.6);
+}
+
+/* فرشاة تخطيط واحدة تحت «تحتاجون؟»: ٤٠٤×٣٠ في المرجع، تُرسم مرة من اليمين خلف الحروف. */
+.hero-copy .brush::after {
+  position: relative;
+  z-index: -1;
+  width: 89%;
+  height: 2.2cqi;
+  margin: -1.6cqi 0.4cqi 0 auto;
+  transform-origin: right center;
+  animation: brushDraw var(--d-brush) var(--ease) both;
+  animation-delay: calc(var(--d-hero) + var(--d-section) * 0.5);
+}
+
+/* الزر في منتصف عمود العنوان، ٣٤٧×٨٥ عند مقاس المرجع، يصل بعد الفرشاة ويبقى قابلًا للنقر طوال الدخول. */
+.hero-copy .actions {
+  justify-content: center;
+  margin-top: 2cqi;
+  animation: riseIn var(--d-section) var(--ease) both;
+  animation-delay: calc(var(--d-hero) + var(--d-section));
+}
+
+.hero-copy .btn.lg {
+  min-height: 5.1cqi;
+  min-width: 20.7cqi;
+  font-size: 1.8cqi;
+  padding: 0 2.6cqi;
+  gap: 1.6cqi;
+}
+
+.hero-copy .btn.lg .arrow {
+  width: 2.6cqi;
+  height: 2.6cqi;
+}
+
+.hero-copy .btn.lg .arrow svg {
+  width: 1.3cqi;
+  height: 1.3cqi;
+}
+
+.hero-copy .textlink {
+  font-size: 1.3cqi;
+}
+
+.collage-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* إحداثيات فيزيائية مقاسة من home-hero.png داخل صندوق الكولاج؛ ثلاثة أسطر بخط ~١٨px عند المرجع. */
+.collage-label {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 0;
+  font-size: 1.6cqw;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink);
+}
+
+.collage-label.tone-paper {
+  color: var(--paper);
+}
+
+/* ————————————————————————————— أقسام ما بعد الهيرو ————————————————————————————— */
+
+.home-section {
+  padding: 44px 56px;
+  position: relative;
+}
+
+/* دخول خفيف ١٦٠ms مرة عند الظهور (MOTION)؛ بلا JS أو observer يبقى القسم ظاهرًا. */
+.home-section.pending {
+  opacity: 0;
+  transform: translateY(var(--travel));
+}
+
+.home-section.in {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--d-section) var(--ease), transform var(--d-section) var(--ease);
+}
+
+/* خط فاصل بعرض المحتوى بين الأقسام كما في المرجع (لا تحت الهيرو مباشرة). */
+.home-section + .home-section::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 56px;
+  height: 1px;
+  background: #dcd8cd;
+}
+
+.home-section > .title {
+  text-align: center;
+  font-size: 62px;
+}
+
+.home-section > .title.brush::after {
+  width: 240px;
+  height: 14px;
+}
+
+.home-section > .sub {
+  text-align: center;
+  font-size: 27px;
+  margin-bottom: 28px;
+}
+
+.home-section .actions {
+  margin-top: 28px;
+}
+
+.home-section .actions .btn {
+  min-height: 68px;
+  font-size: 26px;
+}
+
+/* ملمس الورق الأزرق (feTurbulence) فوق لون ورق المرجع، وحواف ممزقة ليفية بقناع SVG. */
+.teaser::before,
+.notes::before {
+  background-image: var(--grain), linear-gradient(var(--blue-paper), var(--blue-paper));
+  background-blend-mode: soft-light, normal;
+  -webkit-mask: var(--torn-b) center / 100% 100% no-repeat;
+  mask: var(--torn-b) center / 100% 100% no-repeat;
+}
+
+/* تيزر الفئات: أغلفة الفئات الأصلية المقفلة (٤٨٤×١٥٦) على ورقة زرقاء، لا رسومات بديلة. */
+.teaser-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 44px;
+  padding: 18px 12px 0;
+}
+
+.teaser {
+  position: relative;
+  isolation: isolate;
+}
+
+.teaser .category-cover img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 484 / 156;
+  display: block;
+}
+
+.teaser::before {
+  content: '';
+  position: absolute;
+  inset: -22px -18px 24px 22px;
+  z-index: -1;
+  background: var(--blue);
+  transform: rotate(-2.5deg);
+}
+
+/* شريحة كحلية تحمل اسم الفئة فوق شريط التسمية العاجي المدمج في الغلاف فتغطيه كاملًا. */
+.teaser-label {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  min-width: 54%;
+  min-height: 62px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 26px;
+  font-weight: 700;
+  padding: 6px 22px;
+  border-radius: 0 3px 0 0;
+}
+
+/* ————————————————————————————— أربع خطوات ————————————————————————————— */
+
+.stepRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 70px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepItem {
+  position: relative;
+  text-align: start;
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
+
+.stepNo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  font-weight: 700;
+  flex: none;
+}
+
+.stepHead .icon {
+  width: 76px;
+  height: 76px;
+  color: var(--ink);
+}
+
+/* خط الوصل بين الخطوات عند ارتفاع الشارة، كما في المرجع */
+.stepItem:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 38px;
+  inset-inline-start: -62px;
+  width: 54px;
+  border-top: 1.5px solid var(--line);
+}
+
+.stepItem h3 {
+  font-size: 33px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.stepItem p {
+  font-size: 24px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ————————————————————————————— كل تلميح له حساب ————————————————————————————— */
+
+.value .split {
+  gap: 70px;
+  align-items: center;
+}
+
+.valueCopy .title {
+  font-size: 62px;
+}
+
+.valueLead {
+  font-size: 40px;
+  font-weight: 700;
+  margin: 18px 0 12px;
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  position: relative;
+  padding: 36px 28px;
+  margin: 0;
+  list-style: none;
+}
+
+.notes::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--blue);
+  transform: rotate(-1.5deg);
+}
+
+/* خربشة كهرمانية عند الطرف الأيسر من الورقة الزرقاء كما في home-below-hero.png */
+.notes::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -26px;
+  inset-block-end: 10px;
+  width: 130px;
+  height: 52px;
+  z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 30' fill='none' stroke='%23c58d40' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 24 24 6 30 22 50 5 56 21 74 8'/%3E%3C/svg%3E") no-repeat center / contain;
+  transform: rotate(-14deg);
+}
+
+/* ثلاث أوراق عاجية مجعّدة مائلة ٣° بحواف ممزقة ليفية */
+.note {
+  background: var(--sheet);
+  text-align: center;
+  padding: 24px 10px 28px;
+  -webkit-mask: var(--torn-a) center / 100% 100% no-repeat;
+  mask: var(--torn-a) center / 100% 100% no-repeat;
+}
+
+.note:nth-child(1) {
+  transform: rotate(3deg);
+}
+
+.note:nth-child(3) {
+  transform: rotate(-3deg);
+}
+
+.note b {
+  display: block;
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.note span {
+  display: block;
+  font-size: 22px;
+  margin-top: 6px;
+}
+
+.note small {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+/* ————————————————————————————— قبل نبدأ ————————————————————————————— */
+
+.home .faq-list {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+.home .faq-list details {
+  background: #f1efe8;
+  border: 1px solid #dcd8cd;
+  border-radius: 6px;
+  padding: 0 24px;
+}
+
+.home .faq-list summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 66px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.home .faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.home .faq-list summary::after {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: translateY(-3px) rotate(45deg);
+  flex: none;
+}
+
+.home .faq-list details[open] summary::after {
+  transform: translateY(3px) rotate(225deg);
+}
+
+.home .faq-list p {
+  font-size: 24px;
+  line-height: 1.8;
+  color: var(--muted);
+  padding-bottom: 22px;
+}
+
+/* ————————————————————————————— شرح اللعبة ————————————————————————————— */
+
+.howto {
+  position: relative;
+}
+
+.howto main {
+  position: relative;
+  z-index: 1;
+}
+
+.howto .stage {
+  justify-content: flex-start;
+  flex: 0 0 auto;
+  padding-top: 8px;
+}
+
+.howto .stage .title {
+  font-size: 66px;
+  letter-spacing: -1.5px;
+}
+
+.howto .stage .title.brush::after {
+  width: 100%;
+  max-width: 380px;
+  height: 12px;
+  margin: 4px auto 10px;
+}
+
+.tutorialGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 110px;
+  max-width: 1180px;
+  width: 100%;
+  margin: 22px auto 28px;
+  padding: 0;
+  list-style: none;
+}
+
+/* البلاطة يسار النص في كل خطوة، والرقم الكهرماني فوق العنوان بخط قصير تحته (how-to-play.jpeg). */
+.tutorialStep {
+  display: flex;
+  gap: 64px;
+  align-items: center;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+.tutorialIcon {
+  background: var(--blue);
+  color: var(--paper);
+  width: 155px;
+  height: 155px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.tutorialIcon .icon {
+  width: 78px;
+  height: 78px;
+}
+
+.tutorialStep .body {
+  text-align: start;
+}
+
+.tutorialStep .goldtext {
+  display: block;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tutorialStep .goldtext::after {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 2px;
+  background: var(--gold);
+  margin: 8px 0 10px;
+}
+
+.tutorialStep h2 {
+  font-size: 39px;
+  font-weight: 700;
+  margin: 0 0 2px;
+  line-height: 1.25;
+}
+
+.tutorialStep p {
+  font-size: 28px;
+  color: var(--muted);
+}
+
+.howto .oneScreen {
+  font-size: 36px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.howto .actions {
+  margin-top: 22px;
+}
+
+.howto .actions .btn {
+  min-height: 71px;
+  font-size: 27px;
+}
+
+.howto .footerNote {
+  font-size: 22px;
+  margin-top: 26px;
+}
+
+/* قصاصتان من الكولاج المقفل في الزاويتين السفليتين (لا صورة جديدة): قاعدة القلعة يسارًا،
+   والتمثال مع الأوراق الزرقاء يمينًا، كما في how-to-play.jpeg. */
+.howto-fragment {
+  position: fixed;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.howto-fragment.left {
+  left: 0;
+  width: 363px;
+  height: 150px;
+}
+
+.howto-fragment.right {
+  right: 0;
+  width: 363px;
+  height: 300px;
+}
+
+/* صندوق القصاصة يأخذ ارتفاع الصورة (picture في التدفق) حتى تُحسب إزاحته من قاع الإطار. */
+.howto-fragment .hero-collage {
+  position: absolute;
+  display: block;
+}
+
+.howto-fragment picture {
+  position: static;
+  display: block;
+}
+
+.howto-fragment img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.howto-fragment.left .hero-collage {
+  width: 760px;
+  right: -40px;
+  bottom: -20px;
+}
+
+.howto-fragment.right .hero-collage {
+  width: 900px;
+  left: -20px;
+  top: -140px;
+}
+
+/* ————————————————————————————— تذييل ————————————————————————————— */
+
+.home .site-footer,
+.howto .site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 34px 56px 44px;
+  border-top: 1px solid #dcd8cd;
+}
+
+/* روابط التذييل مفصولة بخطوط رأسية قصيرة كما في المرجع. */
+.home .site-footer nav a + a::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin-inline-end: 24px;
+}
+
+/* ————————————————————————————— استجابة ————————————————————————————— */
+
+@media (max-width: 1400px) {
+  .home .home-section,
+  .howto .stage {
+    padding-inline: 44px;
+  }
+
+  .stepItem h3 {
+    font-size: 28px;
+  }
+
+  .stepItem p {
+    font-size: 21px;
+  }
+
+  .howto-fragment.right {
+    width: 280px;
+    height: 220px;
+  }
+
+  .howto-fragment.left {
+    width: 260px;
+    height: 120px;
+  }
+}
+
+@media (max-width: 900px) {
+  .home main,
+  .howto main {
+    padding: 0 0 40px;
+  }
+
+  .home .home-section,
+  .howto .stage {
+    padding-inline: 22px;
+  }
+
+  .home-section + .home-section::before {
+    inset-inline: 22px;
+  }
+
+  /* على الجوال: العنوان ثم الزر ثم الكولاج، كتلة واحدة متماسكة بلا فراغات. */
+  .hero {
+    aspect-ratio: auto;
+    display: grid;
+    gap: 14px;
+    padding: 12px 18px 0;
+  }
+
+  /* الكولاج يبقى مرجعًا لتسمياته المطلقة (position: relative) حتى لا تطفو فوق العنوان. */
+  .hero .hero-collage,
+  .hero-copy {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: auto;
+  }
+
+  .hero .hero-collage img {
+    height: auto;
+    object-fit: contain;
+  }
+
+  .hero-copy {
+    text-align: center;
+  }
+
+  .hero-copy .title {
+    font-size: clamp(44px, 12.5vw, 64px);
+    letter-spacing: -2px;
+  }
+
+  .hero-copy .brush::after {
+    width: 64%;
+    height: 12px;
+    margin: -6px auto 0;
+  }
+
+  .hero-copy .actions {
+    margin-top: 22px;
+  }
+
+  .hero-copy .btn.lg {
+    min-height: 60px;
+    min-width: 0;
+    font-size: 24px;
+    padding: 10px 30px;
+    gap: 18px;
+  }
+
+  .hero-copy .btn.lg .arrow {
+    width: 38px;
+    height: 38px;
+  }
+
+  .hero-copy .btn.lg .arrow svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .hero-copy .textlink {
+    font-size: 19px;
+  }
+
+  .collage-label {
+    font-size: 2.6cqw;
+  }
+
+  .home-section {
+    padding: 44px 22px;
+  }
+
+  .home-section > .title,
+  .valueCopy .title {
+    font-size: 38px;
+  }
+
+  .home-section > .title.brush::after {
+    width: 160px;
+    height: 10px;
+  }
+
+  .home-section > .sub {
+    font-size: 21px;
+  }
+
+  .teaser-grid,
+  .stepRow,
+  .notes {
+    grid-template-columns: 1fr;
+  }
+
+  .teaser-label {
+    font-size: 21px;
+    min-height: 44px;
+  }
+
+  /* الأوراق الزخرفية تبقى داخل العرض على الشاشات الضيقة. */
+  .teaser::before {
+    inset: -12px 10px 14px 10px;
+  }
+
+  .notes::before {
+    transform: none;
+  }
+
+  .stepItem:not(:last-child)::after {
+    display: none;
+  }
+
+  .stepNo {
+    width: 40px;
+    height: 40px;
+    font-size: 21px;
+  }
+
+  .stepHead .icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .stepItem h3 {
+    font-size: 26px;
+  }
+
+  .stepItem p {
+    font-size: 20px;
+  }
+
+  .valueLead {
+    font-size: 30px;
+  }
+
+  .note:nth-child(1),
+  .note:nth-child(3) {
+    transform: none;
+  }
+
+  .home .faq-list summary {
+    font-size: 22px;
+    min-height: 56px;
+  }
+
+  .home .faq-list p {
+    font-size: 20px;
+  }
+
+  .howto .stage .title {
+    font-size: 44px;
+  }
+
+  .tutorialGrid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .tutorialStep {
+    gap: 22px;
+  }
+
+  .tutorialIcon {
+    width: 96px;
+    height: 96px;
+    border-radius: 7px;
+  }
+
+  .tutorialIcon .icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .tutorialStep .goldtext {
+    font-size: 26px;
+  }
+
+  .tutorialStep h2 {
+    font-size: 26px;
+  }
+
+  .tutorialStep p {
+    font-size: 20px;
+  }
+
+  .howto .oneScreen {
+    font-size: 26px;
+  }
+
+  .howto .actions .btn {
+    min-height: 60px;
+    font-size: 23px;
+  }
+
+  .howto-fragment {
+    display: none;
+  }
+
+  .home .site-footer,
+  .howto .site-footer {
+    padding: 26px 22px 34px;
+  }
+}
+
+@media (max-width: 430px) {
+  .teaser-grid {
+    gap: 34px;
+  }
+
+  .note b {
+    font-size: 64px;
+  }
+}

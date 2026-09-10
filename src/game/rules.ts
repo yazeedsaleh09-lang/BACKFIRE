@@ -1,5 +1,6 @@
-export type SelectableAbilityId = 'riskBonus' | 'lockCut' | 'revealNext' | 'replaceTarget';
-export type AbilityId = SelectableAbilityId | 'secondChance';
+export type SelectableAbilityId = 'riskBonus' | 'lockCut' | 'revealNext' | 'extraTime';
+/** `secondChance` and `replaceTarget` are retired; they survive only for legacy-save migration. */
+export type AbilityId = SelectableAbilityId | 'secondChance' | 'replaceTarget';
 
 export interface AbilityRule {
   id: SelectableAbilityId;
@@ -27,6 +28,7 @@ export interface RulesConfig {
   stealSeconds: number;
   failedCutPenalty: number;
   secondChancePenalty: number;
+  extraTimeSeconds: number;
 }
 
 export const defaultRules: RulesConfig = {
@@ -49,13 +51,14 @@ export const defaultRules: RulesConfig = {
   stealSeconds: 10,
   failedCutPenalty: -1,
   secondChancePenalty: 0,
+  extraTimeSeconds: 15,
 };
 
 export const abilityCatalog: Record<SelectableAbilityId, AbilityRule> = {
-  riskBonus: { id: 'riskBonus', label: 'دبل النقاط', timing: 'قبل تثبيت الإجابة المنطوقة' },
-  lockCut: { id: 'lockCut', label: 'الأولوية لنا', timing: 'أثناء تفكير الفريق المسيطر وقبل طلب التلميح التالي' },
+  riskBonus: { id: 'riskBonus', label: 'نزيدها +٢', timing: 'قبل تثبيت الإجابة المنطوقة' },
+  lockCut: { id: 'lockCut', label: 'الأولوية لنا', timing: 'أثناء التفكير: تلغي نافذة أجيبها! القادمة' },
   revealNext: { id: 'revealNext', label: 'تلميح زيادة', timing: 'بعد انتهاء التلميحات المشتراة وبقاء تلميح آخر' },
-  replaceTarget: { id: 'replaceTarget', label: 'غيّر الهدف', timing: 'في مقدمة الجولة وقبل فتح المزاد' },
+  extraTime: { id: 'extraTime', label: 'وقت زيادة', timing: 'أثناء وقت التفكير، مرة واحدة في المباراة' },
 };
 
 export function scoreForBid(bid: number, rules: RulesConfig = defaultRules): number {

@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { AjeebhaWordmark } from './Brand';
+import { categoryById } from '../content';
+import { t } from '../copy';
+import { AjeebhaWordmark, CategoryCover, Icon } from './Brand';
+import { categoryDisplayOrder } from './setupModel';
+import './setup.css';
 
 function SitePage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return <main className="page-shell info-page" id="main">
-    <header className="page-header"><Link to="/" aria-label="أجيبها — الرئيسية"><AjeebhaWordmark compact /></Link><Link className="button primary" to="/setup">ابدأوا مباراة</Link></header>
+    <header className="page-header"><Link to="/" aria-label="أجيبها، الرئيسية"><AjeebhaWordmark small /></Link><Link className="btn" to="/setup">ابدأوا مباراة</Link></header>
     <section className="info-hero"><h1>{title}</h1><p>{intro}</p></section>
     <div className="info-body">{children}</div>
     <footer className="site-footer"><SiteLinks /></footer>
@@ -21,7 +25,7 @@ export function FaqPage() {
       <details open><summary>هل كل لاعب يحتاج جوال؟</summary><p>لا. فريقان حول لابتوب واحد، والأفضل توصيله بالتلفزيون.</p></details>
       <details><summary>من يقرر صحة الإجابة؟</summary><p>الفريقان يجاوبون بصوتهم، والمنظّم يحدد صحيح أو خطأ بعد تثبيت الإجابتين. المحرك يحسب النقاط.</p></details>
       <details><summary>هل تعمل بدون إنترنت؟</summary><p>بعد فتح اللعبة مرة واحدة، تبقى الواجهة والمواد المحضّرة للمباراة متاحة دون اتصال.</p></details>
-      <details><summary>وش يصير إذا تعطلت صورة أو مقطع؟</summary><p>اضغطوا «استخدم تلميح احتياطي». قبل أول تلميح تتبدل البطاقة، وبعده يظهر بديل الموضع نفسه.</p></details>
+      <details><summary>وش يصير إذا تعطلت صورة أو مقطع؟</summary><p>اضغطوا «استخدم تلميحًا احتياطيًا». قبل أول تلميح تتبدل البطاقة، وبعده يظهر بديل الموضع نفسه.</p></details>
       <details><summary>كيف ينحسم التعادل؟</summary><p>تبدأ جولة كاملة بهدف غير مستخدم، وتتكرر جولات كسر التعادل إلى أن يتقدم فريق.</p></details>
     </section>
   </SitePage>;
@@ -37,7 +41,7 @@ export function AboutPage() {
 export function SupportPage() {
   return <SitePage title="إذا علقت الجولة، الحل قريب" intro="ابدأوا بالخيارات داخل المباراة؛ الحفظ المحلي يحمي النقاط والدور.">
     <section><h2>داخل المباراة</h2><p>افتحوا «خيارات» للتوقف المؤقت، التراجع، إعادة الجولة، تبديل بطاقة معطوبة، أو الإبلاغ عن سؤال.</p></section>
-    <section><h2>بلاغ تقني</h2><p>اكتبوا نوع الجهاز والمتصفح والخطوة التي توقفت عندها، ولا ترسلوا أسماء اللاعبين أو أي بيانات شخصية.</p><a className="button secondary" href="https://github.com/yazeedsaleh09-lang/BACKFIRE/issues" target="_blank" rel="noreferrer">افتحوا بلاغ دعم</a></section>
+    <section><h2>بلاغ تقني</h2><p>اكتبوا نوع الجهاز والمتصفح والخطوة التي توقفت عندها، ولا ترسلوا أسماء اللاعبين أو أي بيانات شخصية.</p><a className="btn outline" href="https://github.com/yazeedsaleh09-lang/BACKFIRE/issues" target="_blank" rel="noreferrer">افتحوا بلاغ دعم</a></section>
   </SitePage>;
 }
 
@@ -72,17 +76,31 @@ export function InstallPage() {
 }
 
 export function OfflinePage() {
-  return <SitePage title="الاتصال واقف، المباراة ما وقفت" intro="إذا فُتحت اللعبة من قبل، ارجعوا للمباراة المحفوظة وكملوا بالمواد المتاحة."><Link className="button primary" to="/match">ارجعوا للمباراة</Link></SitePage>;
+  return <SitePage title="الاتصال واقف، المباراة ما وقفت" intro="إذا فُتحت اللعبة من قبل، ارجعوا للمباراة المحفوظة وكملوا بالمواد المتاحة."><Link className="btn" to="/match">ارجعوا للمباراة</Link></SitePage>;
 }
 
 export function MaintenancePage() {
-  return <SitePage title="نرتب الطاولة" intro="الخدمة تحت صيانة قصيرة. المباراة المحفوظة على جهازكم ما تنحذف."><Link className="button secondary" to="/">جرّبوا الرئيسية</Link></SitePage>;
+  return <SitePage title="نرتب الطاولة" intro="الخدمة تحت صيانة قصيرة. المباراة المحفوظة على جهازكم ما تنحذف."><Link className="btn outline" to="/">جرّبوا الرئيسية</Link></SitePage>;
 }
 
 export function RecoveryPage() {
-  return <SitePage title="المباراة محفوظة على هذا الجهاز" intro="ارجعوا للمباراة، راجعوا حالة الاستعادة، ثم كملوا من الحد الآمن الذي يظهر لكم."><Link className="button primary" to="/match">افتحوا الاستعادة</Link></SitePage>;
+  return <SitePage title="المباراة محفوظة على هذا الجهاز" intro="ارجعوا للمباراة، راجعوا حالة الاستعادة، ثم كملوا من الحد الآمن الذي يظهر لكم."><Link className="btn" to="/match">افتحوا الاستعادة</Link></SitePage>;
+}
+
+export function CategoriesPage() {
+  return <SitePage title={t.home.categories} intro="تسع فئات، وكل هدف فيها خمسة تلميحات تتدرّج من الأصعب إلى الأسهل.">
+    <div className="categories">
+      {categoryDisplayOrder.flatMap((id) => categoryById.get(id) ?? []).map((category) => <div className="category" key={category.id}>
+        <span className="categoryArt"><CategoryCover id={category.id} decorative /></span>
+        <span className="categoryLabel">
+          <span className="marker" aria-hidden="true"><Icon name="check" /></span>
+          {category.name}
+        </span>
+      </div>)}
+    </div>
+  </SitePage>;
 }
 
 export function NotFoundPage() {
-  return <SitePage title="هالطريق مو من اللعبة" intro="الصفحة غير موجودة، لكن البداية قريبة."><Link className="button primary" to="/">ارجعوا للرئيسية</Link></SitePage>;
+  return <SitePage title="هالطريق مو من اللعبة" intro="الصفحة غير موجودة، لكن البداية قريبة."><Link className="btn" to="/">ارجعوا للرئيسية</Link></SitePage>;
 }

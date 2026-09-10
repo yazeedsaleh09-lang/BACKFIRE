@@ -7,11 +7,11 @@ describe('match-scoped PWA assets', () => {
     const match = createMatch({
       teams: [{ id: 'blue', name: 'أ' }, { id: 'amber', name: 'ب' }], length: 'quick',
       selections: { blue: ['saudi', 'football', 'general'], amber: ['games', 'food', 'brands'] },
-      abilities: { blue: ['riskBonus', 'lockCut'], amber: ['revealNext', 'replaceTarget'] }, seed: 33,
+      abilities: { blue: ['riskBonus', 'lockCut'], amber: ['revealNext', 'extraTime'] }, seed: 33,
     });
     const urls = matchAssetUrls(match);
-    expect(urls).toContain(`/category-photos/${match.schedule[0].categoryId}-640.webp`);
-    expect(urls).toContain(`/category-photos/${match.schedule[1].categoryId}-1280.webp`);
+    expect(urls).toContain(`/category-covers/${match.schedule[0].categoryId}.webp`);
+    expect(urls).toContain(`/category-covers/${match.schedule[1].categoryId}.webp`);
     expect(urls.every((url) => url.startsWith('/') && !url.startsWith('//'))).toBe(true);
     expect(urls.length).toBeLessThan(40);
   });
